@@ -1,1364 +1,3329 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Решай — ГДЗ для 9–11 классов</title>
-
-  <meta name="description"
-        content="Готовые домашние задания для 9–11 классов с подробными решениями.">
-
-  <style>
-    /* ==============================
-       Основные настройки
-    ============================== */
-
-    :root {
-      --accent: #ebcaa8;
-      --background: #fffcf8;
-      --white: #ffffff;
-      --text: #30231d;
-      --secondary: #67594f;
-      --border: #e6ddd4;
-      --radius: 18px;
-      --transition: 0.3s ease;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: var(--background);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-    }
-
-    header,
-    main,
-    footer {
-      width: min(90%, 1120px);
-      margin: auto;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-      color: inherit;
-    }
-
-    button,
-    select {
-      cursor: pointer;
-    }
-
-    button {
-      border: none;
-    }
-
-    :focus-visible {
-      outline: 3px solid #914b24;
-      outline-offset: 4px;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    section {
-      padding: 48px 0;
-      scroll-margin-top: 20px;
-    }
-
-    p {
-      color: var(--secondary);
-    }
-
-    h1,
-    h2 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      letter-spacing: -0.045em;
-      line-height: 1.08;
-    }
-
-    h1 {
-      font-size: clamp(48px, 7vw, 92px);
-    }
-
-    h2 {
-      font-size: clamp(34px, 4vw, 54px);
-      margin-bottom: 28px;
-    }
-
-    /* ==============================
-       Шапка сайта
-    ============================== */
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-    }
-
-    .logo {
-      font-family: Georgia, serif;
-      font-size: 32px;
-      font-weight: bold;
-      letter-spacing: -1.5px;
-    }
-
-    .logo span {
-      color: #bd7645;
-    }
-
-    nav {
-      display: none;
-      position: absolute;
-      top: 100%;
-      right: 0;
-      padding: 22px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 15px 40px #30231d12;
-      gap: 20px;
-    }
-
-    nav.open {
-      display: grid;
-    }
-
-    nav a {
-      font-size: 15px;
-      transition: color var(--transition);
-    }
-
-    nav a:hover {
-      color: #99572c;
-    }
-
-    .menu-button {
-      background: var(--accent);
-      padding: 10px 20px;
-      border-radius: 30px;
-    }
-
-    /* ==============================
-       Главный экран
-    ============================== */
-
-    .hero {
-      display: grid;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #f7e9db;
-      color: #69452b;
-      border-radius: 30px;
-      padding: 7px 15px;
-      font-size: 13px;
-      margin-bottom: 24px;
-    }
-
-    .badge::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #a56a40;
-    }
-
-    .hero em {
-      background: linear-gradient(
-        transparent 74%,
-        var(--accent) 74% 94%,
-        transparent 94%
-      );
-    }
-
-    .hero p {
-      max-width: 430px;
-      font-size: 18px;
-      margin: 24px 0 32px;
-    }
-
-    .primary-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background: var(--text);
-      color: white;
-      padding: 16px 27px;
-      border-radius: 40px;
-      font-weight: 600;
-      transition: transform var(--transition),
-                  background var(--transition);
-    }
-
-    .primary-button:hover {
-      transform: translateY(-3px);
-      background: #574034;
-    }
-
-    .primary-button span {
-      font-size: 20px;
-    }
-
-    .hero-illustration {
-      width: 100%;
-      max-width: 470px;
-      justify-self: center;
-    }
-
-    /* ==============================
-       Поиск и фильтрация
-    ============================== */
-
-    #tasks {
-      border-top: 1px solid var(--border);
-    }
-
-    .section-label {
-      color: #90582f;
-      font-size: 12px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .filters {
-      display: grid;
-      gap: 14px;
-    }
-
-    .search-wrapper {
-      position: relative;
-      min-width: 0;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      pointer-events: none;
-      color: #897a70;
-    }
-
-    input,
-    select {
-      width: 100%;
-      min-width: 0;
-      height: 56px;
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0 16px;
-      transition: border-color var(--transition),
-                  box-shadow var(--transition);
-    }
-
-    input {
-      padding-left: 48px;
-    }
-
-    input::placeholder {
-      color: #81766d;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: #b88050;
-      box-shadow: 0 0 0 4px #ebcaa840;
-    }
-
-    .results-info {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 24px 0;
-    }
-
-    #count {
-      font-size: 14px;
-    }
-
-    .reset-button {
-      background: transparent;
-      color: #89532e;
-      font-size: 14px;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    /* ==============================
-       Карточки домашних заданий
-    ============================== */
-
-    .task-list {
-      display: grid;
-      gap: 16px;
-      align-items: start;
-    }
-
-    details {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      overflow-wrap: anywhere;
-      transition: border-color var(--transition),
-                  box-shadow var(--transition);
-    }
-
-    details:hover {
-      border-color: #d3ae88;
-      box-shadow: 0 8px 26px #49311d08;
-    }
-
-    details[open] {
-      border-color: #d3ae88;
-    }
-
-    summary {
-      position: relative;
-      cursor: pointer;
-      list-style: none;
-      padding-right: 40px;
-      font-size: 19px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::after {
-      content: "+";
-      display: grid;
-      place-items: center;
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #f8ede2;
-      font-size: 22px;
-      font-weight: 400;
-    }
-
-    details[open] summary::after {
-      content: "−";
-      background: var(--accent);
-    }
-
-    .task-meta {
-      display: block;
-      font-size: 13px;
-      font-weight: 400;
-      color: #80522c;
-      margin-bottom: 10px;
-    }
-
-    .task-content {
-      border-top: 1px solid var(--border);
-      margin-top: 20px;
-      padding-top: 18px;
-    }
-
-    .task-content h3 {
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
-
-    .task-content p {
-      margin-bottom: 18px;
-      font-size: 15px;
-    }
-
-    .answer {
-      background: #faf0e6;
-      border-radius: 12px;
-      padding: 16px;
-      color: var(--text);
-    }
-
-    .answer strong {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 5px;
-      color: #80522c;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 50px 20px;
-      border: 1px dashed #d4b99e;
-      border-radius: var(--radius);
-    }
-
-    .empty-state h3 {
-      margin-bottom: 10px;
-    }
-
-    /* ==============================
-       Преимущества
-    ============================== */
-
-    .features {
-      display: grid;
-      gap: 20px;
-    }
-
-    .feature {
-      padding: 26px;
-      border-radius: 22px;
-      background: #f8eee4;
-    }
-
-    .feature:nth-child(2) {
-      background: #f0f1e9;
-    }
-
-    .feature:nth-child(3) {
-      background: #f4ede7;
-    }
-
-    .feature-icon {
-      display: grid;
-      place-items: center;
-      width: 46px;
-      height: 46px;
-      background: #ffffff95;
-      border-radius: 14px;
-      font-size: 23px;
-      margin-bottom: 30px;
-    }
-
-    .feature h3 {
-      font-size: 20px;
-      margin-bottom: 10px;
-    }
-
-    .feature p {
-      font-size: 15px;
-    }
-
-    /* ==============================
-       Подвал
-    ============================== */
-
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 18px;
-      padding: 28px 0;
-      margin-top: 30px;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    /* ==============================
-       Планшеты от 768px
-    ============================== */
-
-    @media (min-width: 768px) {
-      .menu-button {
-        display: none;
-      }
-
-      nav,
-      nav.open {
-        display: flex;
-        align-items: center;
-        position: static;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        padding: 0;
-        gap: 34px;
-      }
-
-      .hero {
-        grid-template-columns: 1.15fr 1fr;
-      }
-
-      .filters {
-        grid-template-columns: 2fr 1fr 1.3fr;
-      }
-
-      .task-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .features {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      section {
-        padding: 60px 0;
-      }
-    }
-
-    /* ==============================
-       Компьютеры от 1024px
-    ============================== */
-
-    @media (min-width: 1024px) {
-      header {
-        padding: 26px 0;
-      }
-
-      section {
-        padding: 75px 0;
-      }
-
-      .hero {
-        padding: 55px 0;
-        gap: 60px;
-      }
-
-      .task-list {
-        gap: 20px;
-      }
-
-      details {
-        padding: 28px;
-      }
-
-      .feature {
-        padding: 32px;
-      }
-    }
-
-    /* Анимации с учётом системных настроек */
-
-    @media (prefers-reduced-motion: no-preference) {
-      html {
-        scroll-behavior: smooth;
-      }
-
-      .show {
-        animation: appear 0.65s ease-out both;
-      }
-
-      details[open] .task-content {
-        animation: appear 0.3s ease-out;
-      }
-
-      @keyframes appear {
-        from {
-          opacity: 0;
-          transform: translateY(20px);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ИИВАНЫЧ — помощник в учёбе</title>
+
+    <style>
+        /* =========================================
+           ОСНОВНЫЕ НАСТРОЙКИ
+        ========================================= */
+
+        :root {
+            --background: #ebcaa8;
+            --accent: #6f4e37;
+            --accent-dark: #4b3020;
+            --text: #442b1d;
+            --secondary: #89674e;
+            --card: #fff8ee;
+            --white: #ffffff;
+            --border: rgba(111, 78, 55, 0.18);
+            --shadow: 0 12px 35px rgba(91, 52, 23, 0.10);
+            --radius: 25px;
         }
 
-        to {
-          opacity: 1;
-          transform: translateY(0);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      }
-    }
-  </style>
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+            transition: 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #a47755;
+            outline-offset: 4px;
+        }
+
+        input {
+            min-width: 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* =========================================
+           ФОН ГЛАВНОЙ СТРАНИЦЫ
+        ========================================= */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: linear-gradient(
+                180deg,
+                #ebcaa8 0%,
+                #f3d4b1 45%,
+                #ffe1b9 80%,
+                #e8b786 100%
+            );
+        }
+
+        .sun {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #fff0c7;
+            bottom: 20%;
+            right: 12%;
+            box-shadow: 0 0 80px #ffedb9;
+        }
+
+        .landscape {
+            position: absolute;
+            width: 100%;
+            height: 42%;
+            bottom: 0;
+            left: 0;
+        }
+
+        body.inner-page .background {
+            background: linear-gradient(
+                180deg,
+                #ebcaa8,
+                #f9e6d0
+            );
+        }
+
+        body.inner-page .landscape,
+        body.inner-page .sun {
+            display: none;
+        }
+
+        /* =========================================
+           ВЕРХНЯЯ ПАНЕЛЬ
+        ========================================= */
+
+        header {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 25px 4%;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 23px;
+            border-radius: 50px;
+            background: rgba(255, 247, 232, 0.76);
+            border: 1px solid var(--border);
+            color: var(--accent-dark);
+            font-weight: 600;
+            font-size: 15px;
+            backdrop-filter: blur(15px);
+        }
+
+        .pill:hover {
+            background: var(--card);
+            box-shadow: var(--shadow);
+        }
+
+        .menu-icon {
+            width: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-icon span {
+            width: 100%;
+            height: 2px;
+            border-radius: 5px;
+            background: var(--accent);
+        }
+
+        .grade-select {
+            border: 1px solid var(--border);
+            background: rgba(255, 247, 232, 0.8);
+            color: var(--accent-dark);
+            padding: 14px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .bookmark-button {
+            width: 49px;
+            height: 49px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .header-logo {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+        }
+
+        .header-logo:hover {
+            transform: translateX(-50%) scale(1.03);
+        }
+
+        /* =========================================
+           БОКОВОЙ КАТАЛОГ
+        ========================================= */
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(55, 31, 16, 0.35);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            z-index: 99;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(360px, 88vw);
+            height: 100dvh;
+            background: #fff8ee;
+            padding: 25px 20px;
+            border-radius: 0 30px 30px 0;
+            transform: translateX(-105%);
+            transition: transform 0.35s ease;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 15px 0 60px rgba(70, 38, 15, 0.15);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            padding: 5px 10px;
+        }
+
+        .sidebar-top h2 {
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        .close-button {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #f2e3d2;
+            font-size: 25px;
+        }
+
+        .sidebar-title {
+            margin: 15px 15px 12px;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .sidebar-link {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 16px;
+            margin-bottom: 5px;
+            border-radius: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .sidebar-link:hover {
+            background: #f3e3d2;
+            transform: translateX(4px);
+        }
+
+        .sidebar-link.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 26px;
+            text-align: center;
+            font-size: 21px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 25px 15px 5px;
+            font-size: 13px;
+            color: var(--secondary);
+        }
+
+        /* =========================================
+           ГЛАВНЫЙ ЭКРАН
+        ========================================= */
+
+        .home {
+            min-height: calc(100dvh - 100px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px 20px 135px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .owl {
+            width: clamp(150px, 23vh, 220px);
+            filter: drop-shadow(0 10px 12px rgba(83, 44, 16, 0.12));
+            animation: floating 5s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        .main-title {
+            font-family: "Arial Black", "Segoe UI", sans-serif;
+            font-weight: 900;
+            font-size: clamp(46px, 8vw, 110px);
+            line-height: 1.1;
+            letter-spacing: -4px;
+            color: var(--accent-dark);
+            margin-top: 12px;
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            margin-bottom: 40px;
+            font-size: clamp(18px, 2vw, 25px);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* =========================================
+           ПОИСК
+        ========================================= */
+
+        .search-box {
+            width: min(850px, 100%);
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            background: #fffaf3;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 15px 40px rgba(112, 66, 32, 0.14);
+            border-radius: 60px;
+            padding: 11px 12px 11px 28px;
+            transition: 0.3s;
+        }
+
+        .search-box:focus-within {
+            box-shadow:
+                0 0 0 3px rgba(111, 78, 55, 0.25),
+                0 15px 45px rgba(112, 66, 32, 0.17);
+        }
+
+        .search-icon {
+            flex-shrink: 0;
+            color: var(--accent);
+        }
+
+        .search-box input {
+            flex: 1;
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 18px;
+        }
+
+        .search-box input::placeholder {
+            color: #a38a77;
+        }
+
+        .send-button {
+            width: 55px;
+            height: 55px;
+            background: var(--accent);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover {
+            background: var(--accent-dark);
+            transform: scale(1.06);
+        }
+
+        .quick-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .quick-links button {
+            background: rgba(255, 246, 231, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 13px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .quick-links button:hover {
+            background: var(--card);
+            box-shadow: var(--shadow);
+        }
+
+        /* =========================================
+           ОБЩИЕ СТРАНИЦЫ
+        ========================================= */
+
+        .page {
+            max-width: 1150px;
+            margin: 25px auto;
+            padding: 0 25px 60px;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-button {
+            color: var(--accent);
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .page h1 {
+            font-size: clamp(30px, 4vw, 48px);
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .description {
+            font-size: 17px;
+            color: var(--accent);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(270px, 100%), 1fr)
+            );
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 27px;
+            box-shadow: 0 6px 20px rgba(91, 52, 23, 0.04);
+            transition: 0.3s;
+            overflow-wrap: anywhere;
+        }
+
+        button.card {
+            width: 100%;
+            text-align: left;
+        }
+
+        button.card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            background: #fffdf8;
+        }
+
+        .card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--secondary);
+            line-height: 1.65;
+            margin: 10px 0;
+        }
+
+        .card-icon {
+            width: 57px;
+            height: 57px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3e2cf;
+            color: var(--accent);
+            border-radius: 18px;
+            font-size: 26px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .primary-button {
+            background: var(--accent);
+            color: white;
+            border-radius: 30px;
+            padding: 15px 25px;
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .primary-button:hover {
+            background: var(--accent-dark);
+        }
+
+        .secondary-button {
+            background: #f2dfcb;
+            padding: 13px 20px;
+            border-radius: 25px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f3e5d6;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+
+        details {
+            margin-top: 20px;
+            padding: 19px;
+            background: #f4e7d8;
+            border-radius: 18px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* =========================================
+           ИИ-ЧАТ
+        ========================================= */
+
+        .chat-container {
+            background: rgba(255, 248, 238, 0.7);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            padding: 24px;
+        }
+
+        .chat-messages {
+            height: clamp(300px, 48vh, 600px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+            padding: 5px 5px 25px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 82%;
+            border-radius: 22px;
+            padding: 17px 22px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .message strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .bot-message {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+
+        .user-message {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .chat-container .search-box {
+            width: 100%;
+        }
+
+        /* =========================================
+           ЗАГРУЗКА КОНТРОЛЬНЫХ
+        ========================================= */
+
+        .upload-area {
+            background: rgba(255, 248, 238, 0.8);
+            border: 2px dashed #a78365;
+            border-radius: 30px;
+            padding: 55px 20px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .upload-area.dragging {
+            background: #fff7e9;
+            border-color: var(--accent-dark);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .upload-area h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area p {
+            color: var(--secondary);
+            line-height: 1.6;
+        }
+
+        .photo-card {
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+            border-radius: 24px;
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+
+        .photo-open {
+            width: 100%;
+            display: block;
+        }
+
+        .photo-open img {
+            width: 100%;
+            height: 240px;
+            display: block;
+            object-fit: cover;
+        }
+
+        .photo-name {
+            padding: 15px 18px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+        }
+
+        .delete-photo {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            background: #fff8ee;
+            border-radius: 50%;
+            font-size: 23px;
+            color: #8c412f;
+            box-shadow: var(--shadow);
+        }
+
+        .delete-photo:hover {
+            background: #a84c36;
+            color: white;
+        }
+
+        .error {
+            margin-top: 15px;
+            color: #942d22;
+            overflow-wrap: anywhere;
+        }
+
+        .image-modal {
+            border: none;
+            margin: auto;
+            background: var(--card);
+            padding: 12px;
+            border-radius: 25px;
+            max-width: 95vw;
+            max-height: 95vh;
+        }
+
+        .image-modal::backdrop {
+            background: rgba(35, 20, 10, 0.65);
+            backdrop-filter: blur(6px);
+        }
+
+        .image-modal img {
+            display: block;
+            max-width: 88vw;
+            max-height: 82vh;
+            border-radius: 17px;
+        }
+
+        .image-modal button {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: white;
+        }
+
+        /* =========================================
+           КНИГИ
+        ========================================= */
+
+        .book-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-cover {
+            width: 190px;
+            max-width: 100%;
+            height: 265px;
+            margin: 0 auto 25px;
+            border-radius: 5px 15px 15px 5px;
+            box-shadow:
+                8px 13px 22px rgba(55, 25, 12, 0.2),
+                inset 9px 0 rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            text-align: center;
+            padding: 22px;
+            color: #ffe8c5;
+            outline: 1px solid rgba(255, 225, 175, 0.55);
+            outline-offset: -13px;
+            font-family: Georgia, serif;
+        }
+
+        .book-cover small {
+            font-size: 15px;
+        }
+
+        .book-cover b {
+            font-size: 22px;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: var(--secondary);
+            font-size: 15px;
+        }
+
+        /* =========================================
+           ДНЕВНИК
+        ========================================= */
+
+        .date-input {
+            background: var(--card);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 16px;
+            max-width: 100%;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            background: rgba(255, 248, 238, 0.6);
+            border-radius: 25px;
+            margin-top: 25px;
+            color: var(--secondary);
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           МОБИЛЬНАЯ ВЕРСИЯ
+        ========================================= */
+
+        @media (max-width: 700px) {
+            header {
+                padding: 18px 4%;
+            }
+
+            .header-logo {
+                display: none;
+            }
+
+            .header-right {
+                gap: 7px;
+            }
+
+            .pill {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+
+            .grade-select {
+                font-size: 14px;
+                padding: 12px;
+            }
+
+            .bookmark-button {
+                width: 42px;
+                height: 42px;
+                padding: 0;
+            }
+
+            .home {
+                min-height: calc(100dvh - 80px);
+                padding: 35px 15px 115px;
+            }
+
+            .main-title {
+                letter-spacing: -2px;
+                font-size: clamp(38px, 11vw, 65px);
+            }
+
+            .subtitle {
+                margin-bottom: 32px;
+                font-size: 18px;
+            }
+
+            .search-box {
+                gap: 9px;
+                padding: 8px 8px 8px 16px;
+            }
+
+            .search-box input {
+                font-size: 16px;
+            }
+
+            .search-box input::placeholder {
+                font-size: clamp(11px, 3.1vw, 15px);
+            }
+
+            .search-icon {
+                width: 20px;
+                height: 20px;
+            }
+
+            .send-button {
+                width: 45px;
+                height: 45px;
+            }
+
+            .quick-links {
+                gap: 8px;
+                margin-top: 20px;
+            }
+
+            .quick-links button {
+                padding: 11px 14px;
+                font-size: 13px;
+            }
+
+            .page {
+                margin-top: 12px;
+                padding: 0 16px 40px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .chat-container {
+                padding: 13px;
+            }
+
+            .message {
+                max-width: 93%;
+                font-size: 15px;
+            }
+
+            .upload-area {
+                padding: 40px 15px;
+            }
+
+            .landscape {
+                height: 32%;
+                width: 140%;
+                left: -20%;
+            }
+
+            .sun {
+                width: 90px;
+                height: 90px;
+                bottom: 18%;
+                right: 5%;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .pill {
+                padding: 11px 12px;
+                font-size: 13px;
+            }
+
+            .bookmark-button {
+                padding: 0;
+            }
+
+            .grade-select {
+                font-size: 13px;
+                padding: 11px 8px;
+            }
+
+            .search-box input::placeholder {
+                font-size: 10px;
+            }
+
+            .quick-links button {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 
-<body id="top">
+<body>
 
-  <!-- Шапка сайта -->
+    <!-- ФОНОВАЯ ИЛЛЮСТРАЦИЯ -->
 
-  <header>
-    <a class="logo" href="#top" aria-label="Решай — главная">
-      Решай<span>.</span>
-    </a>
+    <div class="background" aria-hidden="true">
 
-    <button
-      class="menu-button"
-      id="menu"
-      type="button"
-      aria-expanded="false"
-      aria-controls="nav">
-      Меню
-    </button>
+        <div class="sun"></div>
 
-    <nav id="nav" aria-label="Основная навигация">
-      <a href="#top">Главная</a>
-      <a href="#tasks">Задания</a>
-      <a href="#about">О проекте</a>
-    </nav>
-  </header>
+        <svg
+            class="landscape"
+            viewBox="0 0 1440 400"
+            preserveAspectRatio="none"
+        >
+            <defs>
+                <g id="tree">
+                    <path
+                        d="M0 0 L-12 30 L-6 28
+                           L-19 53 L-10 50
+                           L-25 79 L-12 75
+                           L-30 106 L30 106
+                           L12 75 L25 79 L10 50
+                           L19 53 L6 28 L12 30 Z"
+                    />
+                    <rect x="-3" y="100" width="6" height="22"/>
+                </g>
+            </defs>
 
-  <main>
+            <!-- Дальние горы -->
 
-    <!-- Главный экран -->
+            <path
+                fill="#e5b68b"
+                d="M0 80L120 30L220 85L340 65
+                   L470 125L600 110L750 165
+                   L900 130L1040 85L1140 115
+                   L1300 40L1440 10V400H0Z"
+            />
 
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <div class="badge">9–11 классы</div>
+            <path
+                fill="#d49b6a"
+                d="M0 55L120 115L230 100L380 165
+                   L540 195L700 210L850 190
+                   L1000 155L1150 170L1290 105
+                   L1440 70V400H0Z"
+            />
 
-        <h1 id="hero-title">
-          Домашка<br>
-          <em>без паники</em>
-        </h1>
+            <path
+                fill="#b97d50"
+                d="M0 120L150 160L280 180L430 235
+                   L610 250L790 245L980 215
+                   L1110 195L1280 155L1440 130V400H0Z"
+            />
 
-        <p>
-          Готовые домашние задания с понятными объяснениями.
-          Находи ответы, разбирай решения и учись в своём темпе.
-        </p>
+            <!-- Река -->
 
-        <a href="#tasks" class="primary-button">
-          Найти задание
-          <span aria-hidden="true">↓</span>
-        </a>
-      </div>
+            <path
+                fill="#f1c998"
+                d="M620 245H850L790 265L960 295
+                   L810 325L1100 400H320
+                   L730 330L570 295L720 270Z"
+            />
 
-      <!-- Встроенная векторная иллюстрация -->
+            <path
+                fill="#ffe1b1"
+                d="M680 257H790L735 270L880 295
+                   L750 321L970 400H550
+                   L790 335L650 296L760 278Z"
+                opacity="0.65"
+            />
 
-      <svg
-        class="hero-illustration"
-        viewBox="0 0 480 430"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="4"
-        stroke-linecap="round"
-        stroke-linejoin="round">
+            <!-- Ближние холмы -->
 
-        <circle
-          cx="238"
-          cy="219"
-          r="181"
-          fill="#ebcaa8"
-          stroke="none"/>
+            <path
+                fill="#8a5435"
+                d="M0 170L150 220L280 250L420 290
+                   L640 320L440 360L320 400H0Z"
+            />
 
-        <!-- Блокнот -->
+            <path
+                fill="#8a5435"
+                d="M1440 175L1300 205L1180 250
+                   L1050 275L910 305L1040 345
+                   L1170 400H1440Z"
+            />
 
-        <g transform="rotate(-10 230 215)">
-          <rect
-            x="115" y="71"
-            width="237" height="302"
-            rx="16" fill="currentColor"/>
+            <!-- Деревья создаются скриптом -->
 
-          <rect
-            x="104" y="60"
-            width="237" height="302"
-            rx="16" fill="white"/>
+            <g id="forest"></g>
 
-          <path
-            d="M106 137H339
-               M106 178H339
-               M106 219H339
-               M106 260H339
-               M106 301H339"
-            stroke="#dedbd6"
-            stroke-width="2"/>
+        </svg>
+    </div>
 
-          <path
-            d="M145 62V360"
-            stroke="#efb598"
-            stroke-width="2"/>
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
 
-          <path
-            d="M134 80V52
-               M178 80V52
-               M222 80V52
-               M266 80V52
-               M310 80V52"
-            stroke-width="10"/>
-
-          <text
-            x="164" y="168"
-            fill="currentColor"
-            stroke="none"
-            font-family="Georgia"
-            font-size="30"
-            font-style="italic">
-            x² − 25 = 0
-          </text>
-
-          <text
-            x="166" y="211"
-            fill="currentColor"
-            stroke="none"
-            font-family="Georgia"
-            font-size="32"
-            font-style="italic">
-            x = ±5
-          </text>
-
-          <circle
-            cx="209" cy="286"
-            r="34"
-            fill="#c6d6b7"/>
-
-          <path
-            d="M192 285l12 12 23-26"
-            stroke-width="6"/>
-        </g>
-
-        <!-- Карандаш -->
-
-        <g transform="translate(397 132) rotate(34)">
-          <rect
-            x="-19" y="0"
-            width="38" height="166"
-            rx="8" fill="#f3a268"/>
-
-          <path
-            d="M-19 35H19V48H-19Z"
-            fill="white"/>
-
-          <path
-            d="M0 50V162M-19 163H19L0 210Z"
-            fill="#fff3d8"/>
-
-          <path
-            d="M-6 195H6L0 210Z"
-            fill="currentColor"/>
-        </g>
-
-        <!-- Декоративные элементы -->
-
-        <path
-          d="M49 162Q49 191 24 193
-             Q49 194 49 223
-             Q51 194 75 193
-             Q51 191 49 162Z
-             M377 50Q377 74 357 75
-             Q377 77 377 99
-             Q379 77 399 75
-             Q379 74 377 50Z"
-          fill="currentColor"/>
-
-        <path
-          d="M57 325l22-12
-             M85 353l11-21
-             M399 304l24 14
-             M406 281l27-4"/>
-      </svg>
-    </section>
-
-    <!-- Каталог домашних заданий -->
-
-    <section id="tasks" aria-labelledby="catalog-title">
-
-      <div class="section-label">Библиотека ГДЗ</div>
-
-      <h2 id="catalog-title">Каталог заданий</h2>
-
-      <div
-        class="filters"
-        role="search"
-        aria-label="Поиск домашних заданий">
-
-        <div class="search-wrapper">
-          <svg
-            class="search-icon"
-            width="21"
-            height="21"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true">
-
-            <circle cx="10.5" cy="10.5" r="7.5"/>
-            <path d="M16 16L21 21"/>
-          </svg>
-
-          <input
-            id="query"
-            type="search"
-            placeholder="Номер или тема задания"
-            aria-label="Поиск по номеру или теме"
-            maxlength="120">
-        </div>
-
-        <select id="grade" aria-label="Выберите класс">
-          <option value="">Все классы</option>
-        </select>
-
-        <select id="subject" aria-label="Выберите предмет">
-          <option value="">Все предметы</option>
-        </select>
-
-      </div>
-
-      <div class="results-info">
-        <p id="count" role="status" aria-live="polite"></p>
+    <header>
 
         <button
-          id="reset"
-          type="button"
-          class="reset-button"
-          hidden>
-          Сбросить фильтры
+            class="pill"
+            id="catalogButton"
+            onclick="toggleCatalog()"
+            aria-expanded="false"
+            aria-controls="sidebar"
+        >
+            <span class="menu-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+            Каталог
         </button>
-      </div>
 
-      <!-- Карточки создаются через JavaScript -->
-
-      <div id="list" class="task-list"></div>
-
-      <div id="empty" class="empty-state" hidden>
-        <h3>Ничего не найдено</h3>
-
-        <p>
-          Попробуй изменить запрос или выбрать другой предмет.
-        </p>
-      </div>
-
-      <noscript>
-        Для работы каталога необходимо включить JavaScript.
-      </noscript>
-
-    </section>
-
-    <!-- Преимущества сайта -->
-
-    <section id="about" aria-labelledby="about-title">
-
-      <div class="section-label">О проекте</div>
-
-      <h2 id="about-title">Учиться проще</h2>
-
-      <div class="features">
-
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">⌕</div>
-
-          <h3>Быстрый поиск</h3>
-
-          <p>
-            Выбери класс, предмет или введи номер задания.
-            Результаты появятся сразу.
-          </p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">✓</div>
-
-          <h3>Понятные решения</h3>
-
-          <p>
-            Разбирай ход решения, проверяй свои вычисления
-            и находи ошибки.
-          </p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">∞</div>
-
-          <h3>Без ограничений</h3>
-
-          <p>
-            Никакой регистрации и рекламы.
-            Сохранённая страница работает даже без интернета.
-          </p>
-        </article>
-
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Подвал сайта -->
-
-  <footer>
-    <a href="#top" class="logo">
-      Решай<span>.</span>
-    </a>
-
-    <p>© Решай · Авторские задания</p>
-
-    <a href="#top">Наверх ↑</a>
-  </footer>
-
-  <script>
-    /* ==============================
-       База домашних заданий
-
-       Формат записи:
-       класс, предмет, тема,
-       условие, решение, ответ.
-
-       Номера заданий относятся
-       к данному сборнику.
-    ============================== */
-
-    const tasks = [
-      {
-        id: 1,
-        grade: 9,
-        subject: "Алгебра",
-        title: "Квадратные уравнения",
-        question: "Решите уравнение x² − 25 = 0.",
-        solution: [
-          "Применим формулу разности квадратов.",
-          "Получаем (x − 5)(x + 5) = 0.",
-          "Приравняем каждый множитель к нулю.",
-          "x − 5 = 0 или x + 5 = 0."
-        ],
-        answer: "x₁ = 5, x₂ = −5."
-      },
-
-      {
-        id: 2,
-        grade: 9,
-        subject: "Физика",
-        title: "Равноускоренное движение",
-        question:
-          "Скорость поезда равномерно увеличилась с 10 до 25 м/с за 5 секунд. Найдите ускорение.",
-        solution: [
-          "Запишем формулу ускорения a = (v − v₀) / t.",
-          "Подставим известные значения.",
-          "a = (25 − 10) / 5.",
-          "a = 15 / 5 = 3 м/с²."
-        ],
-        answer: "3 м/с²."
-      },
-
-      {
-        id: 3,
-        grade: 9,
-        subject: "Русский язык",
-        title: "Сложноподчинённое предложение",
-        question:
-          "Расставьте запятые в предложении «Когда стемнело мы вернулись».",
-        solution: [
-          "Определим грамматические основы предложения.",
-          "Главная часть — «мы вернулись».",
-          "Придаточная часть времени — «когда стемнело».",
-          "Отделим придаточную часть запятой."
-        ],
-        answer: "Когда стемнело, мы вернулись."
-      },
-
-      {
-        id: 4,
-        grade: 10,
-        subject: "Алгебра",
-        title: "Тригонометрические уравнения",
-        question:
-          "Решите уравнение 2sin(x) = 1 на отрезке [0, π].",
-        solution: [
-          "Разделим обе части уравнения на 2.",
-          "Получаем sin(x) = 1/2.",
-          "Первый корень равен π/6.",
-          "Второй корень равен π − π/6 = 5π/6.",
-          "Оба значения принадлежат заданному отрезку."
-        ],
-        answer: "π/6 и 5π/6."
-      },
-
-      {
-        id: 5,
-        grade: 10,
-        subject: "Физика",
-        title: "Уравнение состояния идеального газа",
-        question:
-          "При постоянном объёме идеальный газ нагрели с 300 до 450 К. Начальное давление 80 кПа. Масса газа постоянна. Найдите конечное давление.",
-        solution: [
-          "При постоянных объёме и массе газа отношение p/T остаётся постоянным.",
-          "Запишем p₁/T₁ = p₂/T₂.",
-          "Выразим конечное давление p₂ = p₁T₂/T₁.",
-          "Подставим значения p₂ = 80 · 450 / 300."
-        ],
-        answer: "120 кПа."
-      },
-
-      {
-        id: 6,
-        grade: 10,
-        subject: "Русский язык",
-        title: "Паронимы и лексические нормы",
-        question:
-          "Выберите подходящее слово в сочетании «эффектный или эффективный метод лечения», если требуется подчеркнуть результативность.",
-        solution: [
-          "Определим значения паронимов.",
-          "Эффектный — производящий сильное впечатление.",
-          "Эффективный — приводящий к необходимому результату.",
-          "По смыслу подходит второе слово."
-        ],
-        answer: "Эффективный метод лечения."
-      },
-
-      {
-        id: 7,
-        grade: 11,
-        subject: "Алгебра",
-        title: "Производная и минимум функции",
-        question:
-          "Найдите наименьшее значение функции f(x) = x² − 6x + 4.",
-        solution: [
-          "Найдём производную f′(x) = 2x − 6.",
-          "Приравняем производную к нулю.",
-          "2x − 6 = 0, откуда x = 3.",
-          "Производная меняет знак с минуса на плюс.",
-          "Вычислим f(3) = 9 − 18 + 4 = −5."
-        ],
-        answer: "Минимум функции равен −5 при x = 3."
-      },
-
-      {
-        id: 8,
-        grade: 11,
-        subject: "Физика",
-        title: "Энергия фотона",
-        question:
-          "Найдите энергию фотона с длиной волны 600 нм. Примите h = 6,63 · 10⁻³⁴ Дж·с и c = 3 · 10⁸ м/с.",
-        solution: [
-          "Используем формулу E = hc/λ.",
-          "Переведём длину волны в метры.",
-          "λ = 600 нм = 6 · 10⁻⁷ м.",
-          "Найдём частоту ν = c/λ = 5 · 10¹⁴ Гц.",
-          "Вычислим энергию E = hν."
-        ],
-        answer: "3,315 · 10⁻¹⁹ Дж."
-      },
-
-      {
-        id: 9,
-        grade: 11,
-        subject: "Русский язык",
-        title: "Бессоюзное сложное предложение",
-        question:
-          "Поставьте знак препинания в предложении «Я остановился впереди была пропасть».",
-        solution: [
-          "Выделим две грамматические основы.",
-          "Вторая часть объясняет причину действия первой части.",
-          "Между частями можно вставить союз «потому что».",
-          "По правилу ставим двоеточие."
-        ],
-        answer: "Я остановился: впереди была пропасть."
-      }
-    ];
-
-    /* ==============================
-       Получение элементов страницы
-    ============================== */
-
-    const getElement = id => document.getElementById(id);
-
-    const searchInput = getElement("query");
-    const gradeSelect = getElement("grade");
-    const subjectSelect = getElement("subject");
-    const taskList = getElement("list");
-    const count = getElement("count");
-    const resetButton = getElement("reset");
-    const emptyState = getElement("empty");
-
-    const menuButton = getElement("menu");
-    const navigation = getElement("nav");
-
-    /* ==============================
-       Мобильное меню
-    ============================== */
-
-    function toggleMenu(isOpen) {
-      navigation.classList.toggle("open", isOpen);
-
-      menuButton.setAttribute(
-        "aria-expanded",
-        String(isOpen)
-      );
-
-      menuButton.textContent = isOpen
-        ? "Закрыть"
-        : "Меню";
-    }
-
-    menuButton.addEventListener("click", () => {
-      toggleMenu(!navigation.classList.contains("open"));
-    });
-
-    navigation.addEventListener("click", () => {
-      toggleMenu(false);
-    });
-
-    document.addEventListener("keydown", event => {
-      if (
-        event.key === "Escape" &&
-        navigation.classList.contains("open")
-      ) {
-        toggleMenu(false);
-        menuButton.focus();
-      }
-    });
-
-    document.addEventListener("click", event => {
-      if (
-        !navigation.contains(event.target) &&
-        !menuButton.contains(event.target)
-      ) {
-        toggleMenu(false);
-      }
-    });
-
-    /* ==============================
-       Автоматическое создание фильтров
-    ============================== */
-
-    const grades = [
-      ...new Set(tasks.map(task => task.grade))
-    ].sort((a, b) => a - b);
-
-    const subjects = [
-      ...new Set(tasks.map(task => task.subject))
-    ].sort((a, b) => a.localeCompare(b, "ru"));
-
-    grades.forEach(grade => {
-      gradeSelect.add(
-        new Option(`${grade} класс`, grade)
-      );
-    });
-
-    subjects.forEach(subject => {
-      subjectSelect.add(
-        new Option(subject, subject)
-      );
-    });
-
-    /* ==============================
-       Нормализация поискового запроса
-    ============================== */
-
-    function normalize(value) {
-      return value
-        .toLowerCase()
-        .replaceAll("ё", "е")
-        .replace(/№\s*/g, "")
-        .trim();
-    }
-
-    /* ==============================
-       Создание элементов с текстом
-    ============================== */
-
-    function createTextElement(tag, text, className = "") {
-      const element = document.createElement(tag);
-
-      element.textContent = text;
-
-      if (className) {
-        element.className = className;
-      }
-
-      return element;
-    }
-
-    /* ==============================
-       Создание карточки задания
-    ============================== */
-
-    function createTaskCard(task) {
-      const card = document.createElement("details");
-
-      const summary = document.createElement("summary");
-
-      const meta = createTextElement(
-        "span",
-        `${task.subject} · ${task.grade} класс · №${task.id}`,
-        "task-meta"
-      );
-
-      summary.append(
-        meta,
-        document.createTextNode(task.title)
-      );
-
-      const content = document.createElement("div");
-      content.className = "task-content";
-
-      const questionTitle = createTextElement(
-        "h3",
-        "Условие"
-      );
-
-      const question = createTextElement(
-        "p",
-        task.question
-      );
-
-      const solutionTitle = createTextElement(
-        "h3",
-        "Решение"
-      );
-
-      content.append(
-        questionTitle,
-        question,
-        solutionTitle
-      );
-
-      // Добавляем каждый шаг решения отдельно
-
-      task.solution.forEach((step, index) => {
-        const paragraph = createTextElement(
-          "p",
-          `${index + 1}. ${step}`
-        );
-
-        content.append(paragraph);
-      });
-
-      const answer = document.createElement("div");
-      answer.className = "answer";
-
-      answer.append(
-        createTextElement("strong", "Ответ"),
-        document.createTextNode(task.answer)
-      );
-
-      content.append(answer);
-
-      card.append(summary, content);
-
-      return card;
-    }
-
-    /* ==============================
-       Поиск и фильтрация заданий
-    ============================== */
-
-    function renderTasks() {
-      const query = normalize(searchInput.value);
-      const grade = gradeSelect.value;
-      const subject = subjectSelect.value;
-
-      const filteredTasks = tasks.filter(task => {
-        const matchesGrade =
-          !grade || task.grade === Number(grade);
-
-        const matchesSubject =
-          !subject || task.subject === subject;
-
-        const searchText = normalize(
-          `${task.title} ${task.subject} ${task.question}`
-        );
-
-        const matchesSearch = /^\d+$/.test(query)
-          ? task.id === Number(query)
-          : searchText.includes(query);
-
-        return (
-          matchesGrade &&
-          matchesSubject &&
-          matchesSearch
-        );
-      });
-
-      // Очищаем старые результаты
-
-      taskList.replaceChildren();
-
-      const fragment = document.createDocumentFragment();
-
-      filteredTasks.forEach(task => {
-        fragment.append(createTaskCard(task));
-      });
-
-      taskList.append(fragment);
-
-      // Обновляем количество найденных заданий
-
-      count.textContent =
-        `Найдено заданий — ${filteredTasks.length}`;
-
-      emptyState.hidden = filteredTasks.length !== 0;
-
-      resetButton.hidden = !(
-        searchInput.value ||
-        grade ||
-        subject
-      );
-    }
-
-    /* ==============================
-       Обработчики фильтров
-    ============================== */
-
-    searchInput.addEventListener("input", renderTasks);
-
-    gradeSelect.addEventListener("change", renderTasks);
-
-    subjectSelect.addEventListener("change", renderTasks);
-
-    resetButton.addEventListener("click", () => {
-      searchInput.value = "";
-      gradeSelect.value = "";
-      subjectSelect.value = "";
-
-      renderTasks();
-
-      searchInput.focus();
-    });
-
-    // Первоначальная загрузка каталога
-
-    renderTasks();
-
-    /* ==============================
-       Плавное появление при прокрутке
-    ============================== */
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("show");
-
-              observer.unobserve(entry.target);
+        <button
+            class="header-logo"
+            id="headerLogo"
+            onclick="navigate('home')"
+            hidden
+        >
+            ИИВАНЫЧ
+        </button>
+
+        <div class="header-right">
+
+            <select
+                class="grade-select"
+                id="gradeSelect"
+                aria-label="Выбрать класс"
+                onchange="changeGrade()"
+            >
+                <option value="10">10 класс</option>
+                <option value="11">11 класс</option>
+            </select>
+
+            <button
+                class="pill bookmark-button"
+                onclick="navigate('favorites')"
+                aria-label="Закладки"
+                title="Закладки"
+            >
+                <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                >
+                    <path d="M6 3H18V21L12 17L6 21Z"/>
+                </svg>
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- ЗАТЕМНЕНИЕ -->
+
+    <div
+        class="overlay"
+        id="overlay"
+        onclick="closeCatalog()"
+    ></div>
+
+    <!-- БОКОВОЙ КАТАЛОГ -->
+
+    <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Каталог"
+        inert
+    >
+
+        <div class="sidebar-top">
+            <h2>ИИВАНЫЧ</h2>
+
+            <button
+                class="close-button"
+                onclick="closeCatalog()"
+                aria-label="Закрыть каталог"
+            >
+                ×
+            </button>
+        </div>
+
+        <div class="sidebar-title">Навигация</div>
+
+        <button
+            class="sidebar-link active"
+            data-page="home"
+            onclick="navigate('home')"
+        >
+            <span class="nav-icon">⌂</span>
+            Главная
+        </button>
+
+        <button
+            class="sidebar-link"
+            data-page="subjects"
+            onclick="navigate('subjects')"
+        >
+            <span class="nav-icon">⊞</span>
+            Предметы
+        </button>
+
+        <button
+            class="sidebar-link"
+            data-page="chat"
+            onclick="navigate('chat')"
+        >
+            <span class="nav-icon">✦</span>
+            ИИ-бот
+        </button>
+
+        <button
+            class="sidebar-link"
+            data-page="tests"
+            onclick="navigate('tests')"
+        >
+            <span class="nav-icon">▤</span>
+            Контрольные
+        </button>
+
+        <button
+            class="sidebar-link"
+            data-page="books"
+            onclick="navigate('books')"
+        >
+            <span class="nav-icon">▥</span>
+            Книги
+        </button>
+
+        <button
+            class="sidebar-link"
+            data-page="diary"
+            onclick="navigate('diary')"
+        >
+            <span class="nav-icon">▦</span>
+            Электронный дневник
+        </button>
+
+        <div class="sidebar-title">Личное</div>
+
+        <button
+            class="sidebar-link"
+            data-page="favorites"
+            onclick="navigate('favorites')"
+        >
+            <span class="nav-icon">☆</span>
+            Закладки
+        </button>
+
+        <div class="sidebar-footer">
+            ИИВАНЫЧ · Версия 1.0
+            <br>
+            Образовательная платформа
+        </div>
+
+    </aside>
+
+    <!-- ГЛАВНАЯ СТРАНИЦА -->
+
+    <main class="home" id="homePage">
+
+        <!-- СОВА -->
+
+        <svg
+            class="owl"
+            viewBox="0 0 260 195"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="Сова ИИВАНЫЧ"
+        >
+
+            <ellipse
+                cx="130"
+                cy="183"
+                rx="82"
+                ry="8"
+                fill="#79411f"
+                opacity=".15"
+            />
+
+            <!-- Тело -->
+
+            <g
+                stroke="#492b19"
+                stroke-width="4"
+                stroke-linejoin="round"
+            >
+                <path
+                    fill="#ad6b3f"
+                    d="M65 110Q55 85 65 70L56 42
+                       Q85 44 95 56Q130 35 165 56
+                       Q185 43 204 42L195 70
+                       Q205 95 195 110
+                       Q230 170 130 180
+                       Q30 170 65 110Z"
+                />
+
+                <ellipse
+                    cx="130"
+                    cy="112"
+                    rx="63"
+                    ry="53"
+                    fill="#edb879"
+                    stroke="none"
+                />
+
+                <!-- Шапочка -->
+
+                <path
+                    d="M85 57V28H175V57Q130 42 85 57Z"
+                    fill="#503021"
+                />
+
+                <path
+                    d="M48 27L130 5L212 27L130 48Z"
+                    fill="#70452e"
+                />
+
+                <path
+                    d="M130 25L195 32V65"
+                    fill="none"
+                    stroke="#ffc25b"
+                    stroke-width="3"
+                />
+
+                <circle
+                    cx="195"
+                    cy="64"
+                    r="5"
+                    fill="#ffc25b"
+                />
+
+                <path
+                    d="M195 68L189 84L202 84Z"
+                    fill="#ffc25b"
+                    stroke-width="2"
+                />
+
+                <!-- Глаза и очки -->
+
+                <circle
+                    cx="94"
+                    cy="92"
+                    r="33"
+                    fill="#fff1d2"
+                    stroke-width="5"
+                />
+
+                <circle
+                    cx="166"
+                    cy="92"
+                    r="33"
+                    fill="#fff1d2"
+                    stroke-width="5"
+                />
+
+                <path d="M127 92H133" />
+
+                <ellipse
+                    cx="94"
+                    cy="92"
+                    rx="12"
+                    ry="15"
+                    fill="#392116"
+                    stroke="none"
+                />
+
+                <ellipse
+                    cx="166"
+                    cy="92"
+                    rx="12"
+                    ry="15"
+                    fill="#392116"
+                    stroke="none"
+                />
+
+                <circle cx="98" cy="86" r="4" fill="white" stroke="none"/>
+                <circle cx="170" cy="86" r="4" fill="white" stroke="none"/>
+
+                <!-- Клюв -->
+
+                <path
+                    d="M120 108Q130 99 140 108L130 121Z"
+                    fill="#ffb143"
+                    stroke-width="3"
+                />
+
+                <!-- Книга -->
+
+                <path
+                    d="M130 143L47 124L62 175
+                       Q99 173 130 185Q161 173 198 175
+                       L213 124Z"
+                    fill="#9e4f30"
+                />
+
+                <path
+                    d="M130 140Q105 122 55 119L68 168
+                       Q104 168 130 181
+                       Q156 168 192 168L205 119
+                       Q155 122 130 140V180"
+                    fill="#fff0ca"
+                    stroke-width="3"
+                />
+
+                <path
+                    d="M78 133Q104 135 120 144
+                       M81 142Q102 144 116 151
+                       M182 133Q156 135 140 144
+                       M179 142Q158 144 144 151"
+                    stroke="#c89d6b"
+                    stroke-width="2"
+                    fill="none"
+                />
+
+                <!-- Крылья -->
+
+                <path
+                    d="M53 133C29 156 62 174 76 150
+                       Q80 139 53 133Z
+                       M207 133C231 156 198 174 184 150
+                       Q180 139 207 133Z"
+                    fill="#b77443"
+                />
+
+                <!-- Лапки -->
+
+                <ellipse cx="88" cy="178" rx="11" ry="8" fill="#ffb445"/>
+                <ellipse cx="172" cy="178" rx="11" ry="8" fill="#ffb445"/>
+
+            </g>
+
+            <!-- Звёздочки -->
+
+            <g fill="#855035" font-size="25">
+                <text x="12" y="84">✦</text>
+                <text x="223" y="110">✦</text>
+                <text x="220" y="50" font-size="16">✦</text>
+            </g>
+
+        </svg>
+
+        <h1 class="main-title">ИИВАНЫЧ</h1>
+
+        <p class="subtitle">Твой помощник в учёбе</p>
+
+        <!-- ПОИСК -->
+
+        <form class="search-box" id="searchForm">
+
+            <svg
+                class="search-icon"
+                width="27"
+                height="27"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+            >
+                <circle cx="10.5" cy="10.5" r="7.5"/>
+                <path d="M16 16L21 21"/>
+            </svg>
+
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="Найди задание, учебник или задай вопрос…"
+                aria-label="Поиск"
+                autocomplete="off"
+                required
+            >
+
+            <button
+                class="send-button"
+                type="submit"
+                aria-label="Найти"
+            >
+                <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M12 20V4M5 11L12 4L19 11"/>
+                </svg>
+            </button>
+
+        </form>
+
+        <!-- БЫСТРЫЕ ССЫЛКИ -->
+
+        <div class="quick-links">
+
+            <button onclick="navigate('subjects')">
+                <span>⊞</span> Предметы
+            </button>
+
+            <button onclick="navigate('chat')">
+                <span>✦</span> ИИ-бот
+            </button>
+
+            <button onclick="navigate('tests')">
+                <span>▤</span> Контрольные
+            </button>
+
+            <button onclick="navigate('books')">
+                <span>▥</span> Книги
+            </button>
+
+            <button onclick="navigate('diary')">
+                <span>▦</span> Дневник
+            </button>
+
+        </div>
+
+    </main>
+
+    <!-- ОБЩАЯ ОБЛАСТЬ ВНУТРЕННИХ СТРАНИЦ -->
+
+    <main class="page" id="innerPage" hidden>
+
+        <button class="back-button" id="backButton">
+            ← Главная
+        </button>
+
+        <h1 id="pageTitle"></h1>
+
+        <div id="pageContent"></div>
+
+    </main>
+
+    <!-- ПРОСМОТР ФОТОГРАФИИ -->
+
+    <dialog class="image-modal" id="imageModal">
+
+        <img id="previewImage" alt="Фотография задания">
+
+        <button
+            class="close-button"
+            onclick="document.getElementById('imageModal').close()"
+            aria-label="Закрыть фотографию"
+        >
+            ×
+        </button>
+
+    </dialog>
+
+    <script>
+        /* =========================================
+           БАЗА ШКОЛЬНЫХ ПРЕДМЕТОВ
+        ========================================= */
+
+        const subjects = [
+            {
+                name: "Русский язык",
+                icon: "Аа",
+                topics: [
+                    "Правописание приставок",
+                    "Причастные обороты"
+                ],
+                theory: [
+                    "Приставка пре- может обозначать высокую степень признака. Приставка при- может обозначать приближение или присоединение.",
+                    "Причастный оборот после определяемого существительного обычно выделяется запятыми."
+                ],
+                tasks: [
+                    "Вставьте букву в слово «пр…ехать».",
+                    "Расставьте запятые. Книга лежавшая на столе исчезла."
+                ],
+                answers: [
+                    "Приехать. Приставка при- обозначает приближение.",
+                    "Книга, лежавшая на столе, исчезла."
+                ]
+            },
+            {
+                name: "Литература",
+                icon: "✎",
+                topics: [
+                    "Русский реализм",
+                    "Серебряный век"
+                ],
+                theory: [
+                    "Реализм стремится показать жизнь человека в связи с окружающей общественной средой.",
+                    "Серебряным веком называют период расцвета русской поэзии на рубеже XIX и XX веков."
+                ],
+                tasks: [
+                    "Кто написал роман «Отцы и дети»?",
+                    "Назовите три направления Серебряного века."
+                ],
+                answers: [
+                    "Иван Сергеевич Тургенев.",
+                    "Символизм, акмеизм и футуризм."
+                ]
+            },
+            {
+                name: "Алгебра",
+                icon: "√x",
+                topics: [
+                    "Квадратные уравнения",
+                    "Производная функции"
+                ],
+                theory: [
+                    "Квадратное уравнение имеет вид ax² + bx + c = 0, где a ≠ 0. Дискриминант D = b² − 4ac. При D ≥ 0 корни находятся по формуле x = (−b ± √D) / (2a).",
+                    "Производная показывает скорость изменения функции. Для натурального n производная xⁿ равна nxⁿ⁻¹."
+                ],
+                tasks: [
+                    "Решите уравнение x² − 5x + 6 = 0.",
+                    "Найдите производную функции f(x) = x³ + 2x."
+                ],
+                answers: [
+                    "D = 25 − 24 = 1. x₁ = (5 + 1) / 2 = 3. x₂ = (5 − 1) / 2 = 2.",
+                    "f′(x) = 3x² + 2."
+                ]
+            },
+            {
+                name: "Геометрия",
+                icon: "△",
+                topics: [
+                    "Теорема Пифагора",
+                    "Объём шара"
+                ],
+                theory: [
+                    "В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов. c² = a² + b².",
+                    "Объём шара вычисляется по формуле V = 4πR³ / 3."
+                ],
+                tasks: [
+                    "Найдите гипотенузу треугольника с катетами 3 и 4.",
+                    "Найдите объём шара радиуса 3 см."
+                ],
+                answers: [
+                    "c = √(3² + 4²) = √25 = 5.",
+                    "V = 4π × 27 / 3 = 36π см³."
+                ]
+            },
+            {
+                name: "Физика",
+                icon: "⚛",
+                topics: [
+                    "Второй закон Ньютона",
+                    "Закон Ома"
+                ],
+                theory: [
+                    "Равнодействующая сил равна произведению массы тела на его ускорение. F = ma.",
+                    "Сила тока на участке цепи равна отношению напряжения к сопротивлению. I = U / R."
+                ],
+                tasks: [
+                    "Найдите ускорение тела массой 2 кг при равнодействующей силе 6 Н.",
+                    "Найдите силу тока при напряжении 12 В и сопротивлении 6 Ом."
+                ],
+                answers: [
+                    "a = F / m = 6 / 2 = 3 м/с².",
+                    "I = U / R = 12 / 6 = 2 А."
+                ]
+            },
+            {
+                name: "Химия",
+                icon: "H₂",
+                topics: [
+                    "Алканы",
+                    "Химическое равновесие"
+                ],
+                theory: [
+                    "Алканы — предельные ациклические углеводороды с общей формулой CₙH₂ₙ₊₂.",
+                    "Химическое равновесие устанавливается при равенстве скоростей прямой и обратной реакций."
+                ],
+                tasks: [
+                    "Напишите молекулярную формулу пропана.",
+                    "Изменяются ли концентрации веществ при установившемся равновесии в закрытой системе?"
+                ],
+                answers: [
+                    "C₃H₈.",
+                    "При неизменных внешних условиях концентрации остаются постоянными."
+                ]
+            },
+            {
+                name: "Биология",
+                icon: "☘",
+                topics: [
+                    "Фотосинтез",
+                    "Основы генетики"
+                ],
+                theory: [
+                    "Фотосинтез — образование органических веществ из углекислого газа и воды с использованием энергии света.",
+                    "Генетика изучает закономерности наследственности и изменчивости организмов."
+                ],
+                tasks: [
+                    "В каких органоидах растительных клеток происходит фотосинтез?",
+                    "Что такое гетерозигота?"
+                ],
+                answers: [
+                    "В хлоропластах.",
+                    "Организм с двумя различными аллелями рассматриваемого гена."
+                ]
+            },
+            {
+                name: "История России",
+                icon: "♜",
+                topics: [
+                    "Революция 1917 года",
+                    "Освоение космоса"
+                ],
+                theory: [
+                    "Февральская революция 1917 года привела к падению монархии в России.",
+                    "12 апреля 1961 года состоялся первый в истории полёт человека в космос."
+                ],
+                tasks: [
+                    "Кто был последним российским императором?",
+                    "Кто первым полетел в космос?"
+                ],
+                answers: [
+                    "Николай II.",
+                    "Юрий Алексеевич Гагарин."
+                ]
+            },
+            {
+                name: "Всеобщая история",
+                icon: "◎",
+                topics: [
+                    "Первая мировая война",
+                    "Холодная война"
+                ],
+                theory: [
+                    "Первая мировая война продолжалась с 1914 по 1918 год.",
+                    "Холодная война — период геополитического противостояния СССР и США после Второй мировой войны."
+                ],
+                tasks: [
+                    "В каком году началась Первая мировая война?",
+                    "В каком году произошёл Карибский кризис?"
+                ],
+                answers: [
+                    "В 1914 году.",
+                    "В 1962 году."
+                ]
+            },
+            {
+                name: "Обществознание",
+                icon: "♙",
+                topics: [
+                    "Спрос и предложение",
+                    "Разделение властей"
+                ],
+                theory: [
+                    "При прочих равных условиях повышение цены товара обычно снижает величину спроса.",
+                    "Принцип разделения властей предполагает распределение государственных полномочий между самостоятельными ветвями власти."
+                ],
+                tasks: [
+                    "Как обычно меняется величина спроса при снижении цены?",
+                    "Назовите три ветви государственной власти."
+                ],
+                answers: [
+                    "При прочих равных условиях она растёт.",
+                    "Законодательная, исполнительная и судебная."
+                ]
+            },
+            {
+                name: "География",
+                icon: "◉",
+                topics: [
+                    "Население мира",
+                    "Страны Азии"
+                ],
+                theory: [
+                    "Плотность населения рассчитывается делением численности населения на площадь территории.",
+                    "Япония — островное государство Восточной Азии."
+                ],
+                tasks: [
+                    "На площади 100 км² живут 5000 человек. Найдите плотность населения.",
+                    "Назовите столицу Японии."
+                ],
+                answers: [
+                    "5000 / 100 = 50 человек на км².",
+                    "Токио."
+                ]
+            },
+            {
+                name: "Информатика",
+                icon: "</>",
+                topics: [
+                    "Двоичная система счисления",
+                    "Алгоритмы"
+                ],
+                theory: [
+                    "В двоичной системе счисления используются две цифры — 0 и 1. Вес каждого разряда является степенью двойки.",
+                    "Алгоритм — конечная последовательность определённых действий для решения задачи."
+                ],
+                tasks: [
+                    "Переведите двоичное число 1011 в десятичную систему.",
+                    "Какова сложность бинарного поиска в отсортированном массиве?"
+                ],
+                answers: [
+                    "8 + 0 + 2 + 1 = 11.",
+                    "O(log n), поскольку область поиска на каждом шаге уменьшается примерно вдвое."
+                ]
+            },
+            {
+                name: "Английский язык",
+                icon: "En",
+                topics: [
+                    "Present Perfect",
+                    "Third Conditional"
+                ],
+                theory: [
+                    "Present Perfect образуется при помощи have или has и третьей формы глагола.",
+                    "Third Conditional используется для описания нереального условия в прошлом."
+                ],
+                tasks: [
+                    "Раскройте скобки в Present Perfect. She (finish) her work.",
+                    "Раскройте скобки. If I had known, I (help)."
+                ],
+                answers: [
+                    "She has finished her work.",
+                    "If I had known, I would have helped."
+                ]
             }
-          });
-        },
-        {
-          threshold: 0.05,
-          rootMargin: "0px 0px -30px 0px"
-        }
-      );
+        ];
 
-      document
-        .querySelectorAll("section")
-        .forEach(section => {
-          observer.observe(section);
+        /* =========================================
+           БАЗА КНИГ
+        ========================================= */
+
+        const books = [
+            {
+                title: "Преступление и наказание",
+                author: "Фёдор Достоевский",
+                year: 1866,
+                color: "#834334",
+                description:
+                    "История Родиона Раскольникова, который решает проверить собственную теорию о праве на преступление.",
+                question:
+                    "Почему признание вины становится началом духовных перемен Раскольникова?"
+            },
+            {
+                title: "Война и мир",
+                author: "Лев Толстой",
+                year: 1869,
+                color: "#485d68",
+                description:
+                    "Роман-эпопея о судьбах нескольких дворянских семей на фоне наполеоновских войн.",
+                question:
+                    "Как меняются представления Андрея Болконского о славе?"
+            },
+            {
+                title: "Отцы и дети",
+                author: "Иван Тургенев",
+                year: 1862,
+                color: "#596246",
+                description:
+                    "Произведение о конфликте поколений, взглядах на жизнь и судьбе Евгения Базарова.",
+                question:
+                    "Как встреча с Одинцовой влияет на мировоззрение Базарова?"
+            },
+            {
+                title: "Мастер и Маргарита",
+                author: "Михаил Булгаков",
+                year: 1966,
+                color: "#423942",
+                description:
+                    "Философский роман о любви, творчестве, свободе, добре и зле.",
+                question:
+                    "Как в романе раскрывается тема ответственности человека за собственный выбор?"
+            },
+            {
+                title: "Обломов",
+                author: "Иван Гончаров",
+                year: 1859,
+                color: "#89664b",
+                description:
+                    "История Ильи Обломова и его попыток изменить привычный уклад жизни.",
+                question:
+                    "Что мешает Обломову воплотить свои мечты в жизнь?"
+            },
+            {
+                title: "Вишнёвый сад",
+                author: "Антон Чехов",
+                year: 1904,
+                color: "#8e5961",
+                description:
+                    "Пьеса о судьбе дворянской усадьбы, переменах и уходящей эпохе.",
+                question:
+                    "Что символизирует вишнёвый сад для разных героев?"
+            }
+        ];
+
+        /* =========================================
+           СОСТОЯНИЕ САЙТА
+        ========================================= */
+
+        const homePage = document.getElementById("homePage");
+        const innerPage = document.getElementById("innerPage");
+        const pageTitle = document.getElementById("pageTitle");
+        const pageContent = document.getElementById("pageContent");
+
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        const catalogButton = document.getElementById("catalogButton");
+
+        const gradeSelect = document.getElementById("gradeSelect");
+        const backButton = document.getElementById("backButton");
+        const headerLogo = document.getElementById("headerLogo");
+
+        let currentGrade = 10;
+        let currentPage = "home";
+        let currentId = null;
+        let currentQuery = "";
+
+        const photos = [];
+        const chatHistory = [];
+
+        let favorites = [];
+
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem("iivanychFavorites") || "[]"
+            );
+
+            if (Array.isArray(saved)) {
+                favorites = saved;
+            }
+
+            const savedGrade = Number(
+                localStorage.getItem("iivanychGrade")
+            );
+
+            if (savedGrade === 10 || savedGrade === 11) {
+                currentGrade = savedGrade;
+            }
+        } catch (error) {
+            favorites = [];
+        }
+
+        gradeSelect.value = currentGrade;
+
+        /* =========================================
+           СОЗДАНИЕ ДЕРЕВЬЕВ НА ФОНЕ
+        ========================================= */
+
+        function createForest() {
+            const forest = document.getElementById("forest");
+            const svgNS = "http://www.w3.org/2000/svg";
+
+            let seed = 42;
+
+            function random() {
+                seed = (seed * 1664525 + 1013904223) >>> 0;
+                return seed / 4294967296;
+            }
+
+            for (let side = 0; side < 2; side++) {
+                for (let i = 0; i < 40; i++) {
+                    const distance = random() * 440;
+
+                    const x = side === 0
+                        ? distance
+                        : 1440 - distance;
+
+                    const scale =
+                        (0.45 + random() * 1.6)
+                        * (1 - distance / 600);
+
+                    const bottom = 390 - random() * 35;
+
+                    const tree = document.createElementNS(
+                        svgNS,
+                        "use"
+                    );
+
+                    tree.setAttribute("href", "#tree");
+
+                    tree.setAttribute(
+                        "transform",
+                        `translate(${x} ${bottom - scale * 105})
+                         scale(${scale})`
+                    );
+
+                    tree.setAttribute(
+                        "fill",
+                        i < 20 ? "#77432b" : "#533124"
+                    );
+
+                    forest.appendChild(tree);
+                }
+            }
+        }
+
+        createForest();
+
+        /* =========================================
+           КАТАЛОГ
+        ========================================= */
+
+        function toggleCatalog() {
+            if (sidebar.classList.contains("active")) {
+                closeCatalog();
+            } else {
+                sidebar.inert = false;
+                sidebar.classList.add("active");
+                overlay.classList.add("active");
+
+                catalogButton.setAttribute(
+                    "aria-expanded",
+                    "true"
+                );
+
+                document.body.style.overflow = "hidden";
+
+                sidebar.querySelector(".close-button").focus();
+            }
+        }
+
+        function closeCatalog() {
+            const wasOpen = sidebar.classList.contains("active");
+
+            sidebar.classList.remove("active");
+            overlay.classList.remove("active");
+
+            sidebar.inert = true;
+
+            catalogButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+            document.body.style.overflow = "";
+
+            if (wasOpen) {
+                catalogButton.focus();
+            }
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closeCatalog();
+            }
         });
-    }
-  </script>
+
+        /* =========================================
+           НАВИГАЦИЯ
+        ========================================= */
+
+        function navigate(page, id = null, query = "") {
+            const params = new URLSearchParams();
+
+            if (id !== null) {
+                params.set("id", id);
+            }
+
+            if (query) {
+                params.set("q", query);
+            }
+
+            const parameters = params.toString();
+
+            const hash = "#" + page +
+                (parameters ? "?" + parameters : "");
+
+            if (location.hash === hash) {
+                renderPage();
+            } else {
+                location.hash = hash;
+            }
+
+            closeCatalog();
+        }
+
+        function renderPage() {
+            const route = location.hash.slice(1) || "home";
+            const [page, parameters] = route.split("?");
+
+            const params = new URLSearchParams(parameters || "");
+
+            currentPage = page;
+            currentId = params.get("id");
+            currentQuery = params.get("q") || "";
+
+            closeCatalog();
+
+            pageContent.replaceChildren();
+
+            const isHome = page === "home";
+
+            homePage.hidden = !isHome;
+            innerPage.hidden = isHome;
+            headerLogo.hidden = isHome;
+
+            document.body.classList.toggle(
+                "inner-page",
+                !isHome
+            );
+
+            const activePage =
+                page === "subject" ? "subjects" :
+                page === "book" ? "books" :
+                page;
+
+            document.querySelectorAll(".sidebar-link")
+                .forEach(button => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.page === activePage
+                    );
+                });
+
+            backButton.textContent = "← Главная";
+            backButton.onclick = () => navigate("home");
+
+            window.scrollTo(0, 0);
+
+            switch (page) {
+                case "home":
+                    break;
+
+                case "subjects":
+                    showSubjects();
+                    break;
+
+                case "subject":
+                    showSubject(Number(currentId));
+                    break;
+
+                case "chat":
+                    showChat();
+                    break;
+
+                case "tests":
+                    showTests();
+                    break;
+
+                case "books":
+                    showBooks();
+                    break;
+
+                case "book":
+                    showBook(Number(currentId));
+                    break;
+
+                case "diary":
+                    showDiary();
+                    break;
+
+                case "favorites":
+                    showFavorites();
+                    break;
+
+                case "search":
+                    showSearch(currentQuery);
+                    break;
+
+                default:
+                    pageTitle.textContent = "Страница не найдена";
+
+                    pageContent.innerHTML = `
+                        <div class="empty-state">
+                            Такой страницы пока нет.
+                        </div>
+                    `;
+            }
+        }
+
+        window.addEventListener("hashchange", renderPage);
+
+        function changeGrade() {
+            currentGrade = Number(gradeSelect.value);
+
+            try {
+                localStorage.setItem(
+                    "iivanychGrade",
+                    currentGrade
+                );
+            } catch (error) {
+                // Выбранный класс останется в памяти вкладки.
+            }
+
+            if (
+                currentPage === "subjects" ||
+                currentPage === "subject"
+            ) {
+                renderPage();
+            }
+        }
+
+        /* =========================================
+           ПРЕДМЕТЫ
+        ========================================= */
+
+        function showSubjects() {
+            pageTitle.textContent =
+                "Предметы · " + currentGrade + " класс";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Выбери предмет, чтобы открыть теорию,
+                    учебные задания и решения.
+                </p>
+
+                <div class="grid" id="subjectsGrid"></div>
+            `;
+
+            const grid = document.getElementById("subjectsGrid");
+
+            subjects.forEach((subject, index) => {
+                const card = document.createElement("button");
+
+                card.className = "card";
+
+                const icon = document.createElement("div");
+                icon.className = "card-icon";
+                icon.textContent = subject.icon;
+
+                const title = document.createElement("h3");
+                title.textContent = subject.name;
+
+                const topic = document.createElement("p");
+                topic.textContent =
+                    subject.topics[currentGrade - 10];
+
+                card.append(icon, title, topic);
+
+                card.onclick = () => navigate("subject", index);
+
+                grid.appendChild(card);
+            });
+        }
+
+        function getExerciseNumber(index, grade) {
+            return index + 10 + (grade === 11 ? 100 : 0);
+        }
+
+        function showSubject(index) {
+            const subject = subjects[index];
+
+            if (!subject) {
+                pageTitle.textContent = "Предмет не найден";
+                return;
+            }
+
+            const gradeIndex = currentGrade - 10;
+
+            pageTitle.textContent = subject.name;
+
+            backButton.textContent = "← Все предметы";
+            backButton.onclick = () => navigate("subjects");
+
+            const exercise = getExerciseNumber(
+                index,
+                currentGrade
+            );
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    ${currentGrade} класс · Учебные материалы
+                </p>
+
+                <div class="card">
+                    <span class="tag">Теория</span>
+
+                    <h3>${subject.topics[gradeIndex]}</h3>
+
+                    <p>${subject.theory[gradeIndex]}</p>
+                </div>
+
+                <div class="card" style="margin-top:20px">
+                    <span class="tag">
+                        Упражнение № ${exercise}
+                    </span>
+
+                    <h3>Задание</h3>
+
+                    <p>${subject.tasks[gradeIndex]}</p>
+
+                    <details>
+                        <summary>Показать решение</summary>
+                        <p>${subject.answers[gradeIndex]}</p>
+                    </details>
+
+                    <button
+                        class="primary-button"
+                        id="askSubject"
+                    >
+                        ✦ Спросить ИИ-бота
+                    </button>
+
+                    <button
+                        class="secondary-button"
+                        id="saveSubject"
+                    ></button>
+                </div>
+            `;
+
+            document.getElementById("askSubject").onclick = () => {
+                navigate(
+                    "chat",
+                    null,
+                    subject.topics[gradeIndex]
+                );
+            };
+
+            setupFavoriteButton(
+                "saveSubject",
+                `subject-${index}-${currentGrade}`
+            );
+        }
+
+        /* =========================================
+           ПОИСК
+        ========================================= */
+
+        function normalize(text) {
+            return String(text)
+                .toLowerCase()
+                .replaceAll("ё", "е")
+                .trim();
+        }
+
+        function findMaterials(query) {
+            const results = [];
+
+            const cleaned = normalize(query);
+
+            const exerciseMatch = cleaned.match(
+                /(?:№|упражнение|задание)\s*(\d+)/
+            );
+
+            const ignoredWords = [
+                "что",
+                "такое",
+                "как",
+                "найди",
+                "найти",
+                "объясни",
+                "по",
+                "в",
+                "и",
+                "на",
+                "задание"
+            ];
+
+            const tokens = (
+                cleaned.match(/[а-яa-z]+|\d+/g) || []
+            ).filter(word => !ignoredWords.includes(word));
+
+            if (!tokens.length) {
+                return results;
+            }
+
+            function matches(text) {
+                const words =
+                    normalize(text).match(/[а-яa-z]+|\d+/g) || [];
+
+                return tokens.every(token => {
+                    if (/^\d+$/.test(token)) {
+                        return words.includes(token);
+                    }
+
+                    const stem = token.length > 5
+                        ? token.slice(0, -2)
+                        : token;
+
+                    return words.some(word => {
+                        return word.startsWith(stem);
+                    });
+                });
+            }
+
+            subjects.forEach((subject, index) => {
+                [10, 11].forEach(grade => {
+                    const i = grade - 10;
+
+                    const number = getExerciseNumber(
+                        index,
+                        grade
+                    );
+
+                    const text = [
+                        subject.name,
+                        grade,
+                        "класс учебник упражнение",
+                        number,
+                        subject.topics[i],
+                        subject.theory[i],
+                        subject.tasks[i]
+                    ].join(" ");
+
+                    if (
+                        exerciseMatch &&
+                        Number(exerciseMatch[1]) !== number
+                    ) {
+                        return;
+                    }
+
+                    if (matches(text)) {
+                        results.push({
+                            type: "subject",
+                            id: index,
+                            grade: grade,
+                            title: subject.topics[i],
+                            subtitle:
+                                subject.name +
+                                " · " + grade +
+                                " класс · № " + number,
+                            answer: subject.theory[i] +
+                                "\n\nПример. " +
+                                subject.tasks[i] +
+                                "\n\nРешение. " +
+                                subject.answers[i]
+                        });
+                    }
+                });
+            });
+
+            books.forEach((book, index) => {
+                const text = [
+                    book.title,
+                    book.author,
+                    book.description
+                ].join(" ");
+
+                if (matches(text)) {
+                    results.push({
+                        type: "book",
+                        id: index,
+                        title: book.title,
+                        subtitle: book.author,
+                        answer:
+                            book.author + " — «" +
+                            book.title + "».\n\n" +
+                            book.description
+                    });
+                }
+            });
+
+            return results;
+        }
+
+        document.getElementById("searchForm")
+            .addEventListener("submit", function(event) {
+                event.preventDefault();
+
+                const query = document
+                    .getElementById("searchInput")
+                    .value.trim();
+
+                if (query) {
+                    navigate("search", null, query);
+                }
+            });
+
+        function showSearch(query) {
+            pageTitle.textContent = "Поиск";
+
+            const results = findMaterials(query);
+
+            pageContent.innerHTML = `
+                <form class="search-box" id="innerSearchForm">
+                    <input
+                        type="text"
+                        id="innerSearchInput"
+                        placeholder="Введи новый запрос…"
+                        aria-label="Поиск материалов"
+                        required
+                    >
+
+                    <button
+                        class="send-button"
+                        type="submit"
+                        aria-label="Найти"
+                    >
+                        ↑
+                    </button>
+                </form>
+
+                <p
+                    class="description"
+                    id="resultsCount"
+                    style="margin-top:25px"
+                ></p>
+
+                <div class="grid" id="searchResults"></div>
+
+                <button
+                    class="primary-button"
+                    id="askBotButton"
+                >
+                    ✦ Спросить ИИ-бота
+                </button>
+            `;
+
+            const input = document.getElementById(
+                "innerSearchInput"
+            );
+
+            input.value = query;
+
+            document.getElementById("innerSearchForm")
+                .onsubmit = event => {
+                    event.preventDefault();
+
+                    if (input.value.trim()) {
+                        navigate(
+                            "search",
+                            null,
+                            input.value.trim()
+                        );
+                    }
+                };
+
+            document.getElementById("resultsCount")
+                .textContent =
+                    `По запросу «${query}» найдено материалов: ` +
+                    results.length;
+
+            const container = document.getElementById(
+                "searchResults"
+            );
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        Ничего не найдено.
+                        <br>
+                        Попробуй «Физика», «Толстой»,
+                        «Фотосинтез» или «№ 12».
+                    </div>
+                `;
+            }
+
+            results.forEach(result => {
+                const card = document.createElement("button");
+                card.className = "card";
+
+                const title = document.createElement("h3");
+                title.textContent = result.title;
+
+                const subtitle = document.createElement("p");
+                subtitle.textContent = result.subtitle;
+
+                card.append(title, subtitle);
+
+                card.onclick = () => {
+                    if (result.type === "subject") {
+                        currentGrade = result.grade;
+                        gradeSelect.value = currentGrade;
+                    }
+
+                    navigate(result.type, result.id);
+                };
+
+                container.appendChild(card);
+            });
+
+            document.getElementById("askBotButton")
+                .onclick = () => {
+                    navigate("chat", null, input.value.trim());
+                };
+        }
+
+        /* =========================================
+           ИИ-БОТ
+        ========================================= */
+
+        function showChat() {
+            pageTitle.textContent = "ИИ-бот";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Демонстрационный режим. Ответы берутся
+                    из встроенных учебных материалов.
+                    Настоящая нейросеть пока не подключена.
+                </p>
+
+                <div class="chat-container">
+
+                    <div
+                        class="chat-messages"
+                        id="chatMessages"
+                        aria-live="polite"
+                    ></div>
+
+                    <form class="search-box" id="chatForm">
+
+                        <input
+                            id="chatInput"
+                            type="text"
+                            placeholder="Задай вопрос…"
+                            aria-label="Сообщение"
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button
+                            type="submit"
+                            class="send-button"
+                            aria-label="Отправить"
+                        >
+                            ↑
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <button
+                    class="secondary-button"
+                    onclick="clearChat()"
+                >
+                    Очистить переписку
+                </button>
+            `;
+
+            addMessage(
+                "bot",
+                "Привет! Я ИИВАНЫЧ. Какую тему разберём " +
+                "сегодня? Например, закон Ома, фотосинтез " +
+                "или квадратные уравнения."
+            );
+
+            chatHistory.forEach(message => {
+                addMessage(message.role, message.text);
+            });
+
+            const input = document.getElementById("chatInput");
+
+            input.value = currentQuery;
+
+            document.getElementById("chatForm")
+                .onsubmit = event => {
+                    event.preventDefault();
+
+                    const question = input.value.trim();
+
+                    if (!question) {
+                        return;
+                    }
+
+                    addMessage("user", question);
+
+                    chatHistory.push({
+                        role: "user",
+                        text: question
+                    });
+
+                    input.value = "";
+
+                    const answer = getBotAnswer(question);
+
+                    chatHistory.push({
+                        role: "bot",
+                        text: answer
+                    });
+
+                    addMessage("bot", answer);
+
+                    input.focus();
+                };
+        }
+
+        function addMessage(role, text) {
+            const container = document.getElementById(
+                "chatMessages"
+            );
+
+            if (!container) return;
+
+            const message = document.createElement("div");
+
+            message.className =
+                "message " +
+                (role === "user"
+                    ? "user-message"
+                    : "bot-message");
+
+            const author = document.createElement("strong");
+
+            author.textContent =
+                role === "user" ? "Ты" : "ИИВАНЫЧ";
+
+            message.append(author);
+            message.append(document.createTextNode(text));
+
+            container.appendChild(message);
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function getBotAnswer(question) {
+            const text = normalize(question);
+
+            if (
+                text === "привет" ||
+                text === "здравствуй" ||
+                text === "привет!"
+            ) {
+                return "Привет! Чем могу помочь с учёбой?";
+            }
+
+            if (text.includes("спасибо")) {
+                return "Пожалуйста! Успехов в учёбе.";
+            }
+
+            const results = findMaterials(question);
+
+            if (results.length > 0) {
+                const preferred = results.find(
+                    item => item.grade === currentGrade
+                );
+
+                return (preferred || results[0]).answer;
+            }
+
+            return (
+                "В моей демонстрационной базе пока нет " +
+                "ответа на этот вопрос. Попробуй спросить " +
+                "про фотосинтез, закон Ома, производную " +
+                "или теорему Пифагора."
+            );
+        }
+
+        function clearChat() {
+            chatHistory.length = 0;
+            currentQuery = "";
+            showChat();
+        }
+
+        /* =========================================
+           КОНТРОЛЬНЫЕ
+        ========================================= */
+
+        function showTests() {
+            pageTitle.textContent = "Контрольные";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Добавляй фотографии заданий и
+                    просматривай их в одном месте.
+                    Фотографии хранятся до обновления страницы.
+                </p>
+
+                <div class="upload-area" id="uploadArea">
+
+                    <div class="upload-icon">⇧</div>
+
+                    <h2>Загрузи фотографии</h2>
+
+                    <p>
+                        Перетащи изображения сюда
+                        или выбери их на устройстве.
+                    </p>
+
+                    <p>
+                        JPG, PNG, WebP · До 15 МБ
+                    </p>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        hidden
+                    >
+
+                    <button
+                        class="primary-button"
+                        id="chooseFiles"
+                    >
+                        Выбрать фотографии
+                    </button>
+
+                </div>
+
+                <p
+                    class="error"
+                    id="uploadError"
+                    role="alert"
+                ></p>
+
+                <h3
+                    id="photosTitle"
+                    style="margin-top:35px"
+                ></h3>
+
+                <div class="grid" id="photosGrid"></div>
+
+                <p
+                    class="description"
+                    style="margin-top:25px;font-size:14px"
+                >
+                    Распознавание заданий и автоматический
+                    разбор фотографий пока не подключены.
+                </p>
+            `;
+
+            const area = document.getElementById("uploadArea");
+            const input = document.getElementById("fileInput");
+
+            document.getElementById("chooseFiles")
+                .onclick = () => input.click();
+
+            input.onchange = () => {
+                uploadPhotos(Array.from(input.files));
+                input.value = "";
+            };
+
+            area.addEventListener("dragover", event => {
+                event.preventDefault();
+                area.classList.add("dragging");
+            });
+
+            area.addEventListener("dragleave", () => {
+                area.classList.remove("dragging");
+            });
+
+            area.addEventListener("drop", event => {
+                event.preventDefault();
+
+                area.classList.remove("dragging");
+
+                uploadPhotos(
+                    Array.from(event.dataTransfer.files)
+                );
+            });
+
+            renderPhotos();
+        }
+
+        async function uploadPhotos(files) {
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            const errors = [];
+
+            for (const file of files) {
+                if (!allowedTypes.includes(file.type)) {
+                    errors.push(
+                        file.name + " — неподдерживаемый формат."
+                    );
+
+                    continue;
+                }
+
+                if (file.size > 15 * 1024 * 1024) {
+                    errors.push(
+                        file.name + " — размер превышает 15 МБ."
+                    );
+
+                    continue;
+                }
+
+                const url = URL.createObjectURL(file);
+
+                try {
+                    const image = new Image();
+
+                    image.src = url;
+
+                    await image.decode();
+
+                    photos.push({
+                        name: file.name,
+                        file: file,
+                        url: url
+                    });
+                } catch (error) {
+                    URL.revokeObjectURL(url);
+
+                    errors.push(
+                        file.name + " — повреждённое изображение."
+                    );
+                }
+            }
+
+            const errorElement = document.getElementById(
+                "uploadError"
+            );
+
+            if (errorElement) {
+                errorElement.textContent = errors.join(" ");
+            }
+
+            renderPhotos();
+        }
+
+        function renderPhotos() {
+            const grid = document.getElementById("photosGrid");
+
+            if (!grid) return;
+
+            grid.replaceChildren();
+
+            document.getElementById("photosTitle")
+                .textContent = "Мои фотографии · " + photos.length;
+
+            photos.forEach((photo, index) => {
+                const card = document.createElement("div");
+                card.className = "photo-card";
+
+                const open = document.createElement("button");
+                open.className = "photo-open";
+
+                const image = document.createElement("img");
+                image.src = photo.url;
+                image.alt = photo.name;
+                image.loading = "lazy";
+
+                open.appendChild(image);
+
+                open.onclick = () => {
+                    openPhoto(photo.url);
+                };
+
+                const name = document.createElement("div");
+                name.className = "photo-name";
+                name.textContent = photo.name;
+
+                const remove = document.createElement("button");
+
+                remove.className = "delete-photo";
+                remove.textContent = "×";
+
+                remove.setAttribute(
+                    "aria-label",
+                    "Удалить фотографию " + photo.name
+                );
+
+                remove.onclick = () => {
+                    deletePhoto(index);
+                };
+
+                card.append(open, name, remove);
+
+                grid.appendChild(card);
+            });
+        }
+
+        function deletePhoto(index) {
+            const photo = photos[index];
+
+            if (!photo) return;
+
+            URL.revokeObjectURL(photo.url);
+
+            photos.splice(index, 1);
+
+            renderPhotos();
+        }
+
+        function openPhoto(url) {
+            const modal = document.getElementById("imageModal");
+            const image = document.getElementById("previewImage");
+
+            image.src = url;
+
+            modal.showModal();
+        }
+
+        document.getElementById("imageModal")
+            .addEventListener("click", event => {
+                if (event.target === event.currentTarget) {
+                    event.currentTarget.close();
+                }
+            });
+
+        /* =========================================
+           КНИГИ
+        ========================================= */
+
+        function createBookCover(book) {
+            const cover = document.createElement("div");
+
+            cover.className = "book-cover";
+            cover.style.backgroundColor = book.color;
+
+            const author = document.createElement("small");
+            author.textContent = book.author;
+
+            const title = document.createElement("b");
+            title.textContent = book.title;
+
+            const decoration = document.createElement("span");
+            decoration.textContent = "✦";
+
+            cover.append(author, title, decoration);
+
+            return cover;
+        }
+
+        function showBooks() {
+            pageTitle.textContent = "Книги";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Произведения школьной программы
+                    и дополнительная литература.
+                </p>
+
+                <div class="grid" id="booksGrid"></div>
+            `;
+
+            const grid = document.getElementById("booksGrid");
+
+            books.forEach((book, index) => {
+                const card = document.createElement("button");
+
+                card.className = "card book-card";
+
+                const cover = createBookCover(book);
+
+                const title = document.createElement("h3");
+                title.textContent = book.title;
+
+                const author = document.createElement("div");
+                author.className = "book-author";
+                author.textContent = book.author;
+
+                const description = document.createElement("p");
+                description.textContent = book.description;
+
+                card.append(
+                    cover,
+                    title,
+                    author,
+                    description
+                );
+
+                card.onclick = () => navigate("book", index);
+
+                grid.appendChild(card);
+            });
+        }
+
+        function showBook(index) {
+            const book = books[index];
+
+            if (!book) {
+                pageTitle.textContent = "Книга не найдена";
+                return;
+            }
+
+            pageTitle.textContent = book.title;
+
+            backButton.textContent = "← Все книги";
+            backButton.onclick = () => navigate("books");
+
+            const card = document.createElement("div");
+
+            card.className = "card";
+
+            const cover = createBookCover(book);
+
+            card.appendChild(cover);
+
+            const information = document.createElement("div");
+
+            information.innerHTML = `
+                <span class="tag">${book.year} год</span>
+
+                <h3>${book.author}</h3>
+
+                <p>${book.description}</p>
+
+                <h3 style="margin-top:25px">
+                    Вопрос для размышления
+                </h3>
+
+                <p>${book.question}</p>
+
+                <button
+                    class="primary-button"
+                    id="saveBook"
+                ></button>
+            `;
+
+            card.appendChild(information);
+
+            pageContent.appendChild(card);
+
+            setupFavoriteButton(
+                "saveBook",
+                "book-" + index
+            );
+        }
+
+        /* =========================================
+           ЭЛЕКТРОННЫЙ ДНЕВНИК
+        ========================================= */
+
+        function showDiary() {
+            pageTitle.textContent = "Электронный дневник";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Здесь появятся расписание, домашние
+                    задания, оценки и учебные события.
+                    Школьный аккаунт пока не подключён.
+                </p>
+
+                <label for="diaryDate">
+                    Выбери учебный день
+                </label>
+
+                <br><br>
+
+                <input
+                    type="date"
+                    id="diaryDate"
+                    class="date-input"
+                >
+
+                <div class="grid">
+
+                    <div class="card">
+                        <div class="card-icon">▦</div>
+
+                        <h3>Расписание уроков</h3>
+
+                        <p id="scheduleText">
+                            Нет данных.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">✎</div>
+
+                        <h3>Домашние задания</h3>
+
+                        <p>
+                            Информация пока недоступна.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">☆</div>
+
+                        <h3>Оценки</h3>
+
+                        <p>
+                            Электронный дневник не подключён.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">⊞</div>
+
+                        <h3>Учебные предметы</h3>
+
+                        <p>
+                            Перейди к материалам своего класса.
+                        </p>
+
+                        <button
+                            class="secondary-button"
+                            onclick="navigate('subjects')"
+                        >
+                            Открыть предметы
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">◷</div>
+
+                        <h3>Календарь событий</h3>
+
+                        <p>
+                            События пока не добавлены.
+                        </p>
+                    </div>
+
+                </div>
+            `;
+
+            const dateInput = document.getElementById(
+                "diaryDate"
+            );
+
+            const today = new Date();
+
+            dateInput.value = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+
+            function updateDate() {
+                const schedule = document.getElementById(
+                    "scheduleText"
+                );
+
+                if (!dateInput.value) {
+                    schedule.textContent = "Выбери дату.";
+                    return;
+                }
+
+                const date = new Date(
+                    dateInput.value + "T12:00:00"
+                );
+
+                schedule.textContent =
+                    "На " +
+                    date.toLocaleDateString("ru-RU") +
+                    " расписание не загружено.";
+            }
+
+            dateInput.onchange = updateDate;
+
+            updateDate();
+        }
+
+        /* =========================================
+           ЗАКЛАДКИ
+        ========================================= */
+
+        function setupFavoriteButton(buttonId, key) {
+            const button = document.getElementById(buttonId);
+
+            function updateButton() {
+                button.textContent = favorites.includes(key)
+                    ? "★ Убрать из закладок"
+                    : "☆ Добавить в закладки";
+            }
+
+            updateButton();
+
+            button.onclick = () => {
+                if (favorites.includes(key)) {
+                    favorites = favorites.filter(
+                        item => item !== key
+                    );
+                } else {
+                    favorites.push(key);
+                }
+
+                try {
+                    localStorage.setItem(
+                        "iivanychFavorites",
+                        JSON.stringify(favorites)
+                    );
+                } catch (error) {
+                    // Закладки останутся в памяти вкладки.
+                }
+
+                updateButton();
+            };
+        }
+
+        function showFavorites() {
+            pageTitle.textContent = "Закладки";
+
+            pageContent.innerHTML = `
+                <p class="description">
+                    Сохраняй полезные темы и произведения,
+                    чтобы быстро возвращаться к ним.
+                </p>
+
+                <div class="grid" id="favoritesGrid"></div>
+            `;
+
+            const grid = document.getElementById(
+                "favoritesGrid"
+            );
+
+            if (favorites.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        ☆
+                        <br><br>
+                        Пока нет сохранённых материалов.
+                        <br>
+                        Открой предмет или книгу
+                        и добавь их в закладки.
+                    </div>
+                `;
+
+                return;
+            }
+
+            favorites.forEach(key => {
+                if (typeof key !== "string") return;
+
+                const parts = key.split("-");
+                const type = parts[0];
+                const index = Number(parts[1]);
+                const grade = Number(parts[2]);
+
+                const card = document.createElement("button");
+                card.className = "card";
+
+                const title = document.createElement("h3");
+                const description = document.createElement("p");
+
+                if (
+                    type === "subject" &&
+                    subjects[index] &&
+                    (grade === 10 || grade === 11)
+                ) {
+                    const subject = subjects[index];
+
+                    title.textContent =
+                        subject.topics[grade - 10];
+
+                    description.textContent =
+                        subject.name + " · " + grade + " класс";
+
+                    card.onclick = () => {
+                        currentGrade = grade;
+                        gradeSelect.value = grade;
+
+                        navigate("subject", index);
+                    };
+                } else if (type === "book" && books[index]) {
+                    title.textContent = books[index].title;
+
+                    description.textContent =
+                        books[index].author;
+
+                    card.onclick = () => {
+                        navigate("book", index);
+                    };
+                } else {
+                    return;
+                }
+
+                card.append(title, description);
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* =========================================
+           ЗАПУСК САЙТА
+        ========================================= */
+
+        renderPage();
+    </script>
 
 </body>
 </html>
