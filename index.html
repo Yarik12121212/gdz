@@ -515,6 +515,19 @@
             overflow-wrap: anywhere;
         }
 
+        .deepseek {
+            margin-bottom: 25px;
+        }
+
+        .home .deepseek {
+            margin-top: 24px;
+            max-width: 560px;
+        }
+
+        .deepseek h3 {
+            font-size: 24px;
+        }
+
         button.card {
             width: 100%;
             text-align: left;
@@ -1506,6 +1519,15 @@
 
         </div>
 
+
+        <div class="card deepseek">
+            <h3>✦ DeepSeek</h3>
+            <p>Решай задачи, изучай школьные предметы и получай подробные объяснения.</p>
+            <button class="primary-button" type="button"
+                    onclick="window.open('https://chat.deepseek.com/', '_blank', 'noopener,noreferrer')">
+                Открыть DeepSeek ↗
+            </button>
+        </div>
     </main>
 
     <!-- ОБЩАЯ ОБЛАСТЬ ВНУТРЕННИХ СТРАНИЦ -->
@@ -2558,6 +2580,8 @@
                     из встроенных учебных материалов.
                     Настоящая нейросеть пока не подключена.
                 </p>
+
+                ${homePage.querySelector(".deepseek").outerHTML}
 
                 <div class="chat-container">
 
