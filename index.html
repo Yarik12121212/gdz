@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Решай — ГДЗ для 9–11 классов</title>
+
+  <meta name="description"
+        content="Готовые домашние задания для 9–11 классов с подробными решениями.">
+
+  <style>
+    /* ==============================
+       Основные настройки
+    ============================== */
+
+    :root {
+      --accent: #ebcaa8;
+      --background: #fffcf8;
+      --white: #ffffff;
+      --text: #30231d;
+      --secondary: #67594f;
+      --border: #e6ddd4;
+      --radius: 18px;
+      --transition: 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    header,
+    main,
+    footer {
+      width: min(90%, 1120px);
+      margin: auto;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button,
+    select {
+      cursor: pointer;
+    }
+
+    button {
+      border: none;
+    }
+
+    :focus-visible {
+      outline: 3px solid #914b24;
+      outline-offset: 4px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    section {
+      padding: 48px 0;
+      scroll-margin-top: 20px;
+    }
+
+    p {
+      color: var(--secondary);
+    }
+
+    h1,
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+
+    h1 {
+      font-size: clamp(48px, 7vw, 92px);
+    }
+
+    h2 {
+      font-size: clamp(34px, 4vw, 54px);
+      margin-bottom: 28px;
+    }
+
+    /* ==============================
+       Шапка сайта
+    ============================== */
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: Georgia, serif;
+      font-size: 32px;
+      font-weight: bold;
+      letter-spacing: -1.5px;
+    }
+
+    .logo span {
+      color: #bd7645;
+    }
+
+    nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      padding: 22px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 15px 40px #30231d12;
+      gap: 20px;
+    }
+
+    nav.open {
+      display: grid;
+    }
+
+    nav a {
+      font-size: 15px;
+      transition: color var(--transition);
+    }
+
+    nav a:hover {
+      color: #99572c;
+    }
+
+    .menu-button {
+      background: var(--accent);
+      padding: 10px 20px;
+      border-radius: 30px;
+    }
+
+    /* ==============================
+       Главный экран
+    ============================== */
+
+    .hero {
+      display: grid;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f7e9db;
+      color: #69452b;
+      border-radius: 30px;
+      padding: 7px 15px;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a56a40;
+    }
+
+    .hero em {
+      background: linear-gradient(
+        transparent 74%,
+        var(--accent) 74% 94%,
+        transparent 94%
+      );
+    }
+
+    .hero p {
+      max-width: 430px;
+      font-size: 18px;
+      margin: 24px 0 32px;
+    }
+
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: var(--text);
+      color: white;
+      padding: 16px 27px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: transform var(--transition),
+                  background var(--transition);
+    }
+
+    .primary-button:hover {
+      transform: translateY(-3px);
+      background: #574034;
+    }
+
+    .primary-button span {
+      font-size: 20px;
+    }
+
+    .hero-illustration {
+      width: 100%;
+      max-width: 470px;
+      justify-self: center;
+    }
+
+    /* ==============================
+       Поиск и фильтрация
+    ============================== */
+
+    #tasks {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      color: #90582f;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: grid;
+      gap: 14px;
+    }
+
+    .search-wrapper {
+      position: relative;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #897a70;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      height: 56px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 16px;
+      transition: border-color var(--transition),
+                  box-shadow var(--transition);
+    }
+
+    input {
+      padding-left: 48px;
+    }
+
+    input::placeholder {
+      color: #81766d;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #b88050;
+      box-shadow: 0 0 0 4px #ebcaa840;
+    }
+
+    .results-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    #count {
+      font-size: 14px;
+    }
+
+    .reset-button {
+      background: transparent;
+      color: #89532e;
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* ==============================
+       Карточки домашних заданий
+    ============================== */
+
+    .task-list {
+      display: grid;
+      gap: 16px;
+      align-items: start;
+    }
+
+    details {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      overflow-wrap: anywhere;
+      transition: border-color var(--transition),
+                  box-shadow var(--transition);
+    }
+
+    details:hover {
+      border-color: #d3ae88;
+      box-shadow: 0 8px 26px #49311d08;
+    }
+
+    details[open] {
+      border-color: #d3ae88;
+    }
+
+    summary {
+      position: relative;
+      cursor: pointer;
+      list-style: none;
+      padding-right: 40px;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      display: grid;
+      place-items: center;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f8ede2;
+      font-size: 22px;
+      font-weight: 400;
+    }
+
+    details[open] summary::after {
+      content: "−";
+      background: var(--accent);
+    }
+
+    .task-meta {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: #80522c;
+      margin-bottom: 10px;
+    }
+
+    .task-content {
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+      padding-top: 18px;
+    }
+
+    .task-content h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .task-content p {
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    .answer {
+      background: #faf0e6;
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text);
+    }
+
+    .answer strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: #80522c;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      border: 1px dashed #d4b99e;
+      border-radius: var(--radius);
+    }
+
+    .empty-state h3 {
+      margin-bottom: 10px;
+    }
+
+    /* ==============================
+       Преимущества
+    ============================== */
+
+    .features {
+      display: grid;
+      gap: 20px;
+    }
+
+    .feature {
+      padding: 26px;
+      border-radius: 22px;
+      background: #f8eee4;
+    }
+
+    .feature:nth-child(2) {
+      background: #f0f1e9;
+    }
+
+    .feature:nth-child(3) {
+      background: #f4ede7;
+    }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      background: #ffffff95;
+      border-radius: 14px;
+      font-size: 23px;
+      margin-bottom: 30px;
+    }
+
+    .feature h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .feature p {
+      font-size: 15px;
+    }
+
+    /* ==============================
+       Подвал
+    ============================== */
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 28px 0;
+      margin-top: 30px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==============================
+       Планшеты от 768px
+    ============================== */
+
+    @media (min-width: 768px) {
+      .menu-button {
+        display: none;
+      }
+
+      nav,
+      nav.open {
+        display: flex;
+        align-items: center;
+        position: static;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        gap: 34px;
+      }
+
+      .hero {
+        grid-template-columns: 1.15fr 1fr;
+      }
+
+      .filters {
+        grid-template-columns: 2fr 1fr 1.3fr;
+      }
+
+      .task-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .features {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      section {
+        padding: 60px 0;
+      }
+    }
+
+    /* ==============================
+       Компьютеры от 1024px
+    ============================== */
+
+    @media (min-width: 1024px) {
+      header {
+        padding: 26px 0;
+      }
+
+      section {
+        padding: 75px 0;
+      }
+
+      .hero {
+        padding: 55px 0;
+        gap: 60px;
+      }
+
+      .task-list {
+        gap: 20px;
+      }
+
+      details {
+        padding: 28px;
+      }
+
+      .feature {
+        padding: 32px;
+      }
+    }
+
+    /* Анимации с учётом системных настроек */
+
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+
+      .show {
+        animation: appear 0.65s ease-out both;
+      }
+
+      details[open] .task-content {
+        animation: appear 0.3s ease-out;
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    }
+  </style>
+</head>
+
+<body id="top">
+
+  <!-- Шапка сайта -->
+
+  <header>
+    <a class="logo" href="#top" aria-label="Решай — главная">
+      Решай<span>.</span>
+    </a>
+
+    <button
+      class="menu-button"
+      id="menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav">
+      Меню
+    </button>
+
+    <nav id="nav" aria-label="Основная навигация">
+      <a href="#top">Главная</a>
+      <a href="#tasks">Задания</a>
+      <a href="#about">О проекте</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Главный экран -->
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="badge">9–11 классы</div>
+
+        <h1 id="hero-title">
+          Домашка<br>
+          <em>без паники</em>
+        </h1>
+
+        <p>
+          Готовые домашние задания с понятными объяснениями.
+          Находи ответы, разбирай решения и учись в своём темпе.
+        </p>
+
+        <a href="#tasks" class="primary-button">
+          Найти задание
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+
+      <!-- Встроенная векторная иллюстрация -->
+
+      <svg
+        class="hero-illustration"
+        viewBox="0 0 480 430"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <circle
+          cx="238"
+          cy="219"
+          r="181"
+          fill="#ebcaa8"
+          stroke="none"/>
+
+        <!-- Блокнот -->
+
+        <g transform="rotate(-10 230 215)">
+          <rect
+            x="115" y="71"
+            width="237" height="302"
+            rx="16" fill="currentColor"/>
+
+          <rect
+            x="104" y="60"
+            width="237" height="302"
+            rx="16" fill="white"/>
+
+          <path
+            d="M106 137H339
+               M106 178H339
+               M106 219H339
+               M106 260H339
+               M106 301H339"
+            stroke="#dedbd6"
+            stroke-width="2"/>
+
+          <path
+            d="M145 62V360"
+            stroke="#efb598"
+            stroke-width="2"/>
+
+          <path
+            d="M134 80V52
+               M178 80V52
+               M222 80V52
+               M266 80V52
+               M310 80V52"
+            stroke-width="10"/>
+
+          <text
+            x="164" y="168"
+            fill="currentColor"
+            stroke="none"
+            font-family="Georgia"
+            font-size="30"
+            font-style="italic">
+            x² − 25 = 0
+          </text>
+
+          <text
+            x="166" y="211"
+            fill="currentColor"
+            stroke="none"
+            font-family="Georgia"
+            font-size="32"
+            font-style="italic">
+            x = ±5
+          </text>
+
+          <circle
+            cx="209" cy="286"
+            r="34"
+            fill="#c6d6b7"/>
+
+          <path
+            d="M192 285l12 12 23-26"
+            stroke-width="6"/>
+        </g>
+
+        <!-- Карандаш -->
+
+        <g transform="translate(397 132) rotate(34)">
+          <rect
+            x="-19" y="0"
+            width="38" height="166"
+            rx="8" fill="#f3a268"/>
+
+          <path
+            d="M-19 35H19V48H-19Z"
+            fill="white"/>
+
+          <path
+            d="M0 50V162M-19 163H19L0 210Z"
+            fill="#fff3d8"/>
+
+          <path
+            d="M-6 195H6L0 210Z"
+            fill="currentColor"/>
+        </g>
+
+        <!-- Декоративные элементы -->
+
+        <path
+          d="M49 162Q49 191 24 193
+             Q49 194 49 223
+             Q51 194 75 193
+             Q51 191 49 162Z
+             M377 50Q377 74 357 75
+             Q377 77 377 99
+             Q379 77 399 75
+             Q379 74 377 50Z"
+          fill="currentColor"/>
+
+        <path
+          d="M57 325l22-12
+             M85 353l11-21
+             M399 304l24 14
+             M406 281l27-4"/>
+      </svg>
+    </section>
+
+    <!-- Каталог домашних заданий -->
+
+    <section id="tasks" aria-labelledby="catalog-title">
+
+      <div class="section-label">Библиотека ГДЗ</div>
+
+      <h2 id="catalog-title">Каталог заданий</h2>
+
+      <div
+        class="filters"
+        role="search"
+        aria-label="Поиск домашних заданий">
+
+        <div class="search-wrapper">
+          <svg
+            class="search-icon"
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true">
+
+            <circle cx="10.5" cy="10.5" r="7.5"/>
+            <path d="M16 16L21 21"/>
+          </svg>
+
+          <input
+            id="query"
+            type="search"
+            placeholder="Номер или тема задания"
+            aria-label="Поиск по номеру или теме"
+            maxlength="120">
+        </div>
+
+        <select id="grade" aria-label="Выберите класс">
+          <option value="">Все классы</option>
+        </select>
+
+        <select id="subject" aria-label="Выберите предмет">
+          <option value="">Все предметы</option>
+        </select>
+
+      </div>
+
+      <div class="results-info">
+        <p id="count" role="status" aria-live="polite"></p>
+
+        <button
+          id="reset"
+          type="button"
+          class="reset-button"
+          hidden>
+          Сбросить фильтры
+        </button>
+      </div>
+
+      <!-- Карточки создаются через JavaScript -->
+
+      <div id="list" class="task-list"></div>
+
+      <div id="empty" class="empty-state" hidden>
+        <h3>Ничего не найдено</h3>
+
+        <p>
+          Попробуй изменить запрос или выбрать другой предмет.
+        </p>
+      </div>
+
+      <noscript>
+        Для работы каталога необходимо включить JavaScript.
+      </noscript>
+
+    </section>
+
+    <!-- Преимущества сайта -->
+
+    <section id="about" aria-labelledby="about-title">
+
+      <div class="section-label">О проекте</div>
+
+      <h2 id="about-title">Учиться проще</h2>
+
+      <div class="features">
+
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌕</div>
+
+          <h3>Быстрый поиск</h3>
+
+          <p>
+            Выбери класс, предмет или введи номер задания.
+            Результаты появятся сразу.
+          </p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">✓</div>
+
+          <h3>Понятные решения</h3>
+
+          <p>
+            Разбирай ход решения, проверяй свои вычисления
+            и находи ошибки.
+          </p>
+        </article>
+
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">∞</div>
+
+          <h3>Без ограничений</h3>
+
+          <p>
+            Никакой регистрации и рекламы.
+            Сохранённая страница работает даже без интернета.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Подвал сайта -->
+
+  <footer>
+    <a href="#top" class="logo">
+      Решай<span>.</span>
+    </a>
+
+    <p>© Решай · Авторские задания</p>
+
+    <a href="#top">Наверх ↑</a>
+  </footer>
+
+  <script>
+    /* ==============================
+       База домашних заданий
+
+       Формат записи:
+       класс, предмет, тема,
+       условие, решение, ответ.
+
+       Номера заданий относятся
+       к данному сборнику.
+    ============================== */
+
+    const tasks = [
+      {
+        id: 1,
+        grade: 9,
+        subject: "Алгебра",
+        title: "Квадратные уравнения",
+        question: "Решите уравнение x² − 25 = 0.",
+        solution: [
+          "Применим формулу разности квадратов.",
+          "Получаем (x − 5)(x + 5) = 0.",
+          "Приравняем каждый множитель к нулю.",
+          "x − 5 = 0 или x + 5 = 0."
+        ],
+        answer: "x₁ = 5, x₂ = −5."
+      },
+
+      {
+        id: 2,
+        grade: 9,
+        subject: "Физика",
+        title: "Равноускоренное движение",
+        question:
+          "Скорость поезда равномерно увеличилась с 10 до 25 м/с за 5 секунд. Найдите ускорение.",
+        solution: [
+          "Запишем формулу ускорения a = (v − v₀) / t.",
+          "Подставим известные значения.",
+          "a = (25 − 10) / 5.",
+          "a = 15 / 5 = 3 м/с²."
+        ],
+        answer: "3 м/с²."
+      },
+
+      {
+        id: 3,
+        grade: 9,
+        subject: "Русский язык",
+        title: "Сложноподчинённое предложение",
+        question:
+          "Расставьте запятые в предложении «Когда стемнело мы вернулись».",
+        solution: [
+          "Определим грамматические основы предложения.",
+          "Главная часть — «мы вернулись».",
+          "Придаточная часть времени — «когда стемнело».",
+          "Отделим придаточную часть запятой."
+        ],
+        answer: "Когда стемнело, мы вернулись."
+      },
+
+      {
+        id: 4,
+        grade: 10,
+        subject: "Алгебра",
+        title: "Тригонометрические уравнения",
+        question:
+          "Решите уравнение 2sin(x) = 1 на отрезке [0, π].",
+        solution: [
+          "Разделим обе части уравнения на 2.",
+          "Получаем sin(x) = 1/2.",
+          "Первый корень равен π/6.",
+          "Второй корень равен π − π/6 = 5π/6.",
+          "Оба значения принадлежат заданному отрезку."
+        ],
+        answer: "π/6 и 5π/6."
+      },
+
+      {
+        id: 5,
+        grade: 10,
+        subject: "Физика",
+        title: "Уравнение состояния идеального газа",
+        question:
+          "При постоянном объёме идеальный газ нагрели с 300 до 450 К. Начальное давление 80 кПа. Масса газа постоянна. Найдите конечное давление.",
+        solution: [
+          "При постоянных объёме и массе газа отношение p/T остаётся постоянным.",
+          "Запишем p₁/T₁ = p₂/T₂.",
+          "Выразим конечное давление p₂ = p₁T₂/T₁.",
+          "Подставим значения p₂ = 80 · 450 / 300."
+        ],
+        answer: "120 кПа."
+      },
+
+      {
+        id: 6,
+        grade: 10,
+        subject: "Русский язык",
+        title: "Паронимы и лексические нормы",
+        question:
+          "Выберите подходящее слово в сочетании «эффектный или эффективный метод лечения», если требуется подчеркнуть результативность.",
+        solution: [
+          "Определим значения паронимов.",
+          "Эффектный — производящий сильное впечатление.",
+          "Эффективный — приводящий к необходимому результату.",
+          "По смыслу подходит второе слово."
+        ],
+        answer: "Эффективный метод лечения."
+      },
+
+      {
+        id: 7,
+        grade: 11,
+        subject: "Алгебра",
+        title: "Производная и минимум функции",
+        question:
+          "Найдите наименьшее значение функции f(x) = x² − 6x + 4.",
+        solution: [
+          "Найдём производную f′(x) = 2x − 6.",
+          "Приравняем производную к нулю.",
+          "2x − 6 = 0, откуда x = 3.",
+          "Производная меняет знак с минуса на плюс.",
+          "Вычислим f(3) = 9 − 18 + 4 = −5."
+        ],
+        answer: "Минимум функции равен −5 при x = 3."
+      },
+
+      {
+        id: 8,
+        grade: 11,
+        subject: "Физика",
+        title: "Энергия фотона",
+        question:
+          "Найдите энергию фотона с длиной волны 600 нм. Примите h = 6,63 · 10⁻³⁴ Дж·с и c = 3 · 10⁸ м/с.",
+        solution: [
+          "Используем формулу E = hc/λ.",
+          "Переведём длину волны в метры.",
+          "λ = 600 нм = 6 · 10⁻⁷ м.",
+          "Найдём частоту ν = c/λ = 5 · 10¹⁴ Гц.",
+          "Вычислим энергию E = hν."
+        ],
+        answer: "3,315 · 10⁻¹⁹ Дж."
+      },
+
+      {
+        id: 9,
+        grade: 11,
+        subject: "Русский язык",
+        title: "Бессоюзное сложное предложение",
+        question:
+          "Поставьте знак препинания в предложении «Я остановился впереди была пропасть».",
+        solution: [
+          "Выделим две грамматические основы.",
+          "Вторая часть объясняет причину действия первой части.",
+          "Между частями можно вставить союз «потому что».",
+          "По правилу ставим двоеточие."
+        ],
+        answer: "Я остановился: впереди была пропасть."
+      }
+    ];
+
+    /* ==============================
+       Получение элементов страницы
+    ============================== */
+
+    const getElement = id => document.getElementById(id);
+
+    const searchInput = getElement("query");
+    const gradeSelect = getElement("grade");
+    const subjectSelect = getElement("subject");
+    const taskList = getElement("list");
+    const count = getElement("count");
+    const resetButton = getElement("reset");
+    const emptyState = getElement("empty");
+
+    const menuButton = getElement("menu");
+    const navigation = getElement("nav");
+
+    /* ==============================
+       Мобильное меню
+    ============================== */
+
+    function toggleMenu(isOpen) {
+      navigation.classList.toggle("open", isOpen);
+
+      menuButton.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+      );
+
+      menuButton.textContent = isOpen
+        ? "Закрыть"
+        : "Меню";
+    }
+
+    menuButton.addEventListener("click", () => {
+      toggleMenu(!navigation.classList.contains("open"));
+    });
+
+    navigation.addEventListener("click", () => {
+      toggleMenu(false);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (
+        event.key === "Escape" &&
+        navigation.classList.contains("open")
+      ) {
+        toggleMenu(false);
+        menuButton.focus();
+      }
+    });
+
+    document.addEventListener("click", event => {
+      if (
+        !navigation.contains(event.target) &&
+        !menuButton.contains(event.target)
+      ) {
+        toggleMenu(false);
+      }
+    });
+
+    /* ==============================
+       Автоматическое создание фильтров
+    ============================== */
+
+    const grades = [
+      ...new Set(tasks.map(task => task.grade))
+    ].sort((a, b) => a - b);
+
+    const subjects = [
+      ...new Set(tasks.map(task => task.subject))
+    ].sort((a, b) => a.localeCompare(b, "ru"));
+
+    grades.forEach(grade => {
+      gradeSelect.add(
+        new Option(`${grade} класс`, grade)
+      );
+    });
+
+    subjects.forEach(subject => {
+      subjectSelect.add(
+        new Option(subject, subject)
+      );
+    });
+
+    /* ==============================
+       Нормализация поискового запроса
+    ============================== */
+
+    function normalize(value) {
+      return value
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .replace(/№\s*/g, "")
+        .trim();
+    }
+
+    /* ==============================
+       Создание элементов с текстом
+    ============================== */
+
+    function createTextElement(tag, text, className = "") {
+      const element = document.createElement(tag);
+
+      element.textContent = text;
+
+      if (className) {
+        element.className = className;
+      }
+
+      return element;
+    }
+
+    /* ==============================
+       Создание карточки задания
+    ============================== */
+
+    function createTaskCard(task) {
+      const card = document.createElement("details");
+
+      const summary = document.createElement("summary");
+
+      const meta = createTextElement(
+        "span",
+        `${task.subject} · ${task.grade} класс · №${task.id}`,
+        "task-meta"
+      );
+
+      summary.append(
+        meta,
+        document.createTextNode(task.title)
+      );
+
+      const content = document.createElement("div");
+      content.className = "task-content";
+
+      const questionTitle = createTextElement(
+        "h3",
+        "Условие"
+      );
+
+      const question = createTextElement(
+        "p",
+        task.question
+      );
+
+      const solutionTitle = createTextElement(
+        "h3",
+        "Решение"
+      );
+
+      content.append(
+        questionTitle,
+        question,
+        solutionTitle
+      );
+
+      // Добавляем каждый шаг решения отдельно
+
+      task.solution.forEach((step, index) => {
+        const paragraph = createTextElement(
+          "p",
+          `${index + 1}. ${step}`
+        );
+
+        content.append(paragraph);
+      });
+
+      const answer = document.createElement("div");
+      answer.className = "answer";
+
+      answer.append(
+        createTextElement("strong", "Ответ"),
+        document.createTextNode(task.answer)
+      );
+
+      content.append(answer);
+
+      card.append(summary, content);
+
+      return card;
+    }
+
+    /* ==============================
+       Поиск и фильтрация заданий
+    ============================== */
+
+    function renderTasks() {
+      const query = normalize(searchInput.value);
+      const grade = gradeSelect.value;
+      const subject = subjectSelect.value;
+
+      const filteredTasks = tasks.filter(task => {
+        const matchesGrade =
+          !grade || task.grade === Number(grade);
+
+        const matchesSubject =
+          !subject || task.subject === subject;
+
+        const searchText = normalize(
+          `${task.title} ${task.subject} ${task.question}`
+        );
+
+        const matchesSearch = /^\d+$/.test(query)
+          ? task.id === Number(query)
+          : searchText.includes(query);
+
+        return (
+          matchesGrade &&
+          matchesSubject &&
+          matchesSearch
+        );
+      });
+
+      // Очищаем старые результаты
+
+      taskList.replaceChildren();
+
+      const fragment = document.createDocumentFragment();
+
+      filteredTasks.forEach(task => {
+        fragment.append(createTaskCard(task));
+      });
+
+      taskList.append(fragment);
+
+      // Обновляем количество найденных заданий
+
+      count.textContent =
+        `Найдено заданий — ${filteredTasks.length}`;
+
+      emptyState.hidden = filteredTasks.length !== 0;
+
+      resetButton.hidden = !(
+        searchInput.value ||
+        grade ||
+        subject
+      );
+    }
+
+    /* ==============================
+       Обработчики фильтров
+    ============================== */
+
+    searchInput.addEventListener("input", renderTasks);
+
+    gradeSelect.addEventListener("change", renderTasks);
+
+    subjectSelect.addEventListener("change", renderTasks);
+
+    resetButton.addEventListener("click", () => {
+      searchInput.value = "";
+      gradeSelect.value = "";
+      subjectSelect.value = "";
+
+      renderTasks();
+
+      searchInput.focus();
+    });
+
+    // Первоначальная загрузка каталога
+
+    renderTasks();
+
+    /* ==============================
+       Плавное появление при прокрутке
+    ============================== */
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("show");
+
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.05,
+          rootMargin: "0px 0px -30px 0px"
+        }
+      );
+
+      document
+        .querySelectorAll("section")
+        .forEach(section => {
+          observer.observe(section);
+        });
+    }
+  </script>
+
+</body>
+</html>
