@@ -1,0 +1,22 @@
+{
+  "name": "gdz",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "build": {
+    "command": "node build.mjs",
+    "watch_dir": ["index.html"]
+  },
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/chat"]
+  },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMIT",
+      "namespace_id": "583721",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ]
+}

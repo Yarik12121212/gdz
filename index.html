@@ -620,6 +620,17 @@
             padding: 24px;
         }
 
+        #modelStatus {
+            min-height: 1.6em;
+            font-size: 14px;
+            color: var(--secondary);
+        }
+
+        #chatForm button:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
         .chat-messages {
             height: clamp(300px, 48vh, 600px);
             overflow-y: auto;
@@ -2571,99 +2582,109 @@
            ИИ-БОТ
         ========================================= */
 
-        let engine;
-        let busy = false;
-        let statusText = "Сейчас отвечает встроенный справочник.";
-        let generation = 0;
+        // Set this to the deployed Worker origin to enable AI on GitHub Pages.
+        const workerOrigin = "";
+        const endpoint = location.hostname.endsWith(".workers.dev")
+            ? "/api/chat"
+            : workerOrigin && workerOrigin + "/api/chat";
         const turns = [];
+        let pending = null;
 
         function syncChat() {
-            const load = document.getElementById("loadModel");
-            if (!load) return;
-            load.hidden = !!engine;
-            load.disabled = busy;
-            document.getElementById("modelStatus").textContent = statusText;
-            document.querySelector("#chatForm button").disabled = busy;
+            const status = document.getElementById("modelStatus");
+            if (!status) return;
+            status.textContent = pending ? "ИИВАНЫЧ отвечает…" : "";
+            document.querySelector("#chatForm button").disabled = !!pending;
         }
 
-        async function loadModel() {
-            if (busy || engine) return;
-            busy = true;
-            statusText = "Проверяю поддержку WebGPU…";
-            syncChat();
+        // A single UTF-8 character or SSE record can span several network chunks.
+        async function readAnswer(response, onText) {
+            if (!response.headers.get("content-type")?.startsWith("text/event-stream")) {
+                throw new Error("Unexpected response");
+            }
+            const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+            let buffer = "";
             try {
-                if (!await navigator.gpu?.requestAdapter()) {
-                    statusText = "WebGPU недоступен. Попробуй обновить Chrome или Edge и включить аппаратное ускорение. Работает справочник.";
-                    return;
-                }
-                const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm@0.2.79");
-                engine = await CreateMLCEngine("Qwen2.5-1.5B-Instruct-q4f32_1-MLC", {
-                    initProgressCallback({ progress }) {
-                        statusText = "Загружаю модель… " + Math.round(progress * 100) + "%";
-                        syncChat();
+                while (true) {
+                    const { value, done } = await reader.read();
+                    buffer += done ? "\n" : value;
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith("data:")) continue;
+                        const data = line.slice(5).trim();
+                        if (!data) continue;
+                        if (data === "[DONE]") return;
+                        const event = JSON.parse(data);
+                        if (event.error || event.errors?.length) throw new Error("AI error");
+                        const text = event.response ?? event.choices?.[0]?.delta?.content;
+                        if (typeof text === "string" && text) onText(text);
                     }
-                });
-                statusText = "Qwen готова. Задай вопрос в чате.";
-            } catch (error) {
-                console.error(error);
-                statusText = "Модель не загрузилась. Проверь интернет и свободную память. Пока работает справочник.";
+                    if (done) throw new Error("Incomplete answer");
+                }
             } finally {
-                busy = false;
-                syncChat();
+                await reader.cancel().catch(() => {});
+            }
+        }
+
+        function updateReply(reply, text) {
+            reply.text = text;
+            const box = document.getElementById("chatMessages");
+            if (box && chatHistory.at(-1) === reply) {
+                box.lastElementChild.lastChild.textContent = text;
+                box.scrollTop = box.scrollHeight;
             }
         }
 
         async function ask(question) {
-            if (busy || !question) return;
-            const id = generation;
+            if (pending || !question) return;
             chatHistory.push({ role: "user", text: question });
             addMessage("user", question);
-            const reply = { role: "bot", text: "" };
+            const reply = { role: "bot", text: endpoint ? "…" : getBotAnswer(question) };
             chatHistory.push(reply);
-            if (!engine) {
-                reply.text = getBotAnswer(question);
-                addMessage("bot", reply.text);
-                return;
-            }
-            busy = true;
-            statusText = "Готовлю ответ…";
+            addMessage("bot", reply.text);
+            if (!endpoint) return;
+
+            const controller = new AbortController();
+            pending = controller;
             syncChat();
-            addMessage("bot", "…");
+            const timer = setTimeout(() => controller.abort(), 90000);
             const user = { role: "user", content: question };
+            let answer = "";
+            let failure = "Сервис ИИ недоступен. Попробуй ещё раз позже.";
             try {
-                const stream = await engine.chat.completions.create({
-                    messages: [
-                        { role: "system", content: "Ты школьный помощник ИИВАНЫЧ. Объясняй пошагово на русском языке. Если не уверен, скажи об этом." },
-                        ...turns, user
-                    ],
-                    stream: true, max_tokens: 512, temperature: 0.3
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "omit",
+                    referrerPolicy: "origin",
+                    body: JSON.stringify({ messages: [...turns, user] }),
+                    signal: controller.signal
                 });
-                for await (const chunk of stream) {
-                    if (generation !== id) break;
-                    reply.text += chunk.choices[0]?.delta?.content || "";
-                    const box = document.getElementById("chatMessages");
-                    if (box && reply.text) {
-                        box.lastElementChild.lastChild.textContent = reply.text;
-                        box.scrollTop = box.scrollHeight;
-                    }
-                }
-                if (generation !== id) return;
-                if (!reply.text.trim()) throw new Error("Empty response");
-                turns.push(user, { role: "assistant", content: reply.text });
+                if (response.status === 429) failure = "Достигнут лимит запросов. Попробуй позже.";
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                await readAnswer(response, text => {
+                    answer += text;
+                    if (pending === controller) updateReply(reply, answer);
+                });
+                if (pending !== controller) return;
+                if (!answer.trim()) throw new Error("Empty answer");
+                turns.push(user, { role: "assistant", content: answer });
                 while (turns.length > 4 || turns.reduce((n, m) => n + m.content.length, 0) > 1600) {
                     turns.splice(0, 2);
                 }
-            } catch (error) {
-                console.error(error);
-                if (generation === id) {
-                    reply.text = "Не удалось получить ответ. Попробуй сократить вопрос или очистить переписку.";
-                    const box = document.getElementById("chatMessages");
-                    if (box) box.lastElementChild.lastChild.textContent = reply.text;
-                }
+            } catch {
+                if (pending !== controller) return;
+                if (controller.signal.aborted) failure = "Время ожидания истекло. Попробуй ещё раз.";
+                updateReply(reply, answer
+                    ? answer + "\n\nОтвет прервался. Попробуй ещё раз."
+                    : failure + "\n\nСправочник · " + getBotAnswer(question));
             } finally {
-                busy = false;
-                statusText = "Qwen готова. Проверяй важные ответы.";
-                syncChat();
+                clearTimeout(timer);
+                if (pending === controller) {
+                    pending = null;
+                    syncChat();
+                }
             }
         }
 
@@ -2672,10 +2693,10 @@
 
             pageContent.innerHTML = `
                 <p class="description">
-                    Qwen 2.5 работает прямо на устройстве через WebGPU. При первом запуске потребуется около 1 ГБ трафика и 2 ГБ видеопамяти. Вопросы остаются в браузере. Модель может ошибаться.
+                    ${endpoint
+                        ? "Cloudflare Workers AI получает вопрос и до двух последних пар сообщений. Не указывай личные данные. Проверяй важные ответы."
+                        : "Пока облачный ИИ не подключён, отвечает встроенный справочник. Попробуй спросить про закон Ома или фотосинтез."}
                 </p>
-                <button class="primary-button" id="loadModel" onclick="loadModel()">Запустить ИИ бесплатно</button>
-                <p class="description" role="status" id="modelStatus"></p>
 
                 <div class="chat-container">
 
@@ -2685,6 +2706,7 @@
                         aria-live="polite"
                     ></div>
 
+                    <div id="modelStatus" role="status"></div>
                     <form class="search-box" id="chatForm">
 
                         <input
@@ -2732,13 +2754,13 @@
 
             const input = document.getElementById("chatInput");
 
-            input.value = currentQuery;
             input.maxLength = 1000;
+            input.value = currentQuery.slice(0, input.maxLength);
             syncChat();
             document.getElementById("chatForm").onsubmit = event => {
                 event.preventDefault();
                 const question = input.value.trim();
-                if (busy || !question) return;
+                if (pending || !question) return;
                 input.value = "";
                 currentQuery = "";
                 ask(question);
@@ -2800,7 +2822,7 @@
             }
 
             return (
-                "В моей демонстрационной базе пока нет " +
+                "В справочнике пока нет " +
                 "ответа на этот вопрос. Попробуй спросить " +
                 "про фотосинтез, закон Ома, производную " +
                 "или теорему Пифагора."
@@ -2808,8 +2830,8 @@
         }
 
         function clearChat() {
-            generation++;
-            if (busy && engine) engine.interruptGenerate();
+            pending?.abort();
+            pending = null;
             turns.length = 0;
             chatHistory.length = 0;
             currentQuery = "";
