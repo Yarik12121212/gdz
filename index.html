@@ -101,7 +101,7 @@
             border-radius: 50%;
             background: #fff0c7;
             bottom: 20%;
-            right: 12%;
+            right: 7%;
             box-shadow: 0 0 80px #ffedb9;
         }
 
@@ -1146,6 +1146,94 @@
                 transition: none !important;
             }
         }
+        .sky-bank {
+            position: absolute;
+            width: clamp(200px, 30vw, 520px);
+            fill: #fff3d3;
+            opacity: .46;
+            top: 23%;
+            left: -7%;
+            animation: drift 48s ease-in-out infinite alternate;
+        }
+        .sky-bank.east {
+            top: 36%;
+            left: 75%;
+            opacity: .38;
+            animation-duration: 65s;
+            animation-delay: -28s;
+        }
+        .flock {
+            position: absolute;
+            width: clamp(108px, 13vw, 215px);
+            top: 19%;
+            left: 0;
+            fill: #83583d;
+            animation: flight 39s linear -9s infinite;
+        }
+        .flock path {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: wingbeat 3.2s ease-in-out infinite;
+        }
+        .flock g:nth-child(2) path { animation-delay: -1.2s; }
+        .flock g:nth-child(3) path { animation-delay: -2.5s; }
+        .sun { animation: daylight 28s ease-in-out infinite alternate; }
+        .reflections path {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: ripple 4s ease-in-out infinite;
+        }
+        .reflections path:nth-child(2) { animation-delay: -1.5s; }
+        .reflections path:nth-child(3) { animation-delay: -2.8s; }
+        @keyframes ripple {
+            0%, 100% { transform: translate(-9px, -1px) scaleX(.86); opacity: .2; }
+            48% { transform: translate(10px, 2px) scaleX(1.05); opacity: .95; }
+        }
+        @keyframes daylight {
+            to { transform: translate(-3vw, -5vh); }
+        }
+        @keyframes drift {
+            to { transform: translateX(14vw); }
+        }
+        @keyframes flight {
+            from { transform: translate(-110%, 5vh); }
+            34% { transform: translate(29vw, -4vh); }
+            60% { transform: translate(56vw, -2vh); }
+            to { transform: translate(105vw, -9vh); }
+        }
+        @keyframes wingbeat {
+            0%, 34%, 68%, 100% { transform: scaleY(1); }
+            17%, 51% { transform: scaleY(-.46); }
+            84% { transform: scaleY(.65); }
+        }
+        .scenery-control {
+            z-index: 2;
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            width: 44px;
+            height: 44px;
+            color: #fff2d6;
+            background: #482819;
+            display: grid;
+            place-items: center;
+        }
+        .scenery-control[aria-pressed=false] .play,
+        .scenery-control[aria-pressed=true] .pause,
+        .inner-page .scenery-control,
+        .inner-page .sky-bank,
+        .inner-page .flock { display: none; }
+        .scene-paused .background *, .scene-paused .owl { animation-play-state: paused; }
+        @media (max-width: 700px) {
+            .flock { top: 17%; animation-duration: 26s; animation-delay: -6s; }
+            .sky-bank { left: -23%; }
+            .sky-bank.east { left: 68%; top: 55%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body .background *, .home, .owl { animation: none; }
+            .scenery-control, .flock { display: none; }
+        }
+
     </style>
     <link rel="stylesheet" href="reader.css?v=5">
     <link rel="stylesheet" href="social/study.css?v=2">
@@ -1158,6 +1246,23 @@
     <div class="background" aria-hidden="true">
 
         <div class="sun"></div>
+        <svg class="sky-bank" viewBox="0 0 360 52">
+            <path d="M0 36Q32 29 66 29Q87 12 115 19C133 -4 185 -7 207 22Q239 17 254 30L337 36Z M182 46Q220 39 254 43L359 47Z"/>
+        </svg>
+        <svg class="sky-bank east" viewBox="0 0 360 52">
+            <path d="M8 36L83 31Q112 20 141 24Q159 10 185 19C212 -3 257 6 271 27Q298 21 319 32L360 36Z M0 45L70 41L199 45Z"/>
+        </svg>
+        <svg class="flock" viewBox="0 0 180 78">
+            <g transform="translate(134 6) rotate(-5)">
+                <path d="M0 0Q12 0 20 9Q29 0 40 1Q27 5 20 14Q13 5 0 0"/>
+            </g>
+            <g transform="translate(76 39) scale(.8)">
+                <path d="M0 0Q12 0 20 9Q29 0 40 1Q27 5 20 14Q13 5 0 0"/>
+            </g>
+            <g transform="translate(8 22) scale(.62)">
+                <path d="M0 0Q12 0 20 9Q29 0 40 1Q27 5 20 14Q13 5 0 0"/>
+            </g>
+        </svg>
 
         <svg
             class="landscape"
@@ -1220,6 +1325,12 @@
                 opacity="0.65"
             />
 
+            <g class="reflections" stroke="#fff4cc" stroke-width="3">
+                <path d="M736 259h39 M672 295h64 m7 0h19 M800 322h21 M701 361h54 M588 385h105"/>
+                <path d="M766 276h18 M778 302h44 M732 344h50 M833 377h58 M734 392h80"/>
+                <path d="M716 287h39 M759 313h37 M792 353h37 M685 373h40 m12 0h32"/>
+            </g>
+
             <!-- Ближние холмы -->
 
             <path
@@ -1241,6 +1352,13 @@
 
         </svg>
     </div>
+
+    <button class="scenery-control" id="scenePause" aria-label="Пауза анимации фона" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z"/>
+            <path class="play" d="M4 1L15 8L4 15Z"/>
+        </svg>
+    </button>
 
     <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
 
@@ -2165,6 +2283,12 @@
         }
 
         createForest();
+
+        const scenePause = document.getElementById("scenePause");
+        scenePause.onclick = () => {
+            const paused = document.body.classList.toggle("scene-paused");
+            scenePause.setAttribute("aria-pressed", String(paused));
+        };
 
         /* =========================================
            КАТАЛОГ
