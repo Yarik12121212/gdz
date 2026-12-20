@@ -20,9 +20,20 @@ let readingStorageKey;
 let readingBook;
 let novelChapters;
 
+const russianEditions = new Set(["bovary", "ideal", "pygmalion", "blue", "zone", "bridge", "val", "tatar"]);
+const sourceNames = {
+    "ilibrary.ru": "Библиотека Алексея Комарова",
+    "ru.wikisource.org": "Русская Викитека",
+    "lib.ru": "Библиотека Максима Мошкова",
+    "theatre-library.ru": "Театральная библиотека Сергея Ефимова",
+    "rustih.ru": "РуСтих"
+};
+
 function prepareReader(book, index) {
     readingBook = book;
     readingStorageKey = index === 0 ? "iivanych_dostoevsky" : "iivanych_book_" + index;
+    // Offsets from previous editions would point to unrelated Russian passages.
+    if (russianEditions.has(book.text)) readingStorageKey += "_ru";
     novelChapters = null;
     bookText.replaceChildren();
     chapterSelect.replaceChildren();
@@ -106,7 +117,7 @@ async function openReader(startFromBeginning = false) {
             if (book.text === 69) {
                 chapters = (await import("./novel.js")).default;
             } else {
-                const response = await fetch("./texts/" + book.text + ".json");
+                const response = await fetch("./texts/" + book.text + ".json?v=ru1");
                 if (!response.ok) throw new Error();
                 chapters = await response.json();
             }
@@ -176,8 +187,12 @@ function renderParagraphs() {
     const fragment = document.createDocumentFragment();
     let offset = 0;
     let index = 0;
-    for (const text of novelChapters[currentChapter].paragraphs) {
+    const chapter = novelChapters[currentChapter];
+    for (const [number, text] of chapter.paragraphs.entries()) {
         const paragraph = document.createElement("p");
+        // Keep editorial glosses out of the text offsets used by notes and search.
+        const translation = chapter.translations?.[number];
+        if (translation) paragraph.dataset.translation = translation;
         let cursor = 0;
         const limit = offset + text.length;
         while (index < highlights.length && highlights[index].start < limit) {
@@ -342,7 +357,7 @@ function loadChapter(index, position = 0) {
     source.hidden = !readingBook.text;
     if (readingBook.text) {
         source.href = chapter.source || "https://ilibrary.ru/text/" + readingBook.text + "/p." + (index + 1) + "/index.html";
-        source.textContent = "Источник текста — " + source.hostname;
+        source.textContent = sourceNames[source.hostname] || "Источник текста";
     }
 
     const maxScroll = Math.max(

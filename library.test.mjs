@@ -56,3 +56,18 @@ test("every book has character profiles, including titles without bundled text",
     assert.ok(profiles["Преступление и наказание"]["Родион Раскольников"]);
     assert.ok(profiles["Мастер и Маргарита"]["Воланд"]);
 });
+
+test("bundled editions use Russian text and Russian-language sources", () => {
+    const sources = new Set(["ilibrary.ru", "ru.wikisource.org", "lib.ru", "theatre-library.ru", "rustih.ru"]);
+    for (const file of readdirSync("texts")) {
+        const chapters = JSON.parse(readFileSync("texts/" + file, "utf8"));
+        const text = chapters.flatMap(c => c.paragraphs).join(" ");
+        assert.ok((text.match(/[А-Яа-яЁё]/g) || []).length > (text.match(/[a-z]/gi) || []).length, file);
+        for (const chapter of chapters) {
+            if (chapter.source) assert.ok(sources.has(new URL(chapter.source).hostname), file);
+            for (const [index, translation] of Object.entries(chapter.translations || {})) {
+                assert.ok(chapter.paragraphs[index] && /[А-Яа-я]/.test(translation), file);
+            }
+        }
+    }
+});

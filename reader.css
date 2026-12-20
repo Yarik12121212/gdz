@@ -145,6 +145,18 @@
     margin-bottom: 14px;
 }
 
+.reader-text p[data-translation]::after {
+    content: attr(data-translation);
+    display: block;
+    margin: .45em 0 1em;
+    font-size: .9em;
+    line-height: 1.45;
+    text-indent: 0;
+    text-align: left;
+    font-style: italic;
+    color: var(--secondary);
+}
+
 .reader-footer {
     display: flex;
     align-items: center;
