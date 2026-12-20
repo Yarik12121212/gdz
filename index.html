@@ -1086,6 +1086,7 @@
         }
     </style>
     <link rel="stylesheet" href="reader.css?v=5">
+    <link rel="stylesheet" href="social/study.css?v=1">
 </head>
 
 <body>
@@ -1814,6 +1815,7 @@
     <script src="library.js?v=5"></script>
     <script src="characters.js?v=1"></script>
     <script src="reader.js?v=5"></script>
+    <script src="social/study.js?v=1"></script>
     <script src="notes.js"></script>
 
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
@@ -2312,7 +2314,7 @@
             );
 
             const activePage =
-                page === "subject" ? "subjects" :
+                page === "subject" || page === "social" ? "subjects" :
                 page === "book" ? "books" :
                 page;
 
@@ -2335,6 +2337,14 @@
 
                 case "subjects":
                     showSubjects();
+                    break;
+
+                case "social":
+                    chooseGrade(10);
+                    pageTitle.textContent = currentId ? "Обществознание" : "Содержание учебника";
+                    backButton.textContent = currentId ? "← К оглавлению" : "← Обществознание";
+                    backButton.onclick = () => currentId ? navigate("social") : navigate("subject", 9);
+                    SocialStudy.open(pageContent, currentId, endpoint);
                     break;
 
                 case "subject":
@@ -2508,6 +2518,10 @@
                     ></button>
                 </div>
             `;
+
+            if (subject.name === "Обществознание" && currentGrade === 10) {
+                pageContent.querySelector(".description").after(SocialStudy.book());
+            }
 
             document.getElementById("askSubject").onclick = () => {
                 navigate(

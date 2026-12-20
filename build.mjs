@@ -5,3 +5,4 @@ for (const file of ["index.html", "reader.css", "reader.js", "notes.js", "novel.
     copyFileSync(file, "public/" + file);
 }
 cpSync("texts", "public/texts", { recursive: true });
+cpSync("social", "public/social", { recursive: true });

@@ -76,3 +76,19 @@ test("reader revisions and input limits are independent from chat", async () => 
         assert.equal((await assist({...task, ...changes})).status, 400);
     }
 });
+
+test("rewrite validates mode and preserves original on invalid AI results", async () => {
+    const data = {task: "rewrite", question: "Что такое рынок?", answer: "Система обмена товарами и услугами."};
+    for (const [mode, output] of [
+        ["shorten", "Система обмена."],
+        ["expand", "Это система отношений, в которой покупатели и продавцы обмениваются товарами и услугами."],
+        ["rephrase", "Рынок объединяет покупателей и продавцов."]
+    ]) {
+        const task = {...data, mode};
+        assert.deepEqual(await (await assist(task, output)).json(), {answer: output});
+        assert.equal((await assist(task, data.answer)).status, 502);
+    }
+    assert.equal((await assist({...data, mode: "bad"})).status, 400);
+    assert.equal((await assist({...data, mode: "expand"}, "Мало.")).status, 502);
+    assert.equal((await assist({...data, mode: "shorten"}, data.answer.repeat(2))).status, 502);
+});
