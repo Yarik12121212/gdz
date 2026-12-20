@@ -36,13 +36,6 @@
     --shadow: none;
     accent-color: var(--action, var(--accent));
 }
-.catalog-themes {
-    padding: 10px 6px;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
 .sidebar-top { gap: 8px; padding-inline: 0; }
 .sidebar-top h2 { font-size: clamp(18px, 5vw, 24px); margin-right: auto; }
 #themes {
