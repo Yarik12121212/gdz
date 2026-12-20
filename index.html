@@ -995,7 +995,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="reader.css">
+    <link rel="stylesheet" href="reader.css?v=2">
 </head>
 
 <body>
@@ -1624,7 +1624,18 @@
 
         <!-- ПЕРЕКЛЮЧЕНИЕ ГЛАВ -->
 
-        <div class="reader-footer">
+        <div class="reader-footer" id="highlightTools" role="group" aria-label="Выделение текста" hidden>
+            <span class="reader-counter">Выделить</span>
+            <button data-color="yellow" title="Жёлтый" aria-label="Жёлтый"></button>
+            <button data-color="green" title="Зелёный" aria-label="Зелёный"></button>
+            <button data-color="pink" title="Розовый" aria-label="Розовый"></button>
+            <button id="eraseHighlight" class="reader-button" hidden>Снять</button>
+            <button id="cancelHighlight" aria-label="Отменить выделение" title="Отмена">✕</button>
+        </div>
+
+        <div id="highlightWarning" role="status" hidden>Пометки доступны только до закрытия страницы.</div>
+
+        <div class="reader-footer" id="chapterNavigation">
 
             <button
                 class="reader-button"
@@ -1650,7 +1661,7 @@
         </div>
 
     </dialog>
-    <script src="reader.js"></script>
+    <script src="reader.js?v=2"></script>
 
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
 
@@ -3282,6 +3293,7 @@
                         <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>
                             С начала
                         </button>
+                        <p class="highlight-hint">Выдели фрагмент в книге и выбери цвет внизу. Нажми на пометку, чтобы изменить или снять её.</p>
                         <div role="status"></div>
                     </div>
                 ` : ""}

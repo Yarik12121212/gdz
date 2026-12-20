@@ -288,3 +288,80 @@
         flex-basis: 100%;
     }
 }
+
+/* Цветные пометки */
+.reader-text {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.book-reader [data-color="yellow"] { --ink: #ffe48c; }
+.book-reader [data-color="green"] { --ink: #b7e5b3; }
+.book-reader [data-color="pink"] { --ink: #ffc2ce; }
+
+.reader-text mark {
+    background: var(--ink);
+    color: inherit;
+    border-radius: 0.15em;
+    cursor: pointer;
+}
+
+.reader-text mark:focus-visible,
+.reader-text mark.is-editing {
+    outline: 2px solid #825134;
+    outline-offset: 1px;
+}
+
+.reader-footer {
+    min-height: 80px;
+    user-select: none;
+}
+
+#highlightTools {
+    gap: 8px;
+}
+
+#highlightTools [data-color], #cancelHighlight {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    color: var(--accent);
+    border-radius: 50%;
+}
+
+#highlightTools [data-color]::before {
+    content: "";
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1px solid #442b1d45;
+}
+
+#highlightTools [aria-pressed="true"]::before {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#highlightWarning {
+    text-align: center;
+    padding: 6px;
+    font-size: 14px;
+}
+
+.card .highlight-hint {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+@media (max-width: 850px) {
+    .reader-footer {
+        min-height: 67px;
+    }
+}
+
+@media (max-width: 440px) {
+    #highlightTools { gap: 4px; }
+    #highlightTools .reader-counter { display: none; }
+}

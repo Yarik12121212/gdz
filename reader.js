@@ -76,6 +76,160 @@ async function openReader(startFromBeginning = false) {
     loadChapter(currentChapter, readingPosition);
 }
 
+// Пометки храним как интервалы в тексте главы, без привязки к разметке и шрифту.
+const highlightTools = document.getElementById("highlightTools");
+const chapterNavigation = document.getElementById("chapterNavigation");
+const eraseHighlight = document.getElementById("eraseHighlight");
+const swatches = [...highlightTools.querySelectorAll("[data-color]")];
+const highlightCache = new Map();
+let highlights = [];
+let activeHighlight = null;
+
+function highlightsKey() {
+    return readingStorageKey + "_marks_" + currentChapter;
+}
+
+function readHighlights(chapter) {
+    const key = highlightsKey();
+    if (highlightCache.has(key)) return highlightCache.get(key);
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        const length = chapter.paragraphs.join("").length;
+        let last = 0;
+        return saved.filter(({start, end, color}) => {
+            if (!Number.isInteger(start) || !Number.isInteger(end) ||
+                start < last || end <= start || end > length ||
+                !swatches.some(button => button.dataset.color === color)) return false;
+            last = end;
+            return true;
+        });
+    } catch {
+        return [];
+    }
+}
+
+function renderParagraphs() {
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    let index = 0;
+    for (const text of novelChapters[currentChapter].paragraphs) {
+        const paragraph = document.createElement("p");
+        let cursor = 0;
+        const limit = offset + text.length;
+        while (index < highlights.length && highlights[index].start < limit) {
+            const {start, end, color} = highlights[index];
+            const from = Math.max(start - offset, 0);
+            if (from > cursor) paragraph.append(text.slice(cursor, from));
+            const mark = document.createElement("mark");
+            mark.dataset.index = index;
+            mark.dataset.color = color;
+            mark.tabIndex = 0;
+            mark.setAttribute("role", "button");
+            mark.title = "Изменить выделение";
+            cursor = Math.min(end, limit) - offset;
+            mark.textContent = text.slice(from, cursor);
+            paragraph.append(mark);
+            if (end > limit) break;
+            index++;
+        }
+        if (cursor < text.length) paragraph.append(text.slice(cursor));
+        fragment.append(paragraph);
+        offset = limit;
+    }
+    bookText.replaceChildren(fragment);
+}
+
+function showHighlightTools(target) {
+    activeHighlight = target;
+    highlightTools.hidden = !target;
+    chapterNavigation.hidden = !!target;
+    for (const mark of bookText.querySelectorAll("mark")) {
+        mark.classList.toggle("is-editing", highlights[mark.dataset.index] === target);
+    }
+    if (!target) return;
+    eraseHighlight.hidden = !highlights.some(h => h.start < target.end && h.end > target.start);
+    for (const button of swatches) {
+        button.setAttribute("aria-pressed", String(button.dataset.color === target.color));
+    }
+}
+
+function dismissHighlight() {
+    showHighlightTools(null);
+    const selection = window.getSelection();
+    if (bookText.contains(selection.anchorNode)) selection.removeAllRanges();
+}
+
+document.addEventListener("selectionchange", () => {
+    if (!reader.open) return;
+    const selection = window.getSelection();
+    if (selection.isCollapsed || !selection.rangeCount) {
+        if (activeHighlight && !activeHighlight.color) showHighlightTools(null);
+        return;
+    }
+
+    const range = selection.getRangeAt(0);
+    if (!bookText.contains(range.commonAncestorContainer) || !range.toString().trim()) {
+        showHighlightTools(null);
+        return;
+    }
+    const prefix = document.createRange();
+    prefix.selectNodeContents(bookText);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = prefix.toString().length;
+    showHighlightTools({ start, end: start + range.toString().length });
+});
+
+function applyHighlight(color) {
+    if (!activeHighlight) return;
+    const {start, end} = activeHighlight;
+    // Preserve the portions of previous highlights outside the new selection.
+    const next = [];
+    for (const item of highlights) {
+        if (item.end <= start || item.start >= end) {
+            next.push(item);
+        } else {
+            if (item.start < start) next.push({ ...item, end: start });
+            if (item.end > end) next.push({ ...item, start: end });
+        }
+    }
+    if (color) next.push({start, end, color});
+    dismissHighlight();
+    highlights = next.sort((a, b) => a.start - b.start);
+    const key = highlightsKey();
+    try {
+        localStorage.setItem(key, JSON.stringify(highlights));
+        highlightCache.delete(key);
+    } catch {
+        highlightCache.set(key, highlights);
+        document.getElementById("highlightWarning").hidden = false;
+    }
+    renderParagraphs();
+    readerScroll.focus({preventScroll: true});
+}
+
+// Keep the browser selection while pressing a colour on the toolbar.
+highlightTools.addEventListener("pointerdown", event => event.preventDefault());
+for (const button of swatches) {
+    button.onclick = () => applyHighlight(button.dataset.color);
+}
+eraseHighlight.onclick = () => applyHighlight(null);
+document.getElementById("cancelHighlight").onclick = dismissHighlight;
+
+reader.addEventListener("click", event => {
+    if (highlightTools.contains(event.target) || !window.getSelection().isCollapsed) return;
+    const mark = event.target.closest("mark");
+    if (mark) showHighlightTools(highlights[mark.dataset.index]);
+    else if (activeHighlight) dismissHighlight();
+});
+
+bookText.addEventListener("keydown", event => {
+    if (event.target.matches("mark") && ["Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        event.target.click();
+        swatches[0].focus({preventScroll: true});
+    }
+});
+
 // ЗАГРУЗКА ГЛАВЫ
 
 function loadChapter(index, position = 0) {
@@ -92,21 +246,10 @@ function loadChapter(index, position = 0) {
     document.getElementById("chapterTitle")
         .textContent = chapter.name;
 
-    bookText.replaceChildren();
-
+    dismissHighlight();
+    highlights = readHighlights(chapter);
     bookText.style.fontSize = readerFontSize + "px";
-
-    const fragment = document.createDocumentFragment();
-
-    chapter.paragraphs.forEach(text => {
-        const paragraph = document.createElement("p");
-
-        paragraph.textContent = text;
-
-        fragment.appendChild(paragraph);
-    });
-
-    bookText.appendChild(fragment);
+    renderParagraphs();
 
     document.getElementById("chapterCounter")
         .textContent =
@@ -250,6 +393,7 @@ function closeReader() {
     saveReading();
 
     clearTimeout(readingTimer);
+    dismissHighlight();
     reader.close();
     updateReadingButtons();
 
@@ -258,7 +402,8 @@ function closeReader() {
 
 reader.addEventListener("cancel", event => {
     event.preventDefault();
-    closeReader();
+    if (activeHighlight) dismissHighlight();
+    else closeReader();
 });
 
 window.addEventListener("pagehide", () => {
@@ -275,6 +420,7 @@ window.addEventListener("hashchange", closeReader);
 document.addEventListener("keydown", event => {
     if (!reader.open) return;
 
+    if (activeHighlight || event.shiftKey) return;
     if (event.target.tagName === "SELECT" || event.altKey || event.ctrlKey || event.metaKey) return;
 
     if (event.key === "ArrowRight") {
