@@ -72,15 +72,43 @@
     });
 })();
 
+(() => {
+    const root = document.documentElement;
+    const key = "iivanychSceneMotion";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let preference;
+    try { preference = localStorage.getItem(key); } catch {}
+
+    function syncMotion() {
+        const paused = preference === "off" || (preference !== "on" && reduced.matches);
+        root.classList.toggle("scene-paused", paused);
+        const button = document.getElementById("scenePause");
+        if (!button) return;
+        button.setAttribute("aria-pressed", String(paused));
+        button.title = paused ? "Включить анимацию" : "Приостановить анимацию";
+        button.setAttribute("aria-label", button.title);
+    }
+    syncMotion();
+    reduced.addEventListener("change", syncMotion);
+    document.addEventListener("DOMContentLoaded", () => {
+        syncMotion();
+        document.getElementById("scenePause").addEventListener("click", () => {
+            preference = root.classList.contains("scene-paused") ? "on" : "off";
+            try { localStorage.setItem(key, preference); } catch {}
+            syncMotion();
+        });
+    });
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
     const scene = document.querySelector(".background");
-    const motion = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const motion = matchMedia("(any-pointer: fine)");
     let x = 0, y = 0, targetX = 0, targetY = 0;
     let leadX = 0, leadY = 0;
     let frame = 0, lastTime = 0;
 
     function enabled() {
-        return motion.matches && !document.body.matches(".inner-page, .scene-paused");
+        return motion.matches && !document.body.matches(".inner-page") && !document.documentElement.classList.contains("scene-paused");
     }
 
     function animate(time) {

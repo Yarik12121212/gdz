@@ -1160,10 +1160,8 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            * {
-                animation: none !important;
-                transition: none !important;
-            }
+            * { transition: none !important; }
+            :not(.background *, .owl) { animation: none !important; }
         }
         .sky-bank {
             position: absolute;
@@ -1242,22 +1240,27 @@
         .inner-page .scenery-control,
         .inner-page .sky-bank,
         .inner-page .flock { display: none; }
-        .scene-paused .background *, .scene-paused .owl { animation-play-state: paused; }
+        .scene-paused .background *, .scene-paused .owl { animation-play-state: paused !important; }
         @media (max-width: 700px) {
             .flock { top: 17%; animation-duration: 26s; animation-delay: -6s; }
             .sky-bank { left: -23%; }
             .sky-bank.east { left: 68%; top: 55%; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            body .background *, .home, .owl { animation: none; }
-            .scenery-control, .flock { display: none; }
+        .scenery-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            bottom: max(12px, env(safe-area-inset-bottom));
         }
-
+        .scene-paused .scenery-control { width: auto; padding: 0 14px; }
+        .scenery-control[aria-pressed=false] span { display: none; }
     </style>
     <link rel="stylesheet" href="reader.css?v=5">
     <link rel="stylesheet" href="social/study.css?v=2">
-    <link rel="stylesheet" href="themes.css">
-    <script src="themes.js"></script>
+    <link rel="stylesheet" href="themes.css?v=2">
+    <script src="themes.js?v=2"></script>
 </head>
 
 <body>
@@ -1447,6 +1450,7 @@
             <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z"/>
             <path class="play" d="M4 1L15 8L4 15Z"/>
         </svg>
+        <span>Включить анимацию</span>
     </button>
 
     <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
@@ -2397,12 +2401,6 @@
         }
 
         createForest();
-
-        const scenePause = document.getElementById("scenePause");
-        scenePause.onclick = () => {
-            const paused = document.body.classList.toggle("scene-paused");
-            scenePause.setAttribute("aria-pressed", String(paused));
-        };
 
         /* =========================================
            КАТАЛОГ
