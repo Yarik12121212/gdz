@@ -204,6 +204,7 @@ function applyHighlight(color) {
         document.getElementById("highlightWarning").hidden = false;
     }
     renderParagraphs();
+    readerNotes.decorate();
     readerScroll.focus({preventScroll: true});
 }
 
@@ -239,6 +240,10 @@ function loadChapter(index, position = 0) {
         return;
     }
 
+    if (!readerNotes.mayLeave()) {
+        chapterSelect.value = currentChapter;
+        return;
+    }
     currentChapter = index;
 
     chapterSelect.value = index;
@@ -250,6 +255,7 @@ function loadChapter(index, position = 0) {
     highlights = readHighlights(chapter);
     bookText.style.fontSize = readerFontSize + "px";
     renderParagraphs();
+    readerNotes.load();
 
     document.getElementById("chapterCounter")
         .textContent =
@@ -387,7 +393,8 @@ readerScroll.addEventListener("scroll", () => {
 // ЗАКРЫТИЕ ЧИТАЛКИ
 
 function closeReader() {
-    if (!reader.open) return;
+    if (!reader.open || !readerNotes.mayLeave()) return;
+    readerNotes.reset();
 
     updateReadingProgress();
     saveReading();
@@ -403,6 +410,7 @@ function closeReader() {
 reader.addEventListener("cancel", event => {
     event.preventDefault();
     if (activeHighlight) dismissHighlight();
+    else if (readerNotes.isEditing() || readerNotes.isDrawerOpen()) readerNotes.close();
     else closeReader();
 });
 
@@ -420,7 +428,7 @@ window.addEventListener("hashchange", closeReader);
 document.addEventListener("keydown", event => {
     if (!reader.open) return;
 
-    if (activeHighlight || event.shiftKey) return;
+    if (activeHighlight || event.shiftKey || readerNotes.isDrawerOpen() || event.target.closest("#readerNotes")) return;
     if (event.target.tagName === "SELECT" || event.altKey || event.ctrlKey || event.metaKey) return;
 
     if (event.key === "ArrowRight") {
