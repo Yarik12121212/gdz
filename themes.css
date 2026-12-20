@@ -178,3 +178,19 @@ body:has(#themes[open]) { overflow: hidden; }
 [data-theme] #readerNotes button:not(.reader-button):hover { background: var(--soft); }
 [data-theme] :is(#bookResults mark,.reader-text mark) { color: #141414; }
 [data-theme=night] :is(#deleteNote,#readingActions [role="status"]) { color: #ffaca5; }
+
+/* Keep the edges outside the viewport throughout the pointer movement. */
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .landscape {
+        scale: 1.06 1.1;
+        transform-origin: 50% 65%;
+        translate: calc(var(--pan-x, 0) * .65%) calc(var(--pan-y, 0) * 1.3%);
+    }
+    .landscape > :is(#forest, .city, .meadow, path:nth-of-type(n+6)) {
+        transform-box: view-box;
+        translate: calc(var(--pan-x, 0) * 1.55%) calc(var(--pan-y, 0) * 1.5%);
+    }
+    .sky-stars { translate: calc(var(--pan-x, 0) * 5px) calc(var(--pan-y, 0) * 3px); }
+    .moon, .sun { translate: calc(var(--pan-x, 0) * 12px) calc(var(--pan-y, 0) * 8px); }
+    .sky-bank, .airplane, .flock { translate: calc(var(--pan-x, 0) * 26px) calc(var(--pan-y, 0) * 16px); }
+}
