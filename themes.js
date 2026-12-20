@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const scene = document.querySelector(".background");
     const motion = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
     let x = 0, y = 0, targetX = 0, targetY = 0;
+    let leadX = 0, leadY = 0;
     let frame = 0, lastTime = 0;
 
     function enabled() {
@@ -85,15 +86,21 @@ document.addEventListener("DOMContentLoaded", () => {
     function animate(time) {
         frame = 0;
         if (!enabled()) return;
-        const amount = 1 - Math.exp(-Math.max(0, time - lastTime) / 135);
+        // Two smoothing stages preserve velocity when the pointer reverses.
+        // Cap long frames to prevent jumps after a stalled tab.
+        const step = Math.min(40, Math.max(0, time - lastTime)) / 105;
         lastTime = time;
-        x += (targetX - x) * amount;
-        y += (targetY - y) * amount;
-        if (Math.max(Math.abs(targetX - x), Math.abs(targetY - y)) > .001) {
+        const decay = Math.exp(-step);
+        x = targetX + (x - targetX + step * (leadX - targetX)) * decay;
+        y = targetY + (y - targetY + step * (leadY - targetY)) * decay;
+        leadX = targetX + (leadX - targetX) * decay;
+        leadY = targetY + (leadY - targetY) * decay;
+        if (Math.max(Math.abs(targetX - x), Math.abs(targetY - y),
+                     Math.abs(targetX - leadX), Math.abs(targetY - leadY)) > .001) {
             frame = requestAnimationFrame(animate);
         } else {
-            x = targetX;
-            y = targetY;
+            x = leadX = targetX;
+            y = leadY = targetY;
         }
         scene.style.setProperty("--pan-x", x);
         scene.style.setProperty("--pan-y", y);
