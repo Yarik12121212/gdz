@@ -2594,7 +2594,9 @@
                         if (data === "[DONE]") return;
                         const event = JSON.parse(data);
                         if (event.error || event.errors?.length) throw new Error("AI error");
-                        const text = event.response ?? event.choices?.[0]?.delta?.content;
+                        // The delta preserves digits and spaces even when response is numeric.
+                        const text = event.choices?.[0]?.delta?.content ?? event.response;
+                        if (typeof text === "number") onText(String(text));
                         if (typeof text === "string" && text) onText(text);
                     }
                     if (done) throw new Error("Incomplete answer");
