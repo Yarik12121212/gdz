@@ -531,6 +531,10 @@
             margin-bottom: 10px;
         }
 
+        #subjectsGrid h3 {
+            margin-bottom: 0;
+        }
+
         .card p {
             color: var(--secondary);
             line-height: 1.65;
@@ -2348,13 +2352,7 @@
                 const title = document.createElement("h3");
                 title.textContent = subject.name;
 
-                const topic = document.createElement("p");
-                topic.textContent =
-                    subject.name === "Обществознание" && currentGrade === 10
-                        ? "Учебник · 2026"
-                        : subject.topics[currentGrade - 10];
-
-                card.append(icon, title, topic);
+                card.append(icon, title);
 
                 card.onclick = () => navigate("subject", index);
 
