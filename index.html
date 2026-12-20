@@ -344,7 +344,7 @@
             display: flex;
             align-items: center;
             gap: 15px;
-            padding: 18px 16px;
+            padding: 13px 16px;
             margin-bottom: 5px;
             border-radius: 18px;
             text-align: left;
@@ -363,10 +363,20 @@
         }
 
         .nav-icon {
-            width: 26px;
-            text-align: center;
-            font-size: 21px;
+            --detail: #d58a48;
+            flex: none;
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linejoin: round;
+            stroke-linecap: round;
         }
+        [data-theme] .nav-icon { --detail: var(--mid); }
+        [data-theme="night"] .nav-icon { --detail: var(--accent); --eyes: var(--background); }
+        .sidebar-link.active .nav-icon { --detail: var(--light, #ffdb9d); }
+        .quick-links .nav-icon { width: 21px; height: 21px; stroke-width: 2; }
 
         .sidebar-footer {
             margin-top: auto;
@@ -753,123 +763,6 @@
         }
 
         /* =========================================
-           ЗАГРУЗКА КОНТРОЛЬНЫХ
-        ========================================= */
-
-        .upload-area {
-            background: rgba(255, 248, 238, 0.8);
-            border: 2px dashed #a78365;
-            border-radius: 30px;
-            padding: 55px 20px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .upload-area.dragging {
-            background: #fff7e9;
-            border-color: var(--accent-dark);
-            transform: scale(1.01);
-        }
-
-        .upload-icon {
-            font-size: 48px;
-            color: var(--accent);
-            margin-bottom: 20px;
-        }
-
-        .upload-area h2 {
-            font-size: 24px;
-            margin-bottom: 12px;
-        }
-
-        .upload-area p {
-            color: var(--secondary);
-            line-height: 1.6;
-        }
-
-        .photo-card {
-            position: relative;
-            overflow: hidden;
-            padding: 0;
-            border-radius: 24px;
-            background: var(--card);
-            border: 1px solid var(--border);
-        }
-
-        .photo-open {
-            width: 100%;
-            display: block;
-        }
-
-        .photo-open img {
-            width: 100%;
-            height: 240px;
-            display: block;
-            object-fit: cover;
-        }
-
-        .photo-name {
-            padding: 15px 18px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-size: 14px;
-        }
-
-        .delete-photo {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 38px;
-            height: 38px;
-            background: #fff8ee;
-            border-radius: 50%;
-            font-size: 23px;
-            color: #8c412f;
-            box-shadow: var(--shadow);
-        }
-
-        .delete-photo:hover {
-            background: #a84c36;
-            color: white;
-        }
-
-        .error {
-            margin-top: 15px;
-            color: #942d22;
-            overflow-wrap: anywhere;
-        }
-
-        .image-modal {
-            border: none;
-            margin: auto;
-            background: var(--card);
-            padding: 12px;
-            border-radius: 25px;
-            max-width: 95vw;
-            max-height: 95vh;
-        }
-
-        .image-modal::backdrop {
-            background: rgba(35, 20, 10, 0.65);
-            backdrop-filter: blur(6px);
-        }
-
-        .image-modal img {
-            display: block;
-            max-width: 88vw;
-            max-height: 82vh;
-            border-radius: 17px;
-        }
-
-        .image-modal button {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            background: white;
-        }
-
-        /* =========================================
            КНИГИ
         ========================================= */
 
@@ -1121,10 +1014,6 @@
                 font-size: 15px;
             }
 
-            .upload-area {
-                padding: 40px 15px;
-            }
-
             .landscape {
                 height: 32%;
                 width: 140%;
@@ -1137,6 +1026,15 @@
                 bottom: 18%;
                 right: 5%;
             }
+        }
+
+        @media (max-width: 540px) {
+            .quick-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: min(100%, 300px);
+            }
+            .quick-links button { justify-content: center; }
         }
 
         @media (max-width: 360px) {
@@ -1264,6 +1162,51 @@
 </head>
 
 <body>
+
+    <!-- Общие иллюстрации для каталога и главной страницы -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="nav-home" viewBox="0 0 32 32">
+                <path d="M5 15v13h22V15M22 9V5h4v8"/>
+                <path fill="var(--detail)" d="M2 15 16 3l14 12-2.5 3L16 8 4.5 18Z"/>
+                <path d="M13 28v-6a3 3 0 0 1 6 0v6M3 28h26"/>
+                <circle cx="16" cy="14" r="1.7" fill="var(--detail)" stroke="none"/>
+            </symbol>
+            <symbol id="nav-subjects" viewBox="0 0 32 32">
+                <path fill="var(--detail)" d="M4 27V5l22 22ZM9 22h6l-6-6Z" fill-rule="evenodd"/>
+                <path d="M4 13h2m-2 5h2m-2 5h2"/>
+                <g transform="translate(1 0) rotate(42 22 10)">
+                    <path d="M19 3h6v14l-3 4-3-4Z"/>
+                    <path fill="var(--detail)" d="M19 7V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4Z"/>
+                    <path d="M19 17h6"/>
+                </g>
+            </symbol>
+            <symbol id="nav-chat" viewBox="0 0 32 32">
+                <path d="M16 9V6M2 15v5m28-5v5"/>
+                <circle cx="16" cy="4" r="2" fill="var(--detail)"/>
+                <path d="M10 9h12q5 0 5 5v6q0 5-5 5h-7l-6 4v-4q-4 0-4-5v-6q0-5 5-5Z"/>
+                <rect x="9" y="13" width="14" height="8" rx="4" fill="var(--detail)" stroke="none"/>
+                <path d="M13 16v2m6-2v2" stroke="var(--eyes, currentColor)" stroke-width="2.4"/>
+            </symbol>
+            <symbol id="nav-books" viewBox="0 0 32 32">
+                <path fill="var(--detail)" d="M5 10H2v16q8-2 14 2 6-4 14-2V10h-3v12q-6-1-11 3-5-4-11-3Z"/>
+                <path d="M5 22V5q6-1 11 3 5-4 11-3v17M16 8v17"/>
+                <path d="M8 10q2 0 5 1.5M8 14q2 0 5 1.5M19 11.5q3-1.5 5-1.5M19 15.5q3-1.5 5-1.5" stroke-width="1.5"/>
+            </symbol>
+            <symbol id="nav-diary" viewBox="0 0 32 32">
+                <rect x="5" y="6" width="22" height="23" rx="2"/>
+                <path fill="var(--detail)" d="M5 13V8q0-2 2-2h18q2 0 2 2v5Z"/>
+                <path d="M10 3v6m6-6v6m6-6v6M10 18h2m3 0h2m3 0h2m-12 5h2m3 0h2"/>
+                <rect x="19" y="21" width="4" height="4" fill="var(--detail)" stroke="none"/>
+            </symbol>
+            <symbol id="nav-favorites" viewBox="0 0 32 32">
+                <path fill="var(--detail)" d="M10 4V3h15a2 2 0 0 1 2 2v20l-4-3V8q0-1-2-1H10Z"/>
+                <path d="M6 29V9q0-2 2-2h13q2 0 2 2v20l-8.5-6Z"/>
+                <path d="m10.5 15 3 3 5-6" stroke="var(--detail)" stroke-width="2.6"/>
+            </symbol>
+        </defs>
+    </svg>
+
 
     <!-- ФОНОВАЯ ИЛЛЮСТРАЦИЯ -->
 
@@ -1549,7 +1492,7 @@
             data-page="home"
             onclick="navigate('home')"
         >
-            <span class="nav-icon">⌂</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-home"/></svg>
             Главная
         </button>
 
@@ -1558,7 +1501,7 @@
             data-page="subjects"
             onclick="navigate('subjects')"
         >
-            <span class="nav-icon">⊞</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-subjects"/></svg>
             Предметы
         </button>
 
@@ -1567,17 +1510,8 @@
             data-page="chat"
             onclick="navigate('chat')"
         >
-            <span class="nav-icon">✦</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-chat"/></svg>
             ИИ-бот
-        </button>
-
-        <button
-            class="sidebar-link"
-            data-page="tests"
-            onclick="navigate('tests')"
-        >
-            <span class="nav-icon">▤</span>
-            Контрольные
         </button>
 
         <button
@@ -1585,7 +1519,7 @@
             data-page="books"
             onclick="navigate('books')"
         >
-            <span class="nav-icon">▥</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-books"/></svg>
             Книги
         </button>
 
@@ -1594,7 +1528,7 @@
             data-page="diary"
             onclick="navigate('diary')"
         >
-            <span class="nav-icon">▦</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-diary"/></svg>
             Электронный дневник
         </button>
 
@@ -1605,7 +1539,7 @@
             data-page="favorites"
             onclick="navigate('favorites')"
         >
-            <span class="nav-icon">☆</span>
+            <svg class="nav-icon" aria-hidden="true"><use href="#nav-favorites"/></svg>
             Закладки
         </button>
 
@@ -1875,23 +1809,19 @@
         <div class="quick-links">
 
             <button onclick="navigate('subjects')">
-                <span>⊞</span> Предметы
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-subjects"/></svg> Предметы
             </button>
 
             <button onclick="navigate('chat')">
-                <span>✦</span> ИИ-бот
-            </button>
-
-            <button onclick="navigate('tests')">
-                <span>▤</span> Контрольные
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-chat"/></svg> ИИ-бот
             </button>
 
             <button onclick="navigate('books')">
-                <span>▥</span> Книги
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-books"/></svg> Книги
             </button>
 
             <button onclick="navigate('diary')">
-                <span>▦</span> Дневник
+                <svg class="nav-icon" aria-hidden="true"><use href="#nav-diary"/></svg> Дневник
             </button>
 
         </div>
@@ -2110,22 +2040,6 @@
     <script src="social/study.js?v=4"></script>
     <script src="notes.js"></script>
 
-    <!-- ПРОСМОТР ФОТОГРАФИИ -->
-
-    <dialog class="image-modal" id="imageModal">
-
-        <img id="previewImage" alt="Фотография задания">
-
-        <button
-            class="close-button"
-            onclick="document.getElementById('imageModal').close()"
-            aria-label="Закрыть фотографию"
-        >
-            ×
-        </button>
-
-    </dialog>
-
     <script>
         /* =========================================
            БАЗА ШКОЛЬНЫХ ПРЕДМЕТОВ
@@ -2316,7 +2230,6 @@
         let currentId = null;
         let currentQuery = "";
 
-        const photos = [];
         const chatHistory = [];
 
         let favorites = [];
@@ -2480,6 +2393,9 @@
         }
 
         function renderPage() {
+            if (location.hash.split("?")[0] === "#tests") {
+                history.replaceState(null, "", "#home");
+            }
             const route = location.hash.slice(1) || "home";
             const [page, parameters] = route.split("?");
 
@@ -2545,10 +2461,6 @@
 
                 case "chat":
                     showChat();
-                    break;
-
-                case "tests":
-                    showTests();
                     break;
 
                 case "books":
@@ -3255,247 +3167,6 @@
             currentQuery = "";
             showChat();
         }
-
-        /* =========================================
-           КОНТРОЛЬНЫЕ
-        ========================================= */
-
-        function showTests() {
-            pageTitle.textContent = "Контрольные";
-
-            pageContent.innerHTML = `
-                <p class="description">
-                    Добавляй фотографии заданий и
-                    просматривай их в одном месте.
-                    Фотографии хранятся до обновления страницы.
-                </p>
-
-                <div class="upload-area" id="uploadArea">
-
-                    <div class="upload-icon">⇧</div>
-
-                    <h2>Загрузи фотографии</h2>
-
-                    <p>
-                        Перетащи изображения сюда
-                        или выбери их на устройстве.
-                    </p>
-
-                    <p>
-                        JPG, PNG, WebP · До 15 МБ
-                    </p>
-
-                    <input
-                        type="file"
-                        id="fileInput"
-                        accept="image/jpeg,image/png,image/webp"
-                        multiple
-                        hidden
-                    >
-
-                    <button
-                        class="primary-button"
-                        id="chooseFiles"
-                    >
-                        Выбрать фотографии
-                    </button>
-
-                </div>
-
-                <p
-                    class="error"
-                    id="uploadError"
-                    role="alert"
-                ></p>
-
-                <h3
-                    id="photosTitle"
-                    style="margin-top:35px"
-                ></h3>
-
-                <div class="grid" id="photosGrid"></div>
-
-                <p
-                    class="description"
-                    style="margin-top:25px;font-size:14px"
-                >
-                    Распознавание заданий и автоматический
-                    разбор фотографий пока не подключены.
-                </p>
-            `;
-
-            const area = document.getElementById("uploadArea");
-            const input = document.getElementById("fileInput");
-
-            document.getElementById("chooseFiles")
-                .onclick = () => input.click();
-
-            input.onchange = () => {
-                uploadPhotos(Array.from(input.files));
-                input.value = "";
-            };
-
-            area.addEventListener("dragover", event => {
-                event.preventDefault();
-                area.classList.add("dragging");
-            });
-
-            area.addEventListener("dragleave", () => {
-                area.classList.remove("dragging");
-            });
-
-            area.addEventListener("drop", event => {
-                event.preventDefault();
-
-                area.classList.remove("dragging");
-
-                uploadPhotos(
-                    Array.from(event.dataTransfer.files)
-                );
-            });
-
-            renderPhotos();
-        }
-
-        async function uploadPhotos(files) {
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
-            const errors = [];
-
-            for (const file of files) {
-                if (!allowedTypes.includes(file.type)) {
-                    errors.push(
-                        file.name + " — неподдерживаемый формат."
-                    );
-
-                    continue;
-                }
-
-                if (file.size > 15 * 1024 * 1024) {
-                    errors.push(
-                        file.name + " — размер превышает 15 МБ."
-                    );
-
-                    continue;
-                }
-
-                const url = URL.createObjectURL(file);
-
-                try {
-                    const image = new Image();
-
-                    image.src = url;
-
-                    await image.decode();
-
-                    photos.push({
-                        name: file.name,
-                        file: file,
-                        url: url
-                    });
-                } catch (error) {
-                    URL.revokeObjectURL(url);
-
-                    errors.push(
-                        file.name + " — повреждённое изображение."
-                    );
-                }
-            }
-
-            const errorElement = document.getElementById(
-                "uploadError"
-            );
-
-            if (errorElement) {
-                errorElement.textContent = errors.join(" ");
-            }
-
-            renderPhotos();
-        }
-
-        function renderPhotos() {
-            const grid = document.getElementById("photosGrid");
-
-            if (!grid) return;
-
-            grid.replaceChildren();
-
-            document.getElementById("photosTitle")
-                .textContent = "Мои фотографии · " + photos.length;
-
-            photos.forEach((photo, index) => {
-                const card = document.createElement("div");
-                card.className = "photo-card";
-
-                const open = document.createElement("button");
-                open.className = "photo-open";
-
-                const image = document.createElement("img");
-                image.src = photo.url;
-                image.alt = photo.name;
-                image.loading = "lazy";
-
-                open.appendChild(image);
-
-                open.onclick = () => {
-                    openPhoto(photo.url);
-                };
-
-                const name = document.createElement("div");
-                name.className = "photo-name";
-                name.textContent = photo.name;
-
-                const remove = document.createElement("button");
-
-                remove.className = "delete-photo";
-                remove.textContent = "×";
-
-                remove.setAttribute(
-                    "aria-label",
-                    "Удалить фотографию " + photo.name
-                );
-
-                remove.onclick = () => {
-                    deletePhoto(index);
-                };
-
-                card.append(open, name, remove);
-
-                grid.appendChild(card);
-            });
-        }
-
-        function deletePhoto(index) {
-            const photo = photos[index];
-
-            if (!photo) return;
-
-            URL.revokeObjectURL(photo.url);
-
-            photos.splice(index, 1);
-
-            renderPhotos();
-        }
-
-        function openPhoto(url) {
-            const modal = document.getElementById("imageModal");
-            const image = document.getElementById("previewImage");
-
-            image.src = url;
-
-            modal.showModal();
-        }
-
-        document.getElementById("imageModal")
-            .addEventListener("click", event => {
-                if (event.target === event.currentTarget) {
-                    event.currentTarget.close();
-                }
-            });
 
         /* =========================================
            КНИГИ

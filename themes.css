@@ -126,7 +126,7 @@ body:has(#themes[open]) { overflow: hidden; }
     [data-theme=premium] .main-title { font-size: 10vw; }
 }
 /* Controls, library and textbook */
-[data-theme] :is(.sidebar,.pill,.quick-links button,.search-box,.upload-area,.empty-state,.chat-container,.ss-search,.ss-nav a,.ss-hit:hover) {
+[data-theme] :is(.sidebar,.pill,.quick-links button,.search-box,.empty-state,.chat-container,.ss-search,.ss-nav a,.ss-hit:hover) {
     background: var(--card); border-color: var(--border); box-shadow: none; backdrop-filter: none;
 }
 [data-theme] :is(.search-box,.ss-search) { color: var(--text); }
@@ -149,9 +149,7 @@ body:has(#themes[open]) { overflow: hidden; }
 [data-theme] .ss-hit mark { color: #211900; }
 [data-theme] .ss-book:hover .ss-cta { background: var(--action-hover, var(--accent-dark)); }
 [data-theme] .available { color: var(--accent); }
-[data-theme=night] .error { color: #ffaca5; }
 [data-theme] .scenery-control { background: var(--card); color: var(--text); }
-[data-theme] .image-modal button { color: var(--text); background: var(--card); }
 
 /* The reader uses its own dialog and text selection colors. */
 [data-theme] .book-reader { color: var(--text); background: var(--background); }
