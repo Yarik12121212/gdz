@@ -298,13 +298,22 @@ const SocialStudy = (() => {
         return response.json();
     }
 
+    let catalog;
+    function contents() {
+        catalog ??= read("contents").catch(error => {
+            catalog = null;
+            throw error;
+        });
+        return catalog;
+    }
+
     async function open(parent, id, endpoint) {
         const root = el("div", "ss", "Загружаем учебник…");
         parent.replaceChildren(root);
         try {
             const params = new URLSearchParams(location.hash.split("?")[1]);
             const query = params.get("q") || "";
-            const units = await read("contents");
+            const units = await contents();
             if (!root.isConnected) return;
             if (!id) return root.replaceChildren(book(true), lookup(units, query));
             const index = units.findIndex(unit => unit.id === id);
@@ -318,5 +327,5 @@ const SocialStudy = (() => {
         }
     }
 
-    return {book, open};
+    return {book, open, contents};
 })();

@@ -1745,7 +1745,8 @@
             <input
                 id="searchInput"
                 type="text"
-                placeholder="Найди задание, учебник или задай вопрос…"
+                placeholder="Найди параграф, книгу или задай вопрос ИИ…"
+                maxlength="1000"
                 aria-label="Поиск"
                 autocomplete="off"
                 required
@@ -1754,7 +1755,7 @@
             <button
                 class="send-button"
                 type="submit"
-                aria-label="Найти"
+                aria-label="Найти материал или отправить вопрос ИИ"
             >
                 <svg
                     width="26"
@@ -2009,7 +2010,7 @@
     <script src="library.js?v=5"></script>
     <script src="characters.js?v=1"></script>
     <script src="reader.js?v=5"></script>
-    <script src="social/study.js?v=3"></script>
+    <script src="social/study.js?v=4"></script>
     <script src="notes.js"></script>
 
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
@@ -2612,7 +2613,7 @@
                 .trim();
         }
 
-        function findMaterials(query) {
+        function findMaterials(query, units = []) {
             const results = [];
 
             const cleaned = normalize(query);
@@ -2658,6 +2659,20 @@
                 });
             }
 
+            const byNumber = cleaned.match(/^(?:§|параграф|номер|№)?\s*(\d+)$/);
+            for (const unit of units) {
+                if (!/^\d+$/.test(unit.id)) continue;
+                if (byNumber ? byNumber[1] === unit.id : matches("параграф " + unit.title)) {
+                    results.push({
+                        type: "social",
+                        id: unit.id,
+                        title: unit.title,
+                        subtitle: "Обществознание · 10 класс · с. " + unit.start
+                    });
+                }
+            }
+            if (units.length && byNumber && !/^\d+$/.test(cleaned)) return results;
+
             subjects.forEach((subject, index) => {
                 [10, 11].forEach(grade => {
                     const i = grade - 10;
@@ -2674,7 +2689,7 @@
                             id: index,
                             grade: grade,
                             title: subject.name,
-                            subtitle: grade + " класс · " + (textbook ? "Учебник 2026" : subject.topics[i]),
+                            subtitle: grade + " класс",
                             answer: subject.theory[i]
                         });
                     }
@@ -2705,23 +2720,39 @@
             return results;
         }
 
-        document.getElementById("searchForm")
-            .addEventListener("submit", function(event) {
-                event.preventDefault();
+        // Only a form submission can trigger an AI call. History and shared links cannot.
+        let homeQuestion = "";
+        const searchInput = document.getElementById("searchInput");
 
-                const query = document
-                    .getElementById("searchInput")
-                    .value.trim();
+        function isQuestion(query, units) {
+            const text = normalize(query).replace(/\s+/g, " ");
+            const title = value => normalize(value).replace(/^§\s*\d+\.\s*/, "").replace(/\s+/g, " ");
+            if (books.some(book => title(book.title) === text)) return false;
+            if (units.some(unit => title(unit.title) === text)) return false;
+            if (text.endsWith("?")) return true;
+            if (units.some(unit => title(unit.title).includes(text))) return false;
+            return /^(?:(?:подскажи|скажи|расскажи|объясни|объясните|поясни|помоги|реши|напиши|составь|сравни|докажи|вычисли|опиши|разбери|приведи|перескажи|дай|покажи|ответь)|(?:кто|что|чем|чего|чему|чей|как|какой|какая|какие|какое|какую|каким|каких|сколько|зачем|почему|где|когда|куда|откуда|можно ли|в чем|для чего|из чего|из-за чего|о чем|к чему|в каком|в какой|есть ли|верно ли))(?=\s|[,.:!])/u.test(text)
+                || /\s(?:это что|это кто|ли)\s/u.test(text + " ")
+                || /^\d[\d\s+*/=().,−-]*[+*/−-][\d\s+*/=().,−-]+$/u.test(text);
+        }
 
-                if (query) {
-                    navigate("search", null, query);
-                }
-            });
+        document.getElementById("searchForm").onsubmit = async event => {
+            event.preventDefault();
+            const query = searchInput.value.trim();
+            if (!query) return;
+            const units = await SocialStudy.contents().catch(() => []);
+            if (currentPage !== "home" || searchInput.value.trim() !== query) return;
+            if (isQuestion(query, units)) {
+                homeQuestion = query;
+                searchInput.value = "";
+                navigate("chat");
+            } else {
+                navigate("search", null, query);
+            }
+        };
 
-        function showSearch(query) {
+        async function showSearch(query) {
             pageTitle.textContent = "Поиск";
-
-            const results = findMaterials(query);
 
             pageContent.innerHTML = `
                 <form class="search-box" id="innerSearchForm">
@@ -2777,14 +2808,19 @@
                     }
                 };
 
-            document.getElementById("resultsCount")
-                .textContent =
-                    `По запросу «${query}» найдено материалов: ` +
-                    results.length;
+            document.getElementById("askBotButton")
+                .onclick = () => {
+                    navigate("chat", null, input.value.trim());
+                };
 
-            const container = document.getElementById(
-                "searchResults"
-            );
+            const container = document.getElementById("searchResults");
+            const count = document.getElementById("resultsCount");
+            count.textContent = "Ищем материалы…";
+            const units = await SocialStudy.contents().catch(() => null);
+            if (!container.isConnected) return;
+            const results = findMaterials(query, units || []);
+            count.textContent = `По запросу «${query}» найдено материалов: ${results.length}`;
+            if (!units) count.textContent += " Поиск по параграфам временно недоступен.";
 
             if (results.length === 0) {
                 container.innerHTML = `
@@ -2804,10 +2840,14 @@
                 const title = document.createElement("h3");
                 title.textContent = result.title;
 
-                const subtitle = document.createElement("p");
-                subtitle.textContent = result.subtitle;
-
-                card.append(title, subtitle);
+                card.append(title);
+                if (result.type === "subject") {
+                    title.textContent += " · " + result.subtitle;
+                } else {
+                    const subtitle = document.createElement("p");
+                    subtitle.textContent = result.subtitle;
+                    card.append(subtitle);
+                }
 
                 card.onclick = () => {
                     if (result.type === "subject") {
@@ -2821,10 +2861,6 @@
                 container.appendChild(card);
             });
 
-            document.getElementById("askBotButton")
-                .onclick = () => {
-                    navigate("chat", null, input.value.trim());
-                };
         }
 
         /* =========================================
@@ -3039,7 +3075,9 @@
             const input = document.getElementById("chatInput");
 
             input.maxLength = 1000;
-            input.value = currentQuery.slice(0, input.maxLength);
+            const questionFromHome = homeQuestion;
+            homeQuestion = "";
+            input.value = (questionFromHome || currentQuery).slice(0, input.maxLength);
             syncChat();
             document.getElementById("chatForm").onsubmit = event => {
                 event.preventDefault();
@@ -3050,6 +3088,10 @@
                 ask(question);
                 input.focus();
             };
+            if (questionFromHome && !pending) {
+                input.value = "";
+                ask(questionFromHome);
+            }
         }
 
         function addMessage(role, text) {
