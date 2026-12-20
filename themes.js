@@ -1,11 +1,11 @@
 (() => {
     const root = document.documentElement;
     const themes = {
-        original: ["Рассвет", "Исходное оформление", "#ebcaa8", "#fff0c7", "#d49b6a", "#533124"],
-        universal: ["Универсальная", "Снежные вершины", "#F8FAFC", "#2563EB", "#E2E8F0", "#0F172A"],
-        premium: ["Премиум", "Золотой город", "#F5F1E8", "#C9A227", "#7A6A4F", "#111111"],
-        eco: ["Эко", "Лесная долина", "#F7F4EA", "#D8A25D", "#74A57F", "#1B4332"],
-        night: ["Креатив", "Луна и звёзды", "#0B0B0F", "#F4F4F5", "#7C3AED", "#A3E635"]
+        original: ["Рассвет", "#ebcaa8", "#fff0c7", "#d49b6a", "#533124"],
+        universal: ["Снежные вершины", "#F8FAFC", "#2563EB", "#E2E8F0", "#0F172A"],
+        premium: ["Город", "#F5F1E8", "#C9A227", "#7A6A4F", "#111111"],
+        eco: ["Лесная долина", "#F7F4EA", "#D8A25D", "#74A57F", "#1B4332"],
+        night: ["Луна и звезды", "#0B0B0F", "#F4F4F5", "#7C3AED", "#A3E635"]
     };
     const key = "iivanychTheme";
     function apply(id) {
@@ -21,7 +21,7 @@
     document.addEventListener("DOMContentLoaded", () => {
         const panel = document.getElementById("themes");
         const list = panel.querySelector(".theme-list");
-        for (const [id, [name, description, sky, sun, ridge, ink]] of Object.entries(themes)) {
+        for (const [id, [name, sky, sun, ridge, ink]] of Object.entries(themes)) {
             const button = document.createElement("button");
             button.type = "button";
             button.dataset.choice = id;
@@ -33,7 +33,7 @@
                     <path fill="${id === "night" ? "#24223a" : ink}" d="M0 34L43 52L96 31V62H0Z"/>
                     <use href="#sample-${id}" fill="${ink}"/>
                 </svg>
-                <span>${name}<small>${description}</small></span>`;
+                <span>${name}</span>`;
             button.onclick = () => {
                 apply(id);
                 try { localStorage.setItem(key, id); } catch {}
