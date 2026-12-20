@@ -2,7 +2,7 @@
 
 [Сайт на GitHub Pages](https://yarik12121212.github.io/gdz/#chat) · [Панель Cloudflare](https://dash.cloudflare.com/)
 
-Сайт работает без скачивания модели. На GitHub Pages до подключения сервера отвечает встроенный справочник. На адресе проекта в `workers.dev` вопросы сразу идут в Worker по пути `/api/chat`.
+Сайт работает без скачивания модели. На GitHub Pages и [на Cloudflare](https://gdz.yaroslava2000000000.workers.dev/#chat) чат отправляет вопросы в один Worker по пути `/api/chat`. Если сервис недоступен, чат показывает ответ из встроенного справочника.
 
 ## Подключение Cloudflare
 
@@ -10,7 +10,7 @@
 2. Разреши Cloudflare доступ только к **Yarik12121212/gdz** через **Only select repositories**. Выбери этот репозиторий.
 3. Укажи имя **gdz**, ветку **main** и корень репозитория. Оставь **Build command** пустым. Для **Deploy command** используй `npx wrangler deploy`. Нажми **Deploy**. Если Cloudflare попросит выбрать поддомен workers.dev, выбери доступное имя.
 4. На странице Worker открой адрес вида `https://gdz.ИМЯ.workers.dev` и перейди в **ИИ-бот**. Проверь вопросом «Почему зимой дни короче?» и уточнением «А на экваторе?».
-5. Для работы на прежнем адресе GitHub Pages укажи публичный адрес Worker в `const workerOrigin = ""` в файле [index.html](index.html). Нужен адрес с https без завершающего слеша, без /api/chat и без #chat. Сохрани изменение в main.
+5. Если меняешь адрес Worker, обнови значение `workerOrigin` в файле [index.html](index.html). Нужен адрес с https без завершающего слеша, без /api/chat и без #chat. Сохрани изменение в main.
 
 Wrangler запускает [build.mjs](build.mjs) и копирует страницу в public. [wrangler.jsonc](wrangler.jsonc) подключает Workers AI и ограничитель запросов к [worker.mjs](worker.mjs). Ключи и пароли в репозитории не нужны.
 
