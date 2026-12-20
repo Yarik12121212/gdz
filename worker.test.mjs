@@ -53,3 +53,28 @@ test("report rate limit and service failure", async () => {
         assert.equal(response.status, success ? 503 : 429);
     }
 });
+
+const assist = (data, response) => worker.fetch(new Request(url, {
+    method: "POST", headers, body: JSON.stringify(data)
+}), {
+    CHAT_LIMIT: { limit: async () => ({ success: true }) },
+    AI: { run: async () => ({ response }) }
+});
+
+test("reader only returns examples from the passage, with explanations", async () => {
+    const task = {task: "analyze", quote: "Словно птица в клетке"};
+    const example = {name: "Сравнение", quote: "Словно птица", explanation: "Союз вводит сравнение."};
+    for (const output of [{devices: [example, {...example, quote: "как зверь"}]},
+        JSON.stringify({devices: [example, {...example, explanation: ""}]})]) {
+        assert.deepEqual(await (await assist(task, output)).json(), {devices: [example]});
+    }
+    assert.deepEqual(await (await assist(task, {devices: []})).json(), {devices: []});
+});
+
+test("reader revisions and input limits are independent from chat", async () => {
+    const task = {task: "revise", quote: "Словно птица", note: "Сравненее."};
+    assert.deepEqual(await (await assist(task, "Сравнение.")).json(), {revision:"Сравнение."});
+    for (const changes of [{task:"other"}, {quote:" "}, {quote:"a".repeat(3001)}, {note:""}, {note:"a".repeat(1601)}]) {
+        assert.equal((await assist({...task, ...changes})).status, 400);
+    }
+});
