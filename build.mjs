@@ -1,7 +1,7 @@
 // Publish only the site. Keep the Worker and tests out of the assets directory.
 import { mkdirSync, copyFileSync, cpSync } from "node:fs";
 mkdirSync("public", { recursive: true });
-for (const file of ["index.html", "reader.css", "reader.js", "notes.js", "novel.js", "library.js"]) {
+for (const file of ["index.html", "reader.css", "reader.js", "notes.js", "novel.js", "library.js", "characters.js"]) {
     copyFileSync(file, "public/" + file);
 }
 cpSync("texts", "public/texts", { recursive: true });

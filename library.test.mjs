@@ -41,3 +41,18 @@ test("each bundled work has readable chapters and a source", () => {
     }
     assert.deepEqual(files.sort(), readdirSync("texts").sort());
 });
+
+test("every book has character profiles, including titles without bundled text", () => {
+    const profiles = runInNewContext(readFileSync("characters.js", "utf8") + "\nbookCharacters");
+    const titles = Array.from(books.filter(book => !book.poem), book => book.title);
+    assert.deepEqual(Object.keys(profiles).sort(), titles.sort());
+    for (const title of titles) {
+        const entries = Object.entries(profiles[title]);
+        assert.ok(entries.length > 0, title);
+        for (const [name, description] of entries) {
+            assert.ok(name.trim() && description.trim(), title);
+        }
+    }
+    assert.ok(profiles["Преступление и наказание"]["Родион Раскольников"]);
+    assert.ok(profiles["Мастер и Маргарита"]["Воланд"]);
+});
