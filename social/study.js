@@ -144,7 +144,7 @@ const SocialStudy = (() => {
     function lesson(root, units, index, data, endpoint) {
         const unit = units[index];
         const pages = unit.start === unit.end ? unit.start : unit.start + "–" + unit.end;
-        const title = el("header", "ss-heading");
+        const title = el("div", "ss-heading");
         title.append(el("small", "", unit.chapter + "   /   с. " + pages), el("h2", "", unit.title));
         const jumps = el("nav", "ss-jumps");
         jumps.setAttribute("aria-label", "Разделы урока");
