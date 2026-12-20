@@ -515,19 +515,6 @@
             overflow-wrap: anywhere;
         }
 
-        .deepseek {
-            margin-bottom: 25px;
-        }
-
-        .home .deepseek {
-            margin-top: 24px;
-            max-width: 560px;
-        }
-
-        .deepseek h3 {
-            font-size: 24px;
-        }
-
         button.card {
             width: 100%;
             text-align: left;
@@ -1528,16 +1515,6 @@
                 <span>▦</span> Дневник
             </button>
 
-        </div>
-
-
-        <div class="card deepseek">
-            <h3>✦ DeepSeek</h3>
-            <p>Решай задачи, изучай школьные предметы и получай подробные объяснения.</p>
-            <button class="primary-button" type="button"
-                    onclick="window.open('https://chat.deepseek.com/', '_blank', 'noopener,noreferrer')">
-                Открыть DeepSeek ↗
-            </button>
         </div>
     </main>
 
@@ -2736,9 +2713,6 @@
                 >
                     Очистить переписку
                 </button>
-                <div style="margin-top:24px">
-                    ${homePage.querySelector(".deepseek").outerHTML}
-                </div>
             `;
 
             addMessage(
