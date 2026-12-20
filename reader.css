@@ -572,3 +572,8 @@
     .reader-controls { gap: 4px; }
     .reader-controls .reader-button { padding-inline: 9px; }
 }
+
+.reader-title, .reader-chapter { overflow-wrap: anywhere; }
+.reader-text.verse { width: fit-content; max-width: 100%; margin: 30px auto; line-height: 1.6; }
+.reader-text.verse p { text-indent: 0; margin-bottom: 1em; }
+#readingActions [role="status"] { color: #803727; }

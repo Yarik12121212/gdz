@@ -16,9 +16,58 @@ const chapterSelect = document.getElementById(
     "chapterSelect"
 );
 
-const readingStorageKey = "iivanych_dostoevsky";
-
+let readingStorageKey;
+let readingBook;
 let novelChapters;
+
+function prepareReader(book, index) {
+    readingBook = book;
+    readingStorageKey = index === 0 ? "iivanych_dostoevsky" : "iivanych_book_" + index;
+    novelChapters = null;
+    bookText.replaceChildren();
+    chapterSelect.replaceChildren();
+    document.getElementById("readerTitle").textContent = book.title;
+    document.getElementById("readerAuthor").textContent = book.author;
+    bookText.classList.toggle("verse", book.poem || book.genre === "Поэма" || book.text === 436);
+    if (!book.text) {
+        const input = document.getElementById("localText");
+        const file = document.getElementById("localFile");
+        file.onchange = () => { if (file.files.length) input.value = ""; };
+        input.oninput = () => { file.value = ""; };
+    }
+    updateReadingButtons();
+}
+
+async function personalText(book) {
+    const file = document.getElementById("localFile").files[0];
+    let text = document.getElementById("localText").value;
+    if (file) {
+        if (file.size > 16000000 || !/\.(txt|fb2)$/i.test(file.name)) {
+            throw new Error("Выбери файл TXT или FB2 размером до 16 МБ.");
+        }
+        const data = await file.arrayBuffer();
+        text = new TextDecoder().decode(data);
+        if (text.includes("�")) text = new TextDecoder("windows-1251").decode(data);
+        if (/\.fb2$/i.test(file.name)) {
+            if (/<!DOCTYPE/i.test(text)) throw new Error("Используй FB2 без DOCTYPE или простой TXT.");
+            const xml = new DOMParser().parseFromString(text, "application/xml");
+            const body = xml.querySelector("FictionBook > body");
+            if (!body || xml.querySelector("parsererror")) throw new Error("Не удалось прочитать FB2.");
+            text = Array.from(body.querySelectorAll("p, v, subtitle"), el => el.textContent).join("\n");
+        }
+    }
+    text = text.trim().replace(/\r\n?/g, "\n");
+    if (!text) throw new Error("Вставь текст или выбери файл.");
+    const paragraphs = text.split(book.poem ? /\n\s*\n/ : /\n+/).map(s => s.trim()).filter(Boolean);
+    const chapters = [];
+    for (let i = 0; i < paragraphs.length; i += 200) {
+        chapters.push({ name: "Раздел " + (chapters.length + 1), paragraphs: paragraphs.slice(i, i + 200) });
+    }
+    // Different editions can have different note offsets.
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    const key = "iivanych_local_" + books.indexOf(book) + "_" + Array.from(new Uint8Array(digest)).join("-");
+    return {chapters, key};
+}
 
 function savedReading() {
     try {
@@ -33,7 +82,8 @@ function updateReadingButtons() {
     if (!button) return;
     const saved = savedReading();
     const resume = saved.chapter > 0 || saved.position > 0;
-    button.textContent = resume ? "Продолжить чтение" : "Читать книгу";
+    button.textContent = !readingBook.text ? "Открыть текст" : resume ? "Продолжить чтение" :
+        readingBook.poem ? "Читать стихотворение" : "Читать книгу";
     document.getElementById("restartNovel").hidden = !resume;
 }
 
@@ -41,23 +91,37 @@ async function openReader(startFromBeginning = false) {
     const actions = document.getElementById("readingActions");
     if (!actions || reader.open) return;
     const status = actions.querySelector('[role="status"]');
-    status.textContent = "Загружаю книгу…";
-    const buttons = actions.querySelectorAll("button");
-    buttons.forEach(button => button.disabled = true);
+    status.textContent = "Загружаю текст…";
+    const controls = actions.querySelectorAll("button, input, textarea");
+    controls.forEach(control => control.disabled = true);
+    const book = readingBook;
     try {
-        if (!novelChapters) {
-            const { default: chapters } = await import("./novel.js");
-            chapterSelect.replaceChildren(...chapters.map((chapter, i) => new Option(chapter.name, i)));
-            novelChapters = chapters;
+        let chapters = novelChapters;
+        if (!book.text) {
+            const local = await personalText(book);
+            if (!actions.isConnected) return;
+            chapters = local.chapters;
+            readingStorageKey = local.key;
+        } else if (!chapters) {
+            if (book.text === 69) {
+                chapters = (await import("./novel.js")).default;
+            } else {
+                const response = await fetch("./texts/" + book.text + ".json");
+                if (!response.ok) throw new Error();
+                chapters = await response.json();
+            }
         }
-    } catch {
-        status.textContent = "Не удалось загрузить книгу. Проверь интернет и обнови страницу.";
+        if (!actions.isConnected) return;
+        chapterSelect.replaceChildren(...chapters.map((chapter, i) => new Option(chapter.name, i)));
+        novelChapters = chapters;
+        chapterSelect.hidden = chapters.length === 1;
+        document.getElementById("chapterTitle").hidden = chapters.length === 1;
+    } catch (error) {
+        status.textContent = book.text ? "Не удалось загрузить текст. Проверь интернет и обнови страницу." : error.message;
         return;
     } finally {
-        buttons.forEach(button => button.disabled = false);
+        controls.forEach(control => control.disabled = false);
     }
-    // The visitor may have opened another book while the download was running.
-    if (!actions.isConnected) return;
     status.textContent = "";
     const saved = savedReading();
     currentChapter = Number.isInteger(saved.chapter) && novelChapters[saved.chapter] ? saved.chapter : 0;
@@ -274,10 +338,12 @@ function loadChapter(index, position = 0) {
                 ? "Закрыть"
                 : "Далее →";
 
-    document.getElementById("bookSource").href =
-        "https://ilibrary.ru/text/69/p." +
-        (index + 1) +
-        "/index.html";
+    const source = document.getElementById("bookSource");
+    source.hidden = !readingBook.text;
+    if (readingBook.text) {
+        source.href = chapter.source || "https://ilibrary.ru/text/" + readingBook.text + "/p." + (index + 1) + "/index.html";
+        source.textContent = "Источник текста — " + source.hostname;
+    }
 
     const maxScroll = Math.max(
         0,
@@ -424,7 +490,13 @@ window.addEventListener("pagehide", () => {
     }
 });
 
-window.addEventListener("hashchange", closeReader);
+window.addEventListener("hashchange", () => {
+    closeReader();
+    if (reader.open) {
+        // Keep the draft and the original work together if navigation was cancelled.
+        history.replaceState(null, "", "#book?id=" + books.indexOf(readingBook));
+    }
+});
 
 // УПРАВЛЕНИЕ СТРЕЛКАМИ КЛАВИАТУРЫ
 
@@ -613,6 +685,7 @@ const bookSearch = (() => {
     }
 
     function close() {
+        chapters = null;
         if (panel.hidden) return;
         panel.hidden = true;
         if (!CSS.highlights && current >= 0) dismissHighlight();

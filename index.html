@@ -782,6 +782,43 @@
            КНИГИ
         ========================================= */
 
+        .page-heading, .library-tools, .library-caption {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .page-heading h1 { margin: 0; }
+        .library-tabs {
+            display: inline-flex;
+            background: var(--card);
+            padding: 4px;
+            border-radius: 30px;
+        }
+        .library-tabs button, #libraryQuery {
+            border-radius: 30px;
+            padding: 12px 16px;
+            font-size: 15px;
+        }
+        .library-tabs [aria-pressed=true] { color: white; background: var(--accent); }
+        #libraryQuery {
+            flex: 1 1 220px;
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+        .library-tools label { display: flex; gap: 7px; cursor: pointer; }
+        #readyOnly { accent-color: var(--accent); width: 18px; }
+        .library-caption, .library-caption a { color: var(--accent-dark); font-size: 14px; }
+        .book-card .book-author { margin-bottom: 20px; }
+        .available, .own-copy { margin-top: auto; font-size: 14px; }
+        .find-edition { color: var(--accent); display: inline-block; padding: 6px 0; }
+        .available { color: #46623a; font-weight: 600; }
+        .own-copy { color: var(--secondary); }
+        .book-cover.long-title b { font-size: 17px; }
+        #localText, #localFile { width: 100%; margin-top: 12px; }
+        #localText { padding: 14px; border: 1px solid var(--border); border-radius: 14px; resize: vertical; }
         .book-card {
             display: flex;
             flex-direction: column;
@@ -995,7 +1032,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="reader.css?v=4">
+    <link rel="stylesheet" href="reader.css?v=5">
 </head>
 
 <body>
@@ -1118,16 +1155,6 @@
         </button>
 
         <div class="header-right">
-
-            <select
-                class="grade-select"
-                id="gradeSelect"
-                aria-label="Выбрать класс"
-                onchange="changeGrade()"
-            >
-                <option value="10">10 класс</option>
-                <option value="11">11 класс</option>
-            </select>
 
             <button
                 class="pill bookmark-button"
@@ -1527,7 +1554,18 @@
             ← Главная
         </button>
 
-        <h1 id="pageTitle"></h1>
+        <div class="page-heading">
+            <h1 id="pageTitle"></h1>
+            <select
+                class="grade-select"
+                id="gradeSelect"
+                aria-label="Выбрать класс"
+                onchange="changeGrade()"
+            >
+                <option value="10">10 класс</option>
+                <option value="11">11 класс</option>
+            </select>
+        </div>
 
         <div id="pageContent"></div>
 
@@ -1611,13 +1649,8 @@
 
                 <div class="reader-paper">
 
-                    <div class="reader-author">
-                        Фёдор Михайлович Достоевский
-                    </div>
-
-                    <h1 class="reader-title" id="readerTitle">
-                        Преступление и наказание
-                    </h1>
+                    <div class="reader-author" id="readerAuthor"></div>
+                    <h1 class="reader-title" id="readerTitle"></h1>
 
                     <h2
                         class="reader-chapter"
@@ -1725,7 +1758,8 @@
         </div>
 
     </dialog>
-    <script src="reader.js?v=4"></script>
+    <script src="library.js?v=5"></script>
+    <script src="reader.js?v=5"></script>
     <script src="notes.js"></script>
 
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
@@ -2016,70 +2050,6 @@
            БАЗА КНИГ
         ========================================= */
 
-        const books = [
-            {
-                title: "Преступление и наказание",
-                hasReader: true,
-                author: "Фёдор Достоевский",
-                year: 1866,
-                color: "#834334",
-                description:
-                    "История Родиона Раскольникова, который решает проверить собственную теорию о праве на преступление.",
-                question:
-                    "Почему признание вины становится началом духовных перемен Раскольникова?"
-            },
-            {
-                title: "Война и мир",
-                author: "Лев Толстой",
-                year: 1869,
-                color: "#485d68",
-                description:
-                    "Роман-эпопея о судьбах нескольких дворянских семей на фоне наполеоновских войн.",
-                question:
-                    "Как меняются представления Андрея Болконского о славе?"
-            },
-            {
-                title: "Отцы и дети",
-                author: "Иван Тургенев",
-                year: 1862,
-                color: "#596246",
-                description:
-                    "Произведение о конфликте поколений, взглядах на жизнь и судьбе Евгения Базарова.",
-                question:
-                    "Как встреча с Одинцовой влияет на мировоззрение Базарова?"
-            },
-            {
-                title: "Мастер и Маргарита",
-                author: "Михаил Булгаков",
-                year: 1966,
-                color: "#423942",
-                description:
-                    "Философский роман о любви, творчестве, свободе, добре и зле.",
-                question:
-                    "Как в романе раскрывается тема ответственности человека за собственный выбор?"
-            },
-            {
-                title: "Обломов",
-                author: "Иван Гончаров",
-                year: 1859,
-                color: "#89664b",
-                description:
-                    "История Ильи Обломова и его попыток изменить привычный уклад жизни.",
-                question:
-                    "Что мешает Обломову воплотить свои мечты в жизнь?"
-            },
-            {
-                title: "Вишнёвый сад",
-                author: "Антон Чехов",
-                year: 1904,
-                color: "#8e5961",
-                description:
-                    "Пьеса о судьбе дворянской усадьбы, переменах и уходящей эпохе.",
-                question:
-                    "Что символизирует вишнёвый сад для разных героев?"
-            }
-        ];
-
         /* =========================================
            СОСТОЯНИЕ САЙТА
         ========================================= */
@@ -2279,6 +2249,7 @@
 
             homePage.hidden = !isHome;
             innerPage.hidden = isHome;
+            gradeSelect.hidden = page !== "subjects" && page !== "books";
             headerLogo.hidden = isHome;
 
             document.body.classList.toggle(
@@ -2358,7 +2329,13 @@
         window.addEventListener("hashchange", renderPage);
 
         function changeGrade() {
-            currentGrade = Number(gradeSelect.value);
+            chooseGrade(Number(gradeSelect.value));
+            renderPage();
+        }
+
+        function chooseGrade(grade) {
+            currentGrade = grade;
+            gradeSelect.value = grade;
 
             try {
                 localStorage.setItem(
@@ -2369,12 +2346,6 @@
                 // Выбранный класс останется в памяти вкладки.
             }
 
-            if (
-                currentPage === "subjects" ||
-                currentPage === "subject"
-            ) {
-                renderPage();
-            }
         }
 
         /* =========================================
@@ -2382,8 +2353,7 @@
         ========================================= */
 
         function showSubjects() {
-            pageTitle.textContent =
-                "Предметы · " + currentGrade + " класс";
+            pageTitle.textContent = "Предметы";
 
             pageContent.innerHTML = `
                 <p class="description">
@@ -2610,7 +2580,7 @@
                 const text = [
                     book.title,
                     book.author,
-                    book.description
+                    book.genre
                 ].join(" ");
 
                 if (matches(text)) {
@@ -2618,7 +2588,7 @@
                         type: "book",
                         id: index,
                         title: book.title,
-                        subtitle: book.author,
+                        subtitle: book.author + " · " + book.grade + " класс",
                         answer:
                             book.author + " — «" +
                             book.title + "».\n\n" +
@@ -3261,6 +3231,8 @@
 
             cover.className = "book-cover";
             cover.style.backgroundColor = book.color;
+            if (book.title.length > 26) cover.classList.add("long-title");
+            cover.setAttribute("aria-hidden", "true");
 
             const author = document.createElement("small");
             author.textContent = book.author;
@@ -3278,46 +3250,61 @@
 
         function showBooks() {
             pageTitle.textContent = "Книги";
-
+            const poetry = currentId === "poems";
             pageContent.innerHTML = `
-                <p class="description">
-                    Произведения школьной программы
-                    и дополнительная литература.
-                </p>
-
+                <div class="library-tools">
+                    <div class="library-tabs" role="group" aria-label="Раздел библиотеки">
+                        <button aria-pressed="${!poetry}" onclick="navigate('books')">Книги</button>
+                        <button aria-pressed="${poetry}" onclick="navigate('books', 'poems')">Стихотворения</button>
+                    </div>
+                    <input type="search" id="libraryQuery" placeholder="Автор или название" aria-label="Автор или название">
+                    <label><input type="checkbox" id="readyOnly"> С текстом</label>
+                </div>
+                <div class="library-caption">
+                    <span id="libraryCount" role="status"></span>
+                    <a href="https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_literatura_10_11_baz.pdf#page=7" target="_blank" rel="noopener noreferrer">Программа и варианты на выбор ↗</a>
+                </div>
                 <div class="grid" id="booksGrid"></div>
             `;
-
             const grid = document.getElementById("booksGrid");
+            const languages = {
+                blue: "англ.", ideal: "англ.", pygmalion: "англ.", bovary: "фр.",
+                zone: "фр.", bridge: "фр.", val: "фр.", tatar: "тат. и рус."
+            };
+            const query = document.getElementById("libraryQuery");
+            const ready = document.getElementById("readyOnly");
+            const count = document.getElementById("libraryCount");
+            function filter() {
+                const terms = normalize(query.value).split(/\s+/);
+                const items = document.createDocumentFragment();
+                books.forEach((book, index) => {
+                    if (book.grade !== currentGrade || book.poem !== poetry || (ready.checked && !book.text)) return;
+                    const name = normalize(book.title + " " + book.author);
+                    if (!terms.every(term => name.includes(term))) return;
 
-            books.forEach((book, index) => {
-                const card = document.createElement("button");
-
-                card.className = "card book-card";
-
-                const cover = createBookCover(book);
-
-                const title = document.createElement("h3");
-                title.textContent = book.title;
-
-                const author = document.createElement("div");
-                author.className = "book-author";
-                author.textContent = book.author;
-
-                const description = document.createElement("p");
-                description.textContent = book.description;
-
-                card.append(
-                    cover,
-                    title,
-                    author,
-                    description
-                );
-
-                card.onclick = () => navigate("book", index);
-
-                grid.appendChild(card);
-            });
+                    const card = document.createElement("button");
+                    card.className = "card book-card";
+                    if (!poetry) card.append(createBookCover(book));
+                    const title = document.createElement("h3");
+                    title.textContent = book.title;
+                    const author = document.createElement("div");
+                    author.className = "book-author";
+                    author.textContent = book.author;
+                    const badge = document.createElement("span");
+                    badge.className = book.text ? "available" : "own-copy";
+                    badge.textContent = book.text ? "Читать на сайте" : "Открыть свой текст";
+                    if (languages[book.text]) badge.textContent += " · " + languages[book.text];
+                    card.append(title, author, badge);
+                    card.onclick = () => navigate("book", index);
+                    items.append(card);
+                });
+                count.textContent = items.childElementCount
+                    ? "Найдено " + items.childElementCount
+                    : "Ничего не найдено. Измени запрос или фильтр.";
+                grid.replaceChildren(items);
+            }
+            query.oninput = ready.onchange = filter;
+            filter();
         }
 
         function showBook(index) {
@@ -3330,44 +3317,35 @@
 
             pageTitle.textContent = book.title;
 
-            backButton.textContent = "← Все книги";
-            backButton.onclick = () => navigate("books");
+            chooseGrade(book.grade);
+            backButton.textContent = book.poem ? "← Стихотворения" : "← Все книги";
+            backButton.onclick = () => navigate("books", book.poem ? "poems" : null);
 
             const card = document.createElement("div");
 
             card.className = "card";
 
-            const cover = createBookCover(book);
-
-            card.appendChild(cover);
+            if (!book.poem) card.appendChild(createBookCover(book));
 
             const information = document.createElement("div");
 
             information.innerHTML = `
-                <span class="tag">${book.year} год</span>
-
+                <span class="tag">${book.grade} класс · ${book.genre}${book.year ? " · " + book.year : ""}</span>
                 <h3>${book.author}</h3>
-
-                <p>${book.description}</p>
-
-                ${book.hasReader ? `
-                    <div id="readingActions">
-                        <button class="read-book-button" id="readNovel" onclick="openReader()">
-                            Читать книгу
-                        </button>
-                        <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>
-                            С начала
-                        </button>
-                        <p class="highlight-hint">Выдели фрагмент, чтобы выбрать цвет, оставить пометку или разобрать выразительные средства с ИИ.</p>
-                        <div role="status"></div>
-                    </div>
-                ` : ""}
-
-                <h3 style="margin-top:25px">
-                    Вопрос для размышления
-                </h3>
-
-                <p>${book.question}</p>
+                ${book.description.includes(" · ") ? "" : `<p>${book.description}</p>`}
+                <div id="readingActions">
+                    ${book.text ? "" : `
+                        <p>Полного текста на сайте пока нет. Вставь текст или выбери файл TXT или FB2. Для повторного чтения с пометками открой тот же текст.</p>
+                        <a class="find-edition" href="https://www.litres.ru/search/?q=${encodeURIComponent(book.author + " " + book.title)}" target="_blank" rel="noopener noreferrer">Найти издание на Литрес ↗</a>
+                        <textarea id="localText" rows="5" aria-label="Текст произведения" placeholder="Вставь текст сюда"></textarea>
+                        <input type="file" id="localFile" accept=".txt,.fb2" aria-label="Выбрать файл TXT или FB2">
+                        <p>Текст открывается на устройстве. ИИ получает только выбранный фрагмент и пометку при запросе.</p>
+                    `}
+                    <button class="read-book-button" id="readNovel" onclick="openReader()"></button>
+                    <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>С начала</button>
+                    <p class="highlight-hint">Выдели фрагмент, чтобы выбрать цвет, оставить пометку или разобрать выразительные средства с ИИ.</p>
+                    <div role="status"></div>
+                </div>
 
                 <button
                     class="primary-button"
@@ -3379,7 +3357,7 @@
 
             pageContent.appendChild(card);
 
-            if (book.hasReader) updateReadingButtons();
+            prepareReader(book, index);
 
             setupFavoriteButton(
                 "saveBook",

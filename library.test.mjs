@@ -1,0 +1,43 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const books = runInNewContext(readFileSync("library.js", "utf8") + "\nbooks");
+
+test("library links and legacy bookmarks", () => {
+    assert.deepEqual(Array.from(books.slice(0, 6), book => book.title), [
+        "Преступление и наказание", "Война и мир", "Отцы и дети",
+        "Мастер и Маргарита", "Обломов", "Вишнёвый сад"
+    ]);
+    for (const book of books) {
+        assert.ok(book.author && book.title && [10, 11].includes(book.grade));
+        assert.equal(book.question, undefined);
+    }
+    for (const grade of [10, 11]) {
+        for (const poem of [true, false]) {
+            assert.ok(books.some(b => b.grade === grade && b.poem === poem && b.text));
+        }
+    }
+});
+
+test("each bundled work has readable chapters and a source", () => {
+    const files = [];
+    for (const book of books) {
+        if (!book.text || book.text === 69) continue;
+        const file = book.text + ".json";
+        files.push(file);
+        const chapters = JSON.parse(readFileSync("texts/" + file, "utf8"));
+        assert.ok(chapters.length > 0, file);
+        if (book.text === 11) assert.equal(chapters.length, 361);
+        assert.equal(new Set(chapters.map(c => c.name)).size, chapters.length, file);
+        for (const chapter of chapters) {
+            assert.ok(chapter.name && chapter.paragraphs.length, file);
+            assert.ok(chapter.paragraphs.every(p => p.trim() && !/<script|document\.write|mw-parser-output/i.test(p)), file);
+            if (chapter.source || typeof book.text !== "number") {
+                assert.equal(new URL(chapter.source).protocol, "https:", file);
+            }
+        }
+    }
+    assert.deepEqual(files.sort(), readdirSync("texts").sort());
+});

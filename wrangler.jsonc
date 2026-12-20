@@ -5,7 +5,7 @@
   "workers_dev": true,
   "build": {
     "command": "node build.mjs",
-    "watch_dir": ["index.html", "reader.css", "reader.js", "notes.js", "novel.js"]
+    "watch_dir": ["index.html", "reader.css", "reader.js", "notes.js", "novel.js", "library.js", "texts"]
   },
   "assets": {
     "directory": "./public",
