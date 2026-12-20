@@ -2571,17 +2571,111 @@
            ИИ-БОТ
         ========================================= */
 
+        let engine;
+        let busy = false;
+        let statusText = "Сейчас отвечает встроенный справочник.";
+        let generation = 0;
+        const turns = [];
+
+        function syncChat() {
+            const load = document.getElementById("loadModel");
+            if (!load) return;
+            load.hidden = !!engine;
+            load.disabled = busy;
+            document.getElementById("modelStatus").textContent = statusText;
+            document.querySelector("#chatForm button").disabled = busy;
+        }
+
+        async function loadModel() {
+            if (busy || engine) return;
+            busy = true;
+            statusText = "Проверяю поддержку WebGPU…";
+            syncChat();
+            try {
+                if (!await navigator.gpu?.requestAdapter()) {
+                    statusText = "WebGPU недоступен. Попробуй обновить Chrome или Edge и включить аппаратное ускорение. Работает справочник.";
+                    return;
+                }
+                const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm@0.2.79");
+                engine = await CreateMLCEngine("Qwen2.5-1.5B-Instruct-q4f32_1-MLC", {
+                    initProgressCallback({ progress }) {
+                        statusText = "Загружаю модель… " + Math.round(progress * 100) + "%";
+                        syncChat();
+                    }
+                });
+                statusText = "Qwen готова. Задай вопрос в чате.";
+            } catch (error) {
+                console.error(error);
+                statusText = "Модель не загрузилась. Проверь интернет и свободную память. Пока работает справочник.";
+            } finally {
+                busy = false;
+                syncChat();
+            }
+        }
+
+        async function ask(question) {
+            if (busy || !question) return;
+            const id = generation;
+            chatHistory.push({ role: "user", text: question });
+            addMessage("user", question);
+            const reply = { role: "bot", text: "" };
+            chatHistory.push(reply);
+            if (!engine) {
+                reply.text = getBotAnswer(question);
+                addMessage("bot", reply.text);
+                return;
+            }
+            busy = true;
+            statusText = "Готовлю ответ…";
+            syncChat();
+            addMessage("bot", "…");
+            const user = { role: "user", content: question };
+            try {
+                const stream = await engine.chat.completions.create({
+                    messages: [
+                        { role: "system", content: "Ты школьный помощник ИИВАНЫЧ. Объясняй пошагово на русском языке. Если не уверен, скажи об этом." },
+                        ...turns, user
+                    ],
+                    stream: true, max_tokens: 512, temperature: 0.3
+                });
+                for await (const chunk of stream) {
+                    if (generation !== id) break;
+                    reply.text += chunk.choices[0]?.delta?.content || "";
+                    const box = document.getElementById("chatMessages");
+                    if (box && reply.text) {
+                        box.lastElementChild.lastChild.textContent = reply.text;
+                        box.scrollTop = box.scrollHeight;
+                    }
+                }
+                if (generation !== id) return;
+                if (!reply.text.trim()) throw new Error("Empty response");
+                turns.push(user, { role: "assistant", content: reply.text });
+                while (turns.length > 4 || turns.reduce((n, m) => n + m.content.length, 0) > 1600) {
+                    turns.splice(0, 2);
+                }
+            } catch (error) {
+                console.error(error);
+                if (generation === id) {
+                    reply.text = "Не удалось получить ответ. Попробуй сократить вопрос или очистить переписку.";
+                    const box = document.getElementById("chatMessages");
+                    if (box) box.lastElementChild.lastChild.textContent = reply.text;
+                }
+            } finally {
+                busy = false;
+                statusText = "Qwen готова. Проверяй важные ответы.";
+                syncChat();
+            }
+        }
+
         function showChat() {
             pageTitle.textContent = "ИИ-бот";
 
             pageContent.innerHTML = `
                 <p class="description">
-                    Демонстрационный режим. Ответы берутся
-                    из встроенных учебных материалов.
-                    Настоящая нейросеть пока не подключена.
+                    Qwen 2.5 работает прямо на устройстве через WebGPU. При первом запуске потребуется около 1 ГБ трафика и 2 ГБ видеопамяти. Вопросы остаются в браузере. Модель может ошибаться.
                 </p>
-
-                ${homePage.querySelector(".deepseek").outerHTML}
+                <button class="primary-button" id="loadModel" onclick="loadModel()">Запустить ИИ бесплатно</button>
+                <p class="description" role="status" id="modelStatus"></p>
 
                 <div class="chat-container">
 
@@ -2620,6 +2714,9 @@
                 >
                     Очистить переписку
                 </button>
+                <div style="margin-top:24px">
+                    ${homePage.querySelector(".deepseek").outerHTML}
+                </div>
             `;
 
             addMessage(
@@ -2636,37 +2733,17 @@
             const input = document.getElementById("chatInput");
 
             input.value = currentQuery;
-
-            document.getElementById("chatForm")
-                .onsubmit = event => {
-                    event.preventDefault();
-
-                    const question = input.value.trim();
-
-                    if (!question) {
-                        return;
-                    }
-
-                    addMessage("user", question);
-
-                    chatHistory.push({
-                        role: "user",
-                        text: question
-                    });
-
-                    input.value = "";
-
-                    const answer = getBotAnswer(question);
-
-                    chatHistory.push({
-                        role: "bot",
-                        text: answer
-                    });
-
-                    addMessage("bot", answer);
-
-                    input.focus();
-                };
+            input.maxLength = 1000;
+            syncChat();
+            document.getElementById("chatForm").onsubmit = event => {
+                event.preventDefault();
+                const question = input.value.trim();
+                if (busy || !question) return;
+                input.value = "";
+                currentQuery = "";
+                ask(question);
+                input.focus();
+            };
         }
 
         function addMessage(role, text) {
@@ -2731,6 +2808,9 @@
         }
 
         function clearChat() {
+            generation++;
+            if (busy && engine) engine.interruptGenerate();
+            turns.length = 0;
             chatHistory.length = 0;
             currentQuery = "";
             showChat();
