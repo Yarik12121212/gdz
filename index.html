@@ -180,14 +180,71 @@
             background: var(--accent);
         }
 
-        .grade-select {
+        .grade-switch {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            width: 238px;
+            padding: 5px;
             border: 1px solid var(--border);
-            background: rgba(255, 247, 232, 0.8);
-            color: var(--accent-dark);
-            padding: 14px 18px;
-            border-radius: 50px;
-            cursor: pointer;
+            border-radius: 32px;
+            background: var(--card);
+            box-shadow: inset 0 1px 3px #64391512, 0 4px 12px #6439150d;
+        }
+
+        .grade-switch::before {
+            content: "";
+            position: absolute;
+            inset: 5px 50% 5px 5px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #80593e, #593923);
+            box-shadow: 0 3px 7px #4b302038, inset 0 1px 0 #ffffff30;
+            transition: transform 280ms cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .grade-switch:has(input[value="11"]:checked)::before {
+            transform: translateX(100%);
+        }
+
+        .grade-switch label {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 44px;
+            border-radius: 26px;
+            color: var(--accent);
+            font-size: 15px;
             font-weight: 600;
+            transition: color 160ms ease;
+        }
+
+        .grade-switch input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .grade-switch label:hover { color: var(--text); }
+        .grade-switch label:has(:checked) { color: white; }
+        .grade-switch label:has(:focus-visible) {
+            outline: 2px solid var(--accent-dark);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 470px) {
+            .grade-switch { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .grade-switch::before, .grade-switch label { transition: none; }
+        }
+
+        @media (forced-colors: active) {
+            .grade-switch label:has(:checked) { outline: 2px solid Highlight; }
         }
 
         .bookmark-button {
@@ -973,11 +1030,6 @@
                 font-size: 14px;
             }
 
-            .grade-select {
-                font-size: 14px;
-                padding: 12px;
-            }
-
             .bookmark-button {
                 width: 42px;
                 height: 42px;
@@ -1076,11 +1128,6 @@
 
             .bookmark-button {
                 padding: 0;
-            }
-
-            .grade-select {
-                font-size: 13px;
-                padding: 11px 8px;
             }
 
             .search-box input::placeholder {
@@ -1625,15 +1672,10 @@
 
         <div class="page-heading">
             <h1 id="pageTitle"></h1>
-            <select
-                class="grade-select"
-                id="gradeSelect"
-                aria-label="Выбрать класс"
-                onchange="changeGrade()"
-            >
-                <option value="10">10 класс</option>
-                <option value="11">11 класс</option>
-            </select>
+            <div class="grade-switch" id="gradeSelect" role="radiogroup" aria-label="Выбрать класс" hidden>
+                <label><input type="radio" name="grade" value="10">10 класс</label>
+                <label><input type="radio" name="grade" value="11">11 класс</label>
+            </div>
         </div>
 
         <div id="pageContent"></div>
@@ -2064,7 +2106,11 @@
             favorites = [];
         }
 
-        gradeSelect.value = currentGrade;
+        syncGradeSwitch();
+        gradeSelect.addEventListener("change", event => {
+            chooseGrade(Number(event.target.value));
+            renderPage();
+        });
 
         /* =========================================
            СОЗДАНИЕ ДЕРЕВЬЕВ НА ФОНЕ
@@ -2303,14 +2349,13 @@
 
         window.addEventListener("hashchange", renderPage);
 
-        function changeGrade() {
-            chooseGrade(Number(gradeSelect.value));
-            renderPage();
+        function syncGradeSwitch() {
+            gradeSelect.querySelector(`input[value="${currentGrade}"]`).checked = true;
         }
 
         function chooseGrade(grade) {
             currentGrade = grade;
-            gradeSelect.value = grade;
+            syncGradeSwitch();
 
             try {
                 localStorage.setItem(
@@ -2624,7 +2669,7 @@
                 card.onclick = () => {
                     if (result.type === "subject") {
                         currentGrade = result.grade;
-                        gradeSelect.value = currentGrade;
+                        syncGradeSwitch();
                     }
 
                     navigate(result.type, result.id);
@@ -3547,7 +3592,7 @@
 
                     card.onclick = () => {
                         currentGrade = grade;
-                        gradeSelect.value = grade;
+                        syncGradeSwitch();
 
                         navigate("subject", index);
                     };
