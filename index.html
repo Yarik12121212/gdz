@@ -995,6 +995,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="reader.css">
 </head>
 
 <body>
@@ -1532,6 +1533,125 @@
 
     </main>
 
+    <dialog class="book-reader" id="bookReader" aria-labelledby="readerTitle">
+
+        <div class="reader-header">
+
+            <h2>ИИВАНЫЧ · Книги</h2>
+
+            <select
+                class="reader-select"
+                id="chapterSelect"
+                aria-label="Оглавление"
+                onchange="loadChapter(Number(this.value))"
+            ></select>
+
+            <div class="reader-controls">
+
+                <button
+                    class="reader-button"
+                    aria-label="Уменьшить шрифт"
+                    onclick="changeFontSize(-2)"
+                >
+                    А−
+                </button>
+
+                <button
+                    class="reader-button"
+                    aria-label="Увеличить шрифт"
+                    onclick="changeFontSize(2)"
+                >
+                    А+
+                </button>
+
+                <button
+                    class="reader-button"
+                    aria-label="Закрыть книгу"
+                    onclick="closeReader()"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- ПРОГРЕСС ЧТЕНИЯ -->
+
+        <div class="reader-progress">
+            <div
+                class="reader-progress-fill"
+                id="readingProgress"
+            ></div>
+        </div>
+
+        <!-- ТЕКСТ ПРОИЗВЕДЕНИЯ -->
+
+        <div class="reader-scroll" id="readerScroll" tabindex="0" autofocus>
+
+            <div class="reader-paper">
+
+                <div class="reader-author">
+                    Фёдор Михайлович Достоевский
+                </div>
+
+                <h1 class="reader-title" id="readerTitle">
+                    Преступление и наказание
+                </h1>
+
+                <h2
+                    class="reader-chapter"
+                    id="chapterTitle"
+                ></h2>
+
+                <div
+                    class="reader-text"
+                    id="bookText"
+                ></div>
+
+                <a
+                    class="reader-source"
+                    id="bookSource"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Источник текста — ilibrary.ru
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- ПЕРЕКЛЮЧЕНИЕ ГЛАВ -->
+
+        <div class="reader-footer">
+
+            <button
+                class="reader-button"
+                id="previousChapter"
+                onclick="previousChapter()"
+            >
+                ← Назад
+            </button>
+
+            <span
+                class="reader-counter"
+                id="chapterCounter" aria-live="polite"
+            ></span>
+
+            <button
+                class="reader-button"
+                id="nextChapter"
+                onclick="nextChapter()"
+            >
+                Далее →
+            </button>
+
+        </div>
+
+    </dialog>
+    <script src="reader.js"></script>
+
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
 
     <dialog class="image-modal" id="imageModal">
@@ -1823,6 +1943,7 @@
         const books = [
             {
                 title: "Преступление и наказание",
+                hasReader: true,
                 author: "Фёдор Достоевский",
                 year: 1866,
                 color: "#834334",
@@ -3153,6 +3274,18 @@
 
                 <p>${book.description}</p>
 
+                ${book.hasReader ? `
+                    <div id="readingActions">
+                        <button class="read-book-button" id="readNovel" onclick="openReader()">
+                            Читать книгу
+                        </button>
+                        <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>
+                            С начала
+                        </button>
+                        <div role="status"></div>
+                    </div>
+                ` : ""}
+
                 <h3 style="margin-top:25px">
                     Вопрос для размышления
                 </h3>
@@ -3168,6 +3301,8 @@
             card.appendChild(information);
 
             pageContent.appendChild(card);
+
+            if (book.hasReader) updateReadingButtons();
 
             setupFavoriteButton(
                 "saveBook",
