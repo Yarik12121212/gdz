@@ -33,27 +33,67 @@ const SocialStudy = (() => {
         return panel;
     }
 
-    function contents(root, units) {
+    const normalize = s => s.toLowerCase().replaceAll("ё", "е").trim();
+    const cache = new Map();
+    function loadUnit(unit) {
+        if (!cache.has(unit.id)) {
+            cache.set(unit.id, read(unit.id).catch(error => {
+                cache.delete(unit.id);
+                throw error;
+            }));
+        }
+        return cache.get(unit.id);
+    }
+
+    function parts(data, unit) {
+        if (!data.summary.length) return [];
+        return [
+            {title: "Главная мысль", text: data.mainIdea, page: unit.start},
+            ...data.summary,
+            {title: "Пример", text: data.example, page: unit.start}
+        ];
+    }
+
+    function lookup(units, initial, local = false) {
+        const panel = el("div", "ss-lookup");
         const search = el("input", "ss-search");
         search.type = "search";
-        search.placeholder = "Номер или название параграфа";
-        search.setAttribute("aria-label", "Поиск по оглавлению");
+        search.placeholder = "Тема, вопрос или § 13";
+        search.setAttribute("aria-label", "Поиск по учебнику");
+        search.value = initial;
+        const status = el("div", "ss-count");
+        status.setAttribute("role", "status");
         const list = el("div", "ss-list");
-        root.replaceChildren(book(true), search, list);
-        const normalize = s => s.toLowerCase().replaceAll("ё", "е").replace(/§\s*/g, "").trim();
-        function filter() {
+        panel.append(search, status, list);
+        let timer, revision = 0;
+        function update() {
+            const query = search.value.trim();
+            const token = ++revision;
+            clearTimeout(timer);
             list.replaceChildren();
-            const query = normalize(search.value);
-            let section, chapter;
+            status.textContent = "";
+            if (!local) {
+                const hash = "#social" + (query ? "?q=" + encodeURIComponent(query) : "");
+                history.replaceState(null, "", hash);
+            }
+            if (!query && local) return;
+            const number = query.match(/^(?:§|№|параграф)?\s*(\d+)$/i)?.[1];
+            const page = query.match(/^(?:с|стр|страница)\.?\s*(\d+)$/i)?.[1];
+            const words = normalize(query).match(/[а-яa-z0-9]+/g) || [];
+            const matches = text => {
+                const value = normalize(text);
+                return words.length && words.every(w => value.includes(w));
+            };
+            let section, chapter, count = 0;
             for (const unit of units) {
-                if (/^\d+$/.test(query) ? unit.id !== query :
-                    !normalize(unit.chapter + " " + unit.title).includes(query)) continue;
+                if (query && !(number ? unit.id === number : page ?
+                    unit.start <= +page && unit.end >= +page : matches(unit.chapter + " " + unit.title))) continue;
                 if (chapter !== unit.chapter) {
                     chapter = unit.chapter;
                     section = el("section", "ss-section");
-                    const [number, ...name] = chapter.split(". ");
+                    const [label, ...name] = chapter.split(". ");
                     const title = el("h2", "", name.join(". "));
-                    title.prepend(el("small", "", number));
+                    title.prepend(el("small", "", label));
                     section.append(title);
                     list.append(section);
                 }
@@ -63,11 +103,57 @@ const SocialStudy = (() => {
                     el("span", "", unit.title.replace(/^§ \d+\. /, "")),
                     el("small", "", "с. " + unit.start), el("i", "", "→"));
                 section.append(row);
+                count++;
             }
-            if (!list.childElementCount) list.append(el("p", "", "Ничего не найдено. Попробуйте другое название."));
+            if (!query) return;
+            const report = () => status.textContent = count ? "Найдено совпадений — " + count :
+                "Ничего не найдено. Попробуйте другое слово или номер параграфа.";
+            if (number || page || !words.length) return report();
+            status.textContent = "Ищем в вопросах, ответах и пересказах…";
+            timer = setTimeout(async () => {
+                const results = await Promise.allSettled(units.map(loadUnit));
+                if (revision !== token || !panel.isConnected) return;
+                const hits = [];
+                function hit(unit, target, label, text) {
+                    if (!matches(text)) return;
+                    const pos = normalize(text).indexOf(words[0]);
+                    const offset = Math.max(0, pos - 55);
+                    const row = link(unit.id, "", "ss-hit");
+                    row.href += "&at=" + target + "&q=" + encodeURIComponent(query);
+                    row.append(el("small", "", unit.title + " · " + label));
+                    const snippet = el("span");
+                    snippet.append((offset ? "…" : "") + text.slice(offset, pos),
+                        el("mark", "", text.slice(pos, pos + words[0].length)),
+                        text.slice(pos + words[0].length, pos + 135) + (text.length > pos + 135 ? "…" : ""));
+                    row.append(snippet);
+                    hits.push(row);
+                }
+                results.forEach((result, i) => {
+                    if (result.status !== "fulfilled") return;
+                    const data = result.value, unit = units[i];
+                    data.items.forEach((item, n) => {
+                        const ref = item.number ? " № " + item.number : "";
+                        hit(unit, "q" + n, "Вопрос" + ref, item.question);
+                        hit(unit, "a" + n, "Ответ" + ref, item.answer);
+                    });
+                    parts(data, unit).forEach((part, n) =>
+                        hit(unit, "s" + n, "Пересказ", part.title + ". " + part.text));
+                });
+                count += hits.length;
+                report();
+                if (results.some(r => r.status === "rejected")) status.textContent += " Часть материалов недоступна.";
+                const more = el("button", "ss-cta", "Показать ещё");
+                list.append(more);
+                more.onclick = () => {
+                    more.before(...hits.splice(0, 20));
+                    more.hidden = !hits.length;
+                };
+                more.onclick();
+            }, 200);
         }
-        search.oninput = filter;
-        filter();
+        search.oninput = update;
+        update();
+        return panel;
     }
 
     function answerCard(item, endpoint) {
@@ -141,7 +227,7 @@ const SocialStudy = (() => {
         return card;
     }
 
-    function lesson(root, units, index, data, endpoint) {
+    function lesson(root, units, index, data, endpoint, at, query) {
         const unit = units[index];
         const pages = unit.start === unit.end ? unit.start : unit.start + "–" + unit.end;
         const title = el("div", "ss-heading");
@@ -149,7 +235,8 @@ const SocialStudy = (() => {
         const jumps = el("nav", "ss-jumps");
         jumps.setAttribute("aria-label", "Разделы урока");
         title.append(jumps);
-        root.replaceChildren(title);
+        root.replaceChildren(title, lookup(units, "", true));
+        const targets = new Map();
         function group(label, cls) {
             const section = el("section", cls);
             const h = el("h2", "", label);
@@ -165,18 +252,22 @@ const SocialStudy = (() => {
             return section;
         }
         let current, section;
-        for (const item of data.items) {
+        for (const [i, item] of data.items.entries()) {
             if (item.group !== current) {
                 current = item.group;
                 section = group(current, "ss-group");
             }
-            section.append(answerCard(item, endpoint));
+            const card = answerCard(item, endpoint);
+            section.append(card);
+            targets.set("q" + i, card.querySelector("h3"));
+            targets.set("a" + i, card.querySelector("p"));
         }
         if (data.summary.length) {
             const summary = group("Краткий пересказ", "ss-summary");
-            for (const part of data.summary) {
+            for (const [i, part] of parts(data, unit).entries()) {
                 const h = el("h3", "", part.title);
-                h.append(el("small", "", "с. " + part.page));
+                if (i && i <= data.summary.length) h.append(el("small", "", "с. " + part.page));
+                targets.set("s" + i, h);
                 summary.append(h, el("p", "", part.text));
             }
         }
@@ -189,10 +280,20 @@ const SocialStudy = (() => {
         top.setAttribute("aria-label", "К началу урока");
         top.onclick = () => window.scrollTo(0, 0);
         root.append(top);
+        const target = targets.get(at);
+        if (target) {
+            target.classList.add("ss-found");
+            if (query) {
+                const back = link(null, "← К результатам поиска", "ss-return");
+                back.href += "?q=" + encodeURIComponent(query);
+                target.before(back);
+            }
+            requestAnimationFrame(() => target.scrollIntoView({block: "start"}));
+        }
     }
 
     async function read(name) {
-        const response = await fetch("social/" + name + ".json");
+        const response = await fetch("social/" + name + ".json?v=2");
         if (!response.ok) throw new Error();
         return response.json();
     }
@@ -201,12 +302,15 @@ const SocialStudy = (() => {
         const root = el("div", "ss", "Загружаем учебник…");
         parent.replaceChildren(root);
         try {
+            const params = new URLSearchParams(location.hash.split("?")[1]);
+            const query = params.get("q") || "";
             const units = await read("contents");
-            if (!id) return contents(root, units);
+            if (!root.isConnected) return;
+            if (!id) return root.replaceChildren(book(true), lookup(units, query));
             const index = units.findIndex(unit => unit.id === id);
             if (index === -1) return root.replaceChildren(link(null, "Такого раздела нет. Открыть оглавление"));
-            const data = await read(units[index].id);
-            if (root.isConnected) lesson(root, units, index, data, endpoint);
+            const data = await loadUnit(units[index]);
+            if (root.isConnected) lesson(root, units, index, data, endpoint, params.get("at"), query);
         } catch {
             const retry = el("button", "ss-cta", "Не удалось загрузить. Повторить");
             retry.onclick = () => open(parent, id, endpoint);

@@ -10,6 +10,10 @@ test("all textbook units have numbered answers and page-linked summaries", () =>
     let numbered = 0, answers = 0, sections = 0;
     for (const {id, start, end} of contents) {
         const {items, summary} = read(id);
+        if (summary.length) {
+            const {mainIdea, example} = read(id);
+            assert.ok(mainIdea.length > 120 && example.length > 120);
+        }
         assert.equal(summary.length > 0, /^\d+$/.test(id));
         let number = 0;
         for (const item of items) {

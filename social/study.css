@@ -121,3 +121,12 @@
     .ss-actions button:first-child { grid-column: 1/-1; }
     .ss-up { right: 4px; bottom: 5px; width: 34px; height: 34px; opacity: .88; }
 }
+.ss-lookup { margin-top: 18px; }
+.ss-count:not(:empty) { margin: 14px 0; color: var(--accent-dark); }
+.ss-hit { display: grid; gap: 7px; background: var(--card); padding: 18px 22px; border-radius: 16px; margin-top: 12px; line-height: 1.5; }
+.ss-hit:hover { background: #fff; }
+.ss-hit small, .ss .ss-return { color: var(--accent); font-weight: 600; }
+.ss-hit mark { background: #f7d094; color: inherit; }
+.ss-found { scroll-margin-top: 95px; background: #fae7c9; outline: 5px solid #fae7c9; border-radius: 5px; }
+.ss .ss-return { display: inline-block; margin: 12px 0; text-decoration: underline; }
+.ss-summary > h3:first-of-type { color: var(--accent); }
