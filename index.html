@@ -1256,6 +1256,8 @@
     </style>
     <link rel="stylesheet" href="reader.css?v=5">
     <link rel="stylesheet" href="social/study.css?v=2">
+    <link rel="stylesheet" href="themes.css">
+    <script src="themes.js"></script>
 </head>
 
 <body>
@@ -1264,6 +1266,23 @@
 
     <div class="background" aria-hidden="true">
 
+        <svg class="sky-stars" aria-hidden="true">
+            <g class="star-field" fill="#f4f4f5"></g>
+            <g class="star-field" fill="#d2c3ff"></g>
+        </svg>
+        <svg class="moon" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="#f4f4f5"/>
+            <path fill="#d7d4e4" d="M53 2A48 48 0 0 1 54 98Q90 82 88 47Q86 16 53 2"/>
+            <g fill="#e1dfeb">
+                <circle cx="30" cy="40" r="12"/><circle cx="46" cy="25" r="6"/>
+                <circle cx="59" cy="72" r="10"/><circle cx="40" cy="77" r="4"/>
+            </g>
+        </svg>
+        <svg class="airplane" viewBox="0 0 100 64">
+            <path fill="#2563eb" d="M0 23L98 1L58 59L39 40L28 56L25 32Z"/>
+            <path fill="#93b9f6" d="M0 23L98 1L25 32ZM28 56L36 36L98 1L39 40Z"/>
+            <path fill="#143b84" d="M25 32L98 1L36 36L28 56Z"/>
+        </svg>
         <div class="sun"></div>
         <svg class="sky-bank" viewBox="0 0 360 52">
             <path d="M0 36Q32 29 66 29Q87 12 115 19C133 -4 185 -7 207 22Q239 17 254 30L337 36Z M182 46Q220 39 254 43L359 47Z"/>
@@ -1368,6 +1387,57 @@
             <!-- Деревья создаются скриптом -->
 
             <g id="forest"></g>
+            <g class="snow" fill="#F8FAFC">
+                <path d="M30 68L120 30L220 85L162 65L179 91L119 51L93 78L98 55Z M208 88L340 65L409 97L343 79L350 90L316 76Z"/>
+                <path d="M1170 101L1300 40L1440 10V56L1402 40L1351 73L1358 49L1300 61L1255 106L1267 68Z M940 117L1040 85L1122 110L1030 99Z"/>
+            </g>
+            <g class="city">
+                <defs>
+                    <pattern id="windows" width="14" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M5 15V8Q7 3 9 8V15Z" fill="#C9A227"/>
+                    </pattern>
+                    <g id="tower">
+                        <path fill="#201e19" d="M0 0V-95H8V-110H13V-133H21L25 -182L29 -133H37V-110H42V-95H50V0Z"/>
+                        <path fill="url(#windows)" d="M5 0V-92H45V0Z"/>
+                        <path fill="none" stroke="#C9A227" stroke-width="2" d="M0 -95H50M9 -109H41M24 -130V-112"/>
+                    </g>
+                    <g id="town">
+                        <path fill="#333027" d="M0 0V-82H60V-45H87V-113H116V-56H153V-79H230V-47H293V-84H330V-43H372V-24H440V0Z"/>
+                        <path fill="url(#windows)" d="M0 0V-74H49V-18H152V-70H226V-37H310V0Z"/>
+                        <use href="#tower" x="30"/><use href="#tower" transform="translate(116) scale(1.35)"/>
+                        <use href="#tower" transform="translate(230) scale(.8)"/>
+                        <use href="#tower" transform="translate(324) scale(.55)"/>
+                    </g>
+                </defs>
+                <use href="#town" y="350"/>
+                <use href="#town" transform="translate(1440 360) scale(-1.18 1.16)"/>
+                <g fill="none" stroke="#C9A227" stroke-width="3">
+                    <path d="M0 261Q620 430 1440 262M0 270Q620 439 1440 271"/>
+                    <path d="M440 318V400M555 322V400M670 332V400M785 332V400M900 323V400M1015 321V400"/>
+                </g>
+            </g>
+            <g class="meadow">
+                <defs>
+                    <g id="stem">
+                        <path d="M0 0Q-16 -38 0 -90" fill="none" stroke="#1b4332" stroke-width="3"/>
+                        <path fill="#477c57" d="M-5 -15Q-7 -50 -40 -56Q-36 -23 -5 -15M-7 -38Q-4 -62 20 -65Q20 -43 -7 -38"/>
+                        <g fill="#fff8dd">
+                            <ellipse cy="-100" rx="6" ry="12"/><ellipse cy="-80" rx="6" ry="12"/>
+                            <ellipse cy="-90" cx="10" rx="12" ry="6"/><ellipse cy="-90" cx="-10" rx="12" ry="6"/>
+                        </g>
+                        <circle cy="-90" r="7" fill="#D8A25D"/>
+                    </g>
+                    <g id="blossoms">
+                        <use href="#stem" transform="rotate(-16)"/>
+                        <use href="#stem" transform="translate(39 3) scale(.68) rotate(9)"/>
+                        <use href="#stem" transform="translate(94 3) scale(1.28) rotate(15)"/>
+                        <use href="#stem" transform="translate(190 2) scale(.74) rotate(-8)"/>
+                    </g>
+                </defs>
+                <use href="#blossoms" transform="translate(126 403)"/>
+                <use href="#blossoms" transform="translate(1350 403) scale(-1.12 1.08)"/>
+            </g>
+
 
         </svg>
     </div>
@@ -1408,6 +1478,13 @@
         </button>
 
         <div class="header-right">
+            <button type="button" class="pill theme-trigger" data-open-themes aria-haspopup="dialog" aria-controls="themes" aria-label="Темы оформления">
+                <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M12 2A10 10 0 0 0 12 22Z" fill="currentColor"/>
+                </svg>
+                <span>Темы</span>
+            </button>
 
             <button
                 class="pill bookmark-button"
@@ -1451,6 +1528,7 @@
 
         <div class="sidebar-top">
             <h2>ИИВАНЫЧ</h2>
+            <button class="catalog-themes" data-open-themes aria-haspopup="dialog" aria-controls="themes">Темы</button>
 
             <button
                 class="close-button"
@@ -1538,6 +1616,22 @@
 
     <!-- ГЛАВНАЯ СТРАНИЦА -->
 
+    <dialog id="themes" aria-labelledby="themeTitle">
+        <div class="theme-top">
+            <h2 id="themeTitle">Оформление</h2>
+            <form method="dialog"><button class="close-button" aria-label="Закрыть оформление">×</button></form>
+        </div>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <defs>
+                <path id="sample-original" d="M11 41L18 21L25 41Z M24 48L29 32L34 48Z"/>
+                <path id="sample-universal" fill="#ffffff" d="M12 28L25 16L38 30L26 23L22 27L23 22Z"/>
+                <path id="sample-premium" d="M10 50V26H22V50H24V16H27L30 6L33 16H36V50H39V32H50V54Z"/>
+                <path id="sample-eco" d="M6 48L17 14L28 48ZM25 50L34 24L43 50ZM68 48L78 25L88 48Z"/>
+                <path id="sample-night" d="M11 10h2v2h-2zM38 21h2v2h-2zM52 8h2v2h-2zM84 28h2v2h-2z"/>
+            </defs>
+        </svg>
+        <div class="theme-list"></div>
+    </dialog>
     <main class="home" id="homePage">
 
         <!-- СОВА -->
@@ -2354,7 +2448,7 @@
         }
 
         document.addEventListener("keydown", function(event) {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && !document.getElementById("themes").open) {
                 closeCatalog();
             }
         });

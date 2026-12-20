@@ -1,0 +1,180 @@
+/* Each scene uses the same controls and the same reading surfaces. */
+:root[data-theme="universal"] {
+    --background: #F8FAFC; --text: #0F172A; --soft: #E2E8F0; --accent: #2563EB;
+    --accent-dark: #0F172A; --secondary: #425675; --card: #f1f6fc;
+    --horizon: #c4e3ff; --sun: #fffce5;
+    --far: #bfd2ed; --mid: #8caee0; --near: #577fb8;
+    --water: #73adff; --light: #e2efff; --bank: #335981;
+    --pine: #0F172A; --spruce: #25446e;
+}
+:root[data-theme="premium"] {
+    --background: #F5F1E8; --text: #111111; --soft: #eae2d0; --accent: #715c34;
+    --accent-dark: #111111; --secondary: #695b44; --card: #fcf9f0;
+    --horizon: #ead9ae; --sun: #C9A227;
+    --far: #decc98; --mid: #b7a178; --near: #7A6A4F;
+    --water: #C9A227; --light: #f5e6ae; --bank: #111111;
+}
+:root[data-theme="eco"] {
+    --background: #F7F4EA; --text: #1B4332; --soft: #dcebd9; --accent: #276247;
+    --accent-dark: #1B4332; --secondary: #41634b; --card: #faf9ef;
+    --horizon: #dceac8; --sun: #D8A25D;
+    --far: #accaa2; --mid: #74A57F; --near: #518563;
+    --water: #85c7b2; --light: #e3f2cc; --bank: #336447;
+    --pine: #133b2d; --spruce: #265338;
+}
+:root[data-theme="night"] {
+    color-scheme: dark;
+    --background: #0B0B0F; --text: #F4F4F5; --soft: #2a293c; --accent: #A3E635;
+    --accent-dark: #F4F4F5; --secondary: #c6c5d5; --card: #191923;
+    --horizon: #27264d; --far: #494785; --mid: #363466; --near: #232144;
+    --water: #7C3AED; --light: #c5bfff; --bank: #17172a;
+    --pine: #0b0b0f; --spruce: #121222;
+    --action: #7C3AED; --action-hover: #642acb;
+}
+:root[data-theme] {
+    --border: color-mix(in srgb, var(--text) 19%, transparent);
+    --shadow: none;
+    accent-color: var(--action, var(--accent));
+}
+.catalog-themes {
+    padding: 10px 6px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.sidebar-top { gap: 8px; padding-inline: 0; }
+.sidebar-top h2 { font-size: clamp(18px, 5vw, 24px); margin-right: auto; }
+#themes {
+    margin: 0 0 0 auto;
+    width: min(390px, 100%);
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: 100%;
+    border: 0;
+    padding: 26px 22px;
+    color: var(--text);
+    background: var(--card);
+    overscroll-behavior: contain;
+}
+#themes::backdrop { background: rgb(10 15 24 / 35%); }
+body:has(#themes[open]) { overflow: hidden; }
+.theme-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.theme-list button {
+    display: flex; gap: 17px; align-items: center;
+    border-bottom: 1px solid var(--border);
+    width: 100%; padding: 13px 10px;
+    text-align: left; font-weight: 700;
+    transform: none;
+}
+.theme-list svg { width: 31%; height: auto; }
+.theme-list button[aria-pressed=true] {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--soft, #f8e6d3);
+}
+.theme-list small { display: block; font-size: 13px; font-weight: 400; color: var(--secondary); margin-top: 6px; }
+.theme-list button:focus-visible { outline: 3px double var(--text); outline-offset: 1px; }
+@media (max-width: 450px) {
+    .theme-trigger span { display: none; }
+    .pill.theme-trigger { width: 42px; height: 42px; padding: 0; }
+}
+.sky-stars, .moon, .airplane, .snow, .city, .meadow { display: none; }
+[data-theme] .background { background: linear-gradient(var(--background) 8%, var(--horizon) 95%); }
+[data-theme] body.inner-page .background { background: var(--background); }
+[data-theme] .sun { background: var(--sun); box-shadow: none; }
+[data-theme] .flock { fill: var(--secondary); }
+[data-theme] .sky-bank { fill: var(--card); }
+[data-theme] .landscape > path:nth-of-type(1) { fill: var(--far); }
+[data-theme] .landscape > path:nth-of-type(2) { fill: var(--mid); }
+[data-theme] .landscape > path:nth-of-type(3) { fill: var(--near); }
+[data-theme] .landscape > path:nth-of-type(4) { fill: var(--water); }
+[data-theme] .landscape > path:nth-of-type(5) { fill: var(--light); }
+[data-theme] .landscape > path:nth-of-type(n+6) { fill: var(--bank); }
+[data-theme] .reflections { stroke: var(--light); }
+[data-theme] #forest use { fill: var(--pine); }
+[data-theme] #forest use[fill="#77432b"] { fill: var(--spruce); }
+[data-theme] .owl > g[font-size] { display: none; }
+[data-theme] .owl { filter: none; }
+[data-theme] .owl [fill="#503021"], [data-theme] .owl [fill="#70452e"] { fill: var(--text); }
+[data-theme=night] .owl [fill="#503021"], [data-theme=night] .owl [fill="#70452e"] { fill: var(--action); }
+[data-theme=night] .owl [stroke="#492b19"] { stroke: #141221; }
+[data-theme=night] .owl [fill="#ffc25b"] { fill: var(--accent); }
+[data-theme=universal] .snow, [data-theme=premium] .city, [data-theme=eco] .meadow { display: inline; }
+[data-theme=universal] .flock, [data-theme=premium] #forest,
+[data-theme=night] :is(.flock,.sky-bank,.sun) { display: none; }
+[data-theme=universal] body:not(.inner-page) .airplane {
+    display: block; position: absolute; width: clamp(54px, 6vw, 105px);
+    top: 24%; left: 15%; animation: glide 32s linear -6s infinite;
+}
+@keyframes glide {
+    0% { transform: translate(-25vw, 8vh) rotate(8deg); }
+    40% { transform: translate(22vw, -10vh) rotate(0deg); }
+    68% { transform: translate(58vw, -6vh) rotate(24deg); }
+    100% { transform: translate(91vw, -15vh); }
+}
+[data-theme=premium] .main-title { font-family: Georgia, serif; letter-spacing: .015em; }
+[data-theme=premium] .sun { outline: 1px solid #C9A227; outline-offset: 9px; }
+[data-theme=eco] .meadow {
+    transform-origin: center bottom; animation: meadow 6s ease-in-out infinite alternate;
+}
+@keyframes meadow { from { transform: skewX(-3deg); } to { transform: skewX(4deg); } }
+[data-theme=night] body:not(.inner-page) .moon {
+    display: block; position: absolute; width: clamp(76px, 10vw, 160px);
+    top: 18%; right: 10%; animation: daylight 32s ease-in-out infinite alternate;
+}
+[data-theme=night] body:not(.inner-page) .sky-stars { display: block; position: absolute; width: 100%; height: 76%; }
+.star-field { animation: twinkle 5s ease-in-out infinite alternate; }
+.star-field + .star-field { animation-duration: 7s; animation-delay: -5s; }
+@keyframes twinkle { to { opacity: .38; } }
+@media(max-width:700px) {
+    [data-theme=night] body:not(.inner-page) .moon { width: 58px; right: 6%; top: 17%; }
+    [data-theme=universal] body:not(.inner-page) .airplane { top: 19%; }
+    [data-theme=premium] .main-title { font-size: 10vw; }
+}
+[data-theme] .scene-paused .background * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+    [data-theme] .background * { animation: none !important; }
+}
+
+/* Controls, library and textbook */
+[data-theme] :is(.sidebar,.pill,.quick-links button,.search-box,.upload-area,.empty-state,.chat-container,.ss-search,.ss-nav a,.ss-hit:hover) {
+    background: var(--card); border-color: var(--border); box-shadow: none; backdrop-filter: none;
+}
+[data-theme] :is(.search-box,.ss-search) { color: var(--text); }
+[data-theme] input::placeholder { color: var(--secondary); }
+[data-theme] .search-box:focus-within { outline: 2px solid var(--accent); }
+[data-theme] :is(.close-button,.card-icon,.secondary-button,.tag,details,.characters dl > div,.bot-message,.ss-row b,.ss-review,.ss-actions button,.ss-row:hover,.sidebar-link:not(.active):hover,button.card:hover) {
+    color: var(--text); background: var(--soft);
+}
+[data-theme] :is(.send-button,.primary-button,.sidebar-link.active,.user-message,.library-tabs [aria-pressed=true],.ss-cta,.ss-actions button:first-child,.ss-up,.scenery-control,.ss-review b) {
+    background: var(--action, var(--accent)); color: white; box-shadow: none;
+}
+[data-theme] .grade-switch::before { background: var(--action, var(--accent)); box-shadow: none; }
+[data-theme] :is(.primary-button,.send-button,.ss-actions button,.ss-nav a):hover { background: var(--action-hover, var(--accent-dark)); color: white; }
+[data-theme] .ss-book { background: var(--card); }
+[data-theme] :is(.ss-book,.ss-section h2,.ss-answer) small { color: var(--secondary); }
+[data-theme] .ss-heading { background: var(--action, var(--accent-dark)); color: white; }
+[data-theme] .ss-heading small, [data-theme] .ss-jumps button { color: white; }
+[data-theme] .ss-jumps button:is(:hover,:last-child) { background: var(--card); color: var(--text); }
+[data-theme] .ss-found { background: var(--soft); outline-color: var(--soft); }
+[data-theme] .ss-hit mark { color: #211900; }
+[data-theme] .ss-book:hover .ss-cta { background: var(--action-hover, var(--accent-dark)); }
+[data-theme] .available { color: var(--accent); }
+[data-theme=night] .error { color: #ffaca5; }
+[data-theme] .scenery-control { background: var(--card); color: var(--text); }
+[data-theme] .image-modal button { color: var(--text); background: var(--card); }
+
+/* The reader uses its own dialog and text selection colors. */
+[data-theme] .book-reader { color: var(--text); background: var(--background); }
+[data-theme] :is(.reader-header,.reader-select,.reader-paper,.reader-footer,#readerNotes,#bookSearch,#bookResults,#noteText,.book-search-row input) {
+    background: var(--card); color: var(--text); border-color: var(--border);
+}
+[data-theme] :is(.reader-header h2,.reader-author,.reader-title,.reader-text,.reader-source,.reader-counter,.note-tip,#noteStatus,#readerNotes h4,#readerNotes q) { color: var(--text); }
+[data-theme] :is(.reader-button,.read-book-button,.reader-progress-fill,#analyzeSelection) { background: var(--action, var(--accent)); color: white; }
+[data-theme] :is(.reader-progress,#toggleNotes,#readerNotes blockquote,#readerNotes .note-link,#readerNotes .ai-button,#acceptRevision,#analysisResult,#revisionResult,#bookCount:not(:disabled),#bookResults button:hover,#bookResults [aria-current],.book-search-row button:not(:disabled):hover) {
+    color: var(--text); background: var(--soft); border-color: var(--accent);
+}
+[data-theme] #readerNotes button:not(.reader-button):hover { background: var(--soft); }
+[data-theme] :is(#bookResults mark,.reader-text mark) { color: #141414; }
+[data-theme=night] :is(#deleteNote,#readingActions [role="status"]) { color: #ffaca5; }
