@@ -205,6 +205,7 @@ function applyHighlight(color) {
     }
     renderParagraphs();
     readerNotes.decorate();
+    bookSearch.paint();
     readerScroll.focus({preventScroll: true});
 }
 
@@ -256,6 +257,7 @@ function loadChapter(index, position = 0) {
     bookText.style.fontSize = readerFontSize + "px";
     renderParagraphs();
     readerNotes.load();
+    bookSearch.onChapter();
 
     document.getElementById("chapterCounter")
         .textContent =
@@ -394,6 +396,7 @@ readerScroll.addEventListener("scroll", () => {
 
 function closeReader() {
     if (!reader.open || !readerNotes.mayLeave()) return;
+    bookSearch.close();
     readerNotes.reset();
 
     updateReadingProgress();
@@ -428,7 +431,7 @@ window.addEventListener("hashchange", closeReader);
 document.addEventListener("keydown", event => {
     if (!reader.open) return;
 
-    if (activeHighlight || event.shiftKey || readerNotes.isDrawerOpen() || event.target.closest("#readerNotes")) return;
+    if (activeHighlight || event.shiftKey || readerNotes.isDrawerOpen() || event.target.closest("#readerNotes, #bookSearch")) return;
     if (event.target.tagName === "SELECT" || event.altKey || event.ctrlKey || event.metaKey) return;
 
     if (event.key === "ArrowRight") {
@@ -441,3 +444,216 @@ document.addEventListener("keydown", event => {
         previousChapter();
     }
 });
+
+// Поиск работает только с уже открытым романом. В индексе между абзацами один пробел.
+const bookSearch = (() => {
+    const byId = id => document.getElementById(id);
+    const toggle = byId("toggleBookSearch");
+    const panel = byId("bookSearch");
+    const input = byId("bookQuery");
+    const count = byId("bookCount");
+    const prev = byId("bookPrev");
+    const next = byId("bookNext");
+    const list = byId("bookResults");
+    const normalizeText = text => text.toLowerCase().replace(/ё/g, "е").replace(/\s/g, " ");
+    let chapters;
+    let hits = [];
+    let current = -1;
+    let ranges = new Map();
+
+    function showList(show) {
+        list.hidden = !show || !hits.length;
+        count.setAttribute("aria-expanded", String(!list.hidden));
+    }
+
+    function updateCount() {
+        count.textContent = !input.value.trim() ? "" : !hits.length ? "Не найдено" :
+            current < 0 ? "Найдено " + hits.length : (current + 1) + " из " + hits.length;
+        count.setAttribute("aria-label", count.textContent + ". Список совпадений");
+        count.disabled = prev.disabled = next.disabled = !hits.length;
+        list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+        list.querySelector('[data-hit="' + current + '"]')?.setAttribute("aria-current", "true");
+    }
+
+    // Walk the chapter once, even when a short search matches thousands of times.
+    // A saved colour splits a paragraph into nodes but adds no characters.
+    function paint() {
+        ranges.clear();
+        CSS.highlights?.delete("book-current");
+        CSS.highlights?.delete("book-match");
+        let i = hits.findIndex(hit => hit.chapter === currentChapter);
+        if (i < 0) return;
+        const walker = document.createTreeWalker(bookText, NodeFilter.SHOW_TEXT);
+        let paragraph, range, offset = 0;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const parent = node.parentElement.closest("p");
+            if (paragraph && paragraph !== parent) offset++;
+            paragraph = parent;
+            const limit = offset + node.length;
+            while (hits[i]?.chapter === currentChapter && hits[i].start < limit) {
+                if (!range) {
+                    range = document.createRange();
+                    range.setStart(node, hits[i].start - offset);
+                }
+                if (hits[i].end > limit) break;
+                range.setEnd(node, hits[i].end - offset);
+                ranges.set(i++, range);
+                range = null;
+            }
+            offset = limit;
+        }
+        if (CSS.highlights) {
+            CSS.highlights.set("book-match", new Highlight(...ranges.values()));
+            emphasize();
+        }
+    }
+
+    function emphasize() {
+        if (!CSS.highlights) return;
+        const range = ranges.get(current);
+        if (!range) return;
+        const active = new Highlight(range);
+        active.priority = 2;
+        CSS.highlights.set("book-current", active);
+    }
+
+    function go(index) {
+        if (!hits.length) return;
+        const target = (index + hits.length) % hits.length;
+        const { chapter } = hits[target];
+        if (readerNotes.isDrawerOpen()) {
+            readerNotes.close();
+            if (readerNotes.isDrawerOpen()) return;
+        }
+        if (chapter !== currentChapter) {
+            loadChapter(chapter);
+            if (chapter !== currentChapter) return;
+        }
+        dismissHighlight();
+        current = target;
+        showList(false);
+        updateCount();
+        const range = ranges.get(current);
+        if (CSS.highlights) emphasize();
+        else {
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+        const box = range.getClientRects()[0];
+        if (box) readerScroll.scrollTop += box.top - readerScroll.getBoundingClientRect().top -
+            readerScroll.clientHeight * 0.35;
+        if (matchMedia("(pointer: coarse)").matches) input.blur();
+        updateReadingProgress();
+        saveReading();
+    }
+
+    function appendResults(start) {
+        const end = Math.min(start + 30, hits.length);
+        for (let i = start; i < end; i++) {
+            const hit = hits[i];
+            const text = chapters[hit.chapter].text;
+            const item = document.createElement("button");
+            item.dataset.hit = i;
+            const label = document.createElement("strong");
+            label.textContent = novelChapters[hit.chapter].name;
+            const match = document.createElement("mark");
+            match.textContent = text.slice(hit.start, hit.end);
+            item.append(label, hit.start > 45 ? "…" : "",
+                text.slice(Math.max(0, hit.start - 45), hit.start), match,
+                text.slice(hit.end, hit.end + 55), hit.end + 55 < text.length ? "…" : "");
+            item.onclick = () => {
+                go(i);
+                if (list.hidden) next.focus({preventScroll: true});
+            };
+            list.append(item);
+        }
+        if (end < hits.length) {
+            const more = document.createElement("button");
+            more.textContent = "Показать ещё";
+            more.onclick = () => {
+                more.remove();
+                appendResults(end);
+            };
+            list.append(more);
+        }
+    }
+
+    function search() {
+        const query = normalizeText(input.value).trim().replace(/ +/g, " ");
+        hits = [];
+        current = -1;
+        if (query) {
+            chapters ??= novelChapters.map(chapter => {
+                const text = chapter.paragraphs.join(" ");
+                return {text, index: normalizeText(text)};
+            });
+            chapters.forEach(({index}, chapter) => {
+                let start = index.indexOf(query);
+                while (start !== -1) {
+                    const end = start + query.length;
+                    hits.push({chapter, start, end});
+                    start = index.indexOf(query, end);
+                }
+            });
+        }
+        list.replaceChildren();
+        appendResults(0);
+        list.scrollTop = 0;
+        showList(true);
+        updateCount();
+        paint();
+    }
+
+    function open() {
+        panel.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+        input.focus();
+        input.select();
+    }
+
+    function close() {
+        if (panel.hidden) return;
+        panel.hidden = true;
+        if (!CSS.highlights && current >= 0) dismissHighlight();
+        toggle.setAttribute("aria-expanded", "false");
+        input.value = "";
+        search();
+        readerScroll.focus({preventScroll: true});
+    }
+
+    toggle.onclick = () => panel.hidden ? open() : close();
+    byId("closeBookSearch").onclick = close;
+    count.onclick = () => showList(list.hidden);
+    prev.onclick = () => go(current < 0 ? -1 : current - 1);
+    next.onclick = () => go(current + 1);
+    input.oninput = search;
+    input.onkeydown = event => {
+        if (event.isComposing || !["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === "ArrowUp" || event.shiftKey) prev.click();
+        else next.click();
+    };
+    reader.addEventListener("pointerdown", event => {
+        if (!panel.contains(event.target)) showList(false);
+    });
+    reader.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.code === "KeyF") {
+            event.preventDefault();
+            open();
+        } else if (event.key === "Escape" && !panel.hidden && !event.target.closest("#readerNotes")) {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+        }
+    });
+
+    function onChapter() {
+        if (panel.hidden) return;
+        current = -1;
+        showList(false);
+        updateCount();
+        paint();
+    }
+    return { close, paint, onChapter };
+})();

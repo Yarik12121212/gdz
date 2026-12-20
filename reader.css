@@ -476,3 +476,99 @@
     #highlightTools [data-color], #cancelHighlight { width: 34px; height: 38px; }
     #highlightTools [data-color]::before { width: 23px; height: 23px; }
 }
+
+/* Поиск по книге */
+#toggleBookSearch {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+#toggleBookSearch[aria-expanded="true"] { background: #422817; }
+#bookSearch {
+    position: relative;
+    z-index: 3;
+    background: #fff8ee;
+    padding: 8px 12px;
+}
+.book-search-row {
+    max-width: 760px;
+    display: flex;
+    align-items: center;
+    margin: auto;
+    gap: 4px;
+}
+#bookQuery {
+    flex: 1;
+    width: 0;
+    font-size: 16px;
+    padding: 10px 14px;
+    color: var(--text);
+    background: white;
+    border: 1px solid #dcbfa4;
+    border-radius: 20px;
+}
+#bookQuery:focus-visible { outline: 2px solid #a47755; outline-offset: -2px; }
+.book-search-row button {
+    border-radius: 18px;
+    min-width: 38px;
+    min-height: 38px;
+    color: var(--accent-dark);
+    font-size: 19px;
+}
+.book-search-row button:disabled { opacity: .4; cursor: default; }
+.book-search-row button:not(:disabled):hover,
+#bookCount:not(:disabled) { background: #f0dfc9; }
+#bookCount {
+    font-size: 14px;
+    padding: 0 10px;
+    font-variant-numeric: tabular-nums;
+    opacity: 1;
+}
+#bookCount:empty { display: none; }
+#bookResults {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(760px, 96%);
+    max-height: min(45dvh, 400px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #fffcf7;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 12px 28px #442b1d30;
+}
+#bookResults button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding: 12px 18px;
+    border-top: 1px solid #eedfce;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+#bookResults button:hover, #bookResults button:focus-visible,
+#bookResults [aria-current] { transform: none; background: #f5e8d8; }
+#bookResults strong {
+    display: block;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+#bookResults mark { color: inherit; background: #b6e6e5; }
+::highlight(book-match) { color: #173639; background-color: #b6e6e5; }
+::highlight(book-current) { color: white; background-color: #116668; }
+@media (max-width: 1050px) {
+    #toggleBookSearch span { display: none; }
+    #toggleBookSearch { padding-inline: 12px; }
+}
+@media (max-width: 590px) {
+    #bookSearch { padding: 6px; }
+    .book-search-row { gap: 1px; }
+    #bookCount { font-size: 12px; padding: 0 5px; max-width: 70px; line-height: 1.25; }
+    .book-search-row button { min-width: 33px; }
+    #bookQuery { padding-inline: 9px; }
+    .reader-controls { gap: 4px; }
+    .reader-controls .reader-button { padding-inline: 9px; }
+}

@@ -995,7 +995,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="reader.css?v=3">
+    <link rel="stylesheet" href="reader.css?v=4">
 </head>
 
 <body>
@@ -1547,6 +1547,13 @@
             ></select>
 
             <div class="reader-controls">
+                <button class="reader-button" id="toggleBookSearch" aria-label="Поиск по книге" aria-controls="bookSearch" aria-expanded="false" title="Поиск по книге">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="10" cy="10" r="7"></circle>
+                        <path d="M15 15l6 6"></path>
+                    </svg>
+                    <span>Поиск</span>
+                </button>
                 <button class="reader-button" id="toggleNotes" aria-controls="readerNotes">Пометки</button>
 
                 <button
@@ -1575,6 +1582,17 @@
 
             </div>
 
+        </div>
+
+        <div id="bookSearch" role="search" aria-label="Поиск по книге" hidden>
+            <div class="book-search-row">
+                <input type="search" id="bookQuery" aria-label="Слово или фраза" placeholder="Поиск по всей книге" maxlength="300" autocomplete="off" enterkeyhint="search">
+                <button id="bookCount" aria-live="polite" aria-controls="bookResults" aria-expanded="false" title="Показать или скрыть список совпадений" disabled></button>
+                <button id="bookPrev" aria-label="Предыдущее совпадение" title="Назад (Shift + Enter)" disabled>↑</button>
+                <button id="bookNext" aria-label="Следующее совпадение" title="Далее (Enter)" disabled>↓</button>
+                <button id="closeBookSearch" aria-label="Закрыть поиск" title="Закрыть поиск">✕</button>
+            </div>
+            <div id="bookResults" aria-label="Совпадения по главам" hidden></div>
         </div>
 
         <!-- ПРОГРЕСС ЧТЕНИЯ -->
@@ -1707,7 +1725,7 @@
         </div>
 
     </dialog>
-    <script src="reader.js?v=3"></script>
+    <script src="reader.js?v=4"></script>
     <script src="notes.js"></script>
 
     <!-- ПРОСМОТР ФОТОГРАФИИ -->
