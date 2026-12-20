@@ -697,7 +697,26 @@
             flex-direction: column;
             gap: 17px;
             padding: 5px 5px 25px;
-            scroll-behavior: smooth;
+            overflow-anchor: none;
+            position: relative;
+        }
+
+        .chat-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 44px;
+            gap: 8px;
+        }
+
+        #chatJump {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-dark);
+            padding: 10px 4px;
+            flex-shrink: 0;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .message {
@@ -2820,9 +2839,21 @@
         const turns = [];
         let pending = null;
 
+        function atChatEnd(box) {
+            return box.scrollHeight - box.clientHeight - box.scrollTop <= 2;
+        }
+
+        function syncChatJump(box) {
+            const jump = document.getElementById("chatJump");
+            const paused = box.hasAttribute("data-paused");
+            jump.hidden = !paused && !pending;
+            jump.textContent = paused ? "К последним строкам" : "К началу ответа";
+        }
+
         function syncChat() {
             const status = document.getElementById("modelStatus");
             if (!status) return;
+            syncChatJump(document.getElementById("chatMessages"));
             status.textContent = pending ? "ИИВАНЫЧ отвечает…" : "";
             document.querySelector("#chatForm button").disabled = !!pending;
         }
@@ -2863,8 +2894,10 @@
             reply.text = text;
             const box = document.getElementById("chatMessages");
             if (box && chatHistory.at(-1) === reply) {
+                // Read the position before the new lines increase scrollHeight.
+                if (!atChatEnd(box)) box.setAttribute("data-paused", "");
                 box.lastElementChild.lastChild.textContent = text;
-                box.scrollTop = box.scrollHeight;
+                if (!box.hasAttribute("data-paused")) box.scrollTop = box.scrollHeight;
             }
         }
 
@@ -2935,10 +2968,15 @@
                     <div
                         class="chat-messages"
                         id="chatMessages"
+                        tabindex="0"
+                        aria-label="Переписка"
                         aria-live="polite"
                     ></div>
 
-                    <div id="modelStatus" role="status"></div>
+                    <div class="chat-progress">
+                        <div id="modelStatus" role="status"></div>
+                        <button id="chatJump" type="button" aria-controls="chatMessages" hidden></button>
+                    </div>
                     <form class="search-box" id="chatForm">
 
                         <input
@@ -2981,6 +3019,23 @@
                 addMessage(message.role, message.text);
             });
 
+            const box = document.getElementById("chatMessages");
+            box.onscroll = () => {
+                if (!box.isConnected) return;
+                box.toggleAttribute("data-paused", !atChatEnd(box));
+                syncChatJump(box);
+            };
+            document.getElementById("chatJump").onclick = () => {
+                if (box.hasAttribute("data-paused")) {
+                    box.removeAttribute("data-paused");
+                    box.scrollTop = box.scrollHeight;
+                } else {
+                    box.setAttribute("data-paused", "");
+                    box.scrollTop = box.lastElementChild.offsetTop - 5;
+                }
+                syncChatJump(box);
+            };
+
             const input = document.getElementById("chatInput");
 
             input.maxLength = 1000;
@@ -3022,6 +3077,7 @@
 
             container.appendChild(message);
 
+            container.removeAttribute("data-paused");
             container.scrollTop = container.scrollHeight;
         }
 
