@@ -64,11 +64,9 @@ const assist = (data, response) => worker.fetch(new Request(url, {
 test("reader only returns examples from the passage, with explanations", async () => {
     const task = {task: "analyze", quote: "Словно птица в клетке"};
     const example = {name: "Сравнение", quote: "Словно птица", explanation: "Союз вводит сравнение."};
-    for (const output of [{devices: [example, {...example, quote: "как зверь"}]},
-        JSON.stringify({devices: [example, {...example, explanation: ""}]})]) {
-        assert.deepEqual(await (await assist(task, output)).json(), {devices: [example]});
-    }
-    assert.deepEqual(await (await assist(task, {devices: []})).json(), {devices: []});
+    const output = "Сравнение | «Словно птица» | Союз вводит сравнение.\nЭпитет | как зверь | Выдумано.\nМетафора | птица | ";
+    assert.deepEqual(await (await assist(task, output)).json(), {devices: [example]});
+    assert.deepEqual(await (await assist(task, "НЕТ")).json(), {devices: []});
 });
 
 test("reader revisions and input limits are independent from chat", async () => {
