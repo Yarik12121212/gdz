@@ -41,7 +41,15 @@ function mountDiary(root,getRows) {
         <button class="d-link" data-go="options">Настроить расписание</button>
       </section>
       <section hidden id="reports"><h2>Отчёты</h2><button class="d-link" data-go="options">Подключить «Сетевой город»</button>
-        <div id="extensionDiary"></div><p>Сводка показывает оценки и пропуски за перенесённый период. Средний балл считается без весов по числовым оценкам.</p>
+        <p>В «Сетевом городе» сформируй отчёт за нужный период. Проверь и сохрани открытую таблицу через дополнение 2.3.</p>
+        <div id="extensionDiary"></div>
+        <details id="filePanel"><summary>Загрузить личный отчёт</summary>
+          <p>Выбери файл TSV с названиями месяцев и числами в двух верхних строках. Копия сохранится в этом браузере отдельно от дополнения.</p>
+          <input type="file" id="reportFile" accept=".tsv,.txt" aria-label="Личный отчёт">
+          <p id="fileStatus" role="status"></p>
+        </details>
+        <div id="fileTable"></div>
+        <button id="forgetReport" class="d-link" hidden>Удалить личный отчёт</button><p>Сводка показывает оценки и пропуски за перенесённый период. Средний балл считается без весов по числовым оценкам.</p>
       </section>
       <section hidden id="planner">
         <h2 id="plannerTitle"></h2>
@@ -57,6 +65,47 @@ function mountDiary(root,getRows) {
     const el=id=>root.querySelector("#"+id);
     el("options").insertAdjacentHTML("afterbegin",'<button class="d-link" id="exitDiary">Вернуться на главную сайта</button>');
     el("exitDiary").onclick=()=>document.getElementById("backButton").click();
+    const reportKey="iivanychTermReport";
+    function fileStats(rows){
+        const values=rows && DiaryDashboard.stats(rows);
+        ["grades","missed","average"].forEach((id,index)=>{
+            el("dv-"+id).textContent=values?.[index]??"–";
+            el("dv-"+id+"Hint").textContent=rows?"из файла":"Подключить";
+        });
+    }
+    function showFile(text){
+        const rows=DiaryTables.parse(text.split(/\r?\n/).map(line=>line.split("\t"))).grades;
+        if(!rows.length || !rows[0].columns || rows.length>150) throw Error();
+        const title=document.createElement("h2");
+        title.textContent="Личный отчёт · "+rows.length+" предметов";
+        el("fileTable").replaceChildren(title,DiaryReport.view(rows));
+        fileStats(rows);
+        el("forgetReport").hidden=false;
+        el("filePanel").open=false;
+    }
+    try {
+        const text=localStorage.getItem(reportKey);
+        if(text) showFile(text);
+    } catch {}
+    el("reportFile").onchange=async e=>{
+        const file=e.target.files[0];
+        if(!file) return;
+        e.target.value="";
+        try {
+            if(file.size>250000) throw Error();
+            const text=await file.text();
+            showFile(text);
+            el("fileStatus").textContent="";
+            try {localStorage.setItem(reportKey,text);}
+            catch {alert("Отчёт открыт без сохранения.");}
+        } catch {el("fileStatus").textContent="Проверь заголовки таблицы и размер файла до 250 КБ.";}
+    };
+    el("forgetReport").onclick=()=>{
+        localStorage.removeItem(reportKey);
+        fileStats(null);
+        el("fileTable").replaceChildren();
+        el("forgetReport").hidden=true;
+    };
     const key="iivanychPlanner";
     let items=[],current="overview";
     try {

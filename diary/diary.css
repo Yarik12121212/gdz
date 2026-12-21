@@ -75,3 +75,9 @@ body.diary-page { background:#101827; }
     .diary:has(#overview:not([hidden])) { grid-template-columns:1.15fr 1fr; gap:22px; align-items:start; }
     #overview:not([hidden]) + #plan { margin-top:51px; }
 }
+.diary-page #innerPage:has(#reports:not([hidden])) { max-width:1540px; }
+.diary:has(#reports:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+#reports input[type=file] { max-width:100%; font-size:14px; }
+#reports summary { color:#bcd8ff; }
+#reports details { padding:14px; }
+@media(max-width:600px){#reports{padding:10px}#reports p{font-size:14px}}

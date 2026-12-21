@@ -27,7 +27,7 @@ globalThis.DiaryWeek = (() => {
         const entries=[],attendance=[];
         for (const token of text.toUpperCase().split(/[\s,;/|]+/)) {
             if (/^[1-5][+−-]?$/.test(token)) entries.push({mark:token,label});
-            if (/^(Н|НБ|НП|УП|П|У|Б|О|ОП|БОЛ|УВ|ОТС|ОПОЗДАЛ|ОТСУТСТВОВАЛ)\.?$/.test(token)) {
+            if (/^(Н|НБ|НП|УП|П|У|Б|О|ОП|БОЛ|УВ|ОТ|ОСВ|ОТС|ОПОЗДАЛ|ОТСУТСТВОВАЛ)\.?$/.test(token)) {
                 attendance.push({mark:token,label});
             }
         }
@@ -127,12 +127,49 @@ globalThis.DiaryTables = (() => {
     const date = /^\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?$/;
     const roster = /^(фио|ф\.\s*и\.\s*о\.|фамилия|ученик|учащийся|обучающийся|родитель|логин|почта|пароль|телефон)/i;
     const clean = s => s.trim().replace(/\s+/g," ");
+    // The portal uses one month header spanning several numbered day cells.
+    const months="январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь".split(" ");
+    function matrix(header,days,rows){
+        if(!subject.test(header[0]) || !days) return;
+        const groups=header.map((v,index)=>({month:months.indexOf(v.toLowerCase().split(" ")[0])+1,index})).filter(g=>g.month);
+        const avg=header.findIndex(v=>/^ср(?:едн)?\.?\s*(оцен|бал)/i.test(v));
+        const final=header.findIndex(v=>/^итог/i.test(v));
+        if(!groups.length || avg<0 || final<0) return;
+        const numbers=days.filter(Boolean);
+        if(!numbers.length || numbers.length>366 || !numbers.every(v=>/^(?:0?[1-9]|[12]\d|3[01])$/.test(v))) return;
+        let group=0;
+        const columns=numbers.map((v,j)=>{
+            if(group+1<groups.length && (avg===numbers.length+1 ? groups[group+1].index===j+1 : +v<+numbers[j-1])) group++;
+            return v.padStart(2,"0")+"."+String(groups[group].month).padStart(2,"0");
+        });
+        if(group!==groups.length-1) return;
+        const period=header[avg].match(/\d+\s*(?:триместр|четверть|полугодие)/i)?.[0] || "";
+        const grades=[];
+        for(const row of rows){
+            const title=row[0];
+            if(row.length<columns.length+3 || !title || title.length>180 || !/[а-яёa-z]/i.test(title) || /^итого/i.test(title)) continue;
+            const entries=[],attendance=[];
+            columns.forEach((label,j)=>{
+                const cell=DiaryWeek.values(row[j+1],label);
+                if(row[j+1]===".") cell.entries.push({label,mark:"."});
+                entries.push(...cell.entries);
+                attendance.push(...cell.attendance);
+            });
+            const mean=row[columns.length+1], total=row[columns.length+2];
+            grades.push({title,columns,period,entries,attendance,
+                average:/^[1-5]([.,]\d{1,3})?$/.test(mean)?mean:"",
+                final:/^([1-5]|н\/а|зач[её]т|н\/з|осв)$/i.test(total)?total:""});
+        }
+        return grades;
+    }
     function parse(table) {
         const lines=table.map(row=>row.map(clean));
         const result={lessons:[],grades:[]};
         if (lines.some(row=>row.some(v=>roster.test(v)))) return result;
         const i=lines.findIndex(row=>row.some(v=>subject.test(v)));
         const header=lines[i] || [];
+        const report=matrix(header,lines[i+1],lines.slice(i+2));
+        if(report) return {lessons:[],grades:report};
         const name=header.findIndex(v=>subject.test(v));
         const cols=header.map((v,j)=>marks.test(v)||date.test(v)?j:-1).filter(j=>j>=0);
         const when=header.findIndex(v=>/^дата/i.test(v));
@@ -179,7 +216,7 @@ globalThis.DiaryTables = (() => {
             for (const tr of table.querySelectorAll('tr,[role="row"]')) {
                 if (!tr.getClientRects().length) continue;
                 const row=[...tr.children].filter(c=>c.matches('td,th,[role=cell],[role=gridcell],[role=columnheader],[role=rowheader]') && c.getClientRects().length)
-                    .map(c=>c.innerText.trim());
+                    .flatMap(c=>[c.innerText.trim(),...Array(Math.min(c.colSpan||1,366)-1).fill("")]);
                 if (row.length) lines.push(row);
             }
             const result=parse(lines);

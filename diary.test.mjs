@@ -89,3 +89,21 @@ test('diary counts absences separately from late arrivals and averages numeric m
     assert.deepEqual(DiaryDashboard.stats([{entries:[{mark:"5"},{mark:"4+"}],attendance:[{mark:"Н"},{mark:"ОП"}]}]),[2,1,"4,50"]);
     assert.deepEqual(DiaryDashboard.stats([]),[0,0,"–"]);
 });
+
+test('two-level term report keeps empty dates, subjects, absences and final marks',()=>{
+    for(const months of [["Ноябрь","Декабрь"],["Ноябрь","","Декабрь",""]]){
+        const rows=DiaryTables.parse([
+            ["Предмет",...months,"Средн. оценка 2 триместр","Итог.оценка 2 триместр"],
+            ["","23","30","1","3","",""],
+            ["Физика","ОТ","5 4","ОСВ","","4,6","5"],
+            ["История","","","","","",""]
+        ]).grades;
+        assert.equal(rows.length,2);
+        assert.deepEqual(rows[1].columns,["23.11","30.11","01.12","03.12"]);
+        assert.equal(rows[0].period,"2 триместр");
+        assert.equal(rows[0].entries[1].label,"30.11");
+        assert.equal(rows[0].attendance[1].mark,"ОСВ");
+        assert.equal(rows[0].average,"4,6");
+        assert.equal(rows[0].final,"5");
+    }
+});

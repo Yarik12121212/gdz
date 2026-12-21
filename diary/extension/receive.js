@@ -1,6 +1,6 @@
 // Display extension data only inside the diary, without sending it to the site backend.
 (() => {
-    let host, root;
+    let host, root, previous;
     function node(tag,text) {
         const e=document.createElement(tag);
         e.textContent=text;
@@ -25,30 +25,7 @@
             const date=new Date(item.updated).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});
             all.append(node("h2",key==="grades"?"Оценки и посещаемость":"Расписание из дневника"),node("small","Последний перенос · "+date));
             if (key==="grades") {
-                const section=node("section","");
-                for (const row of item.rows) {
-                    const line=node("article","");
-                    const marks=node("div","");
-                    for (const entry of row.entries) {
-                        const badge=node("b",entry.mark);
-                        if (entry.label) badge.append(node("small",entry.label));
-                        marks.append(badge);
-                    }
-                    line.append(node("strong",row.title),marks);
-                    if (row.attendance?.length) {
-                        const attendance=node("div","");
-                        attendance.append(node("small","Посещаемость"));
-                        for (const item of row.attendance) {
-                            const badge=node("b",item.mark);
-                            if (item.label) badge.append(node("small",item.label));
-                            attendance.append(badge);
-                        }
-                        line.append(attendance);
-                    }
-                    if (row.average) line.append(node("small","Средний балл · "+row.average));
-                    section.append(line);
-                }
-                all.append(section);
+                all.append(DiaryReport.view(item.rows));
             } else {
                 const groups=new Map();
                 for (const row of item.rows) {
@@ -83,7 +60,9 @@
         }
         const data=await chrome.storage.local.get(["lessons","grades","enabled"]);
         if (slot===host && slot.isConnected) {
-            render(root,data);
+            const stamp=[data.grades?.updated,data.lessons?.updated,data.enabled].join("/");
+            if(previous!==stamp || !root.childNodes.length) render(root,data);
+            previous=stamp;
             DiaryDashboard.paint(data,true);
         }
     }
