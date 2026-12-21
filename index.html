@@ -4,11 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="canonical" href="https://yarik12121212.github.io/gdz/">
+    <link rel="canonical" href="https://yarik12121212.github.io/iivanych/">
     <script>
-        (() => {
+        (async () => {
+            const canonical = document.querySelector('link[rel="canonical"]');
+            if (location.hostname === "yarik12121212.github.io") {
+                canonical.href = new URL("./", location.href).href;
+                return;
+            }
             if (location.origin !== "https://gdz.yaroslava2000000000.workers.dev") return;
-            const mainSite = document.querySelector('link[rel="canonical"]').href;
+            let mainSite = canonical.href;
+            // Keep the existing Pages URL available until GitHub publishes the renamed repository.
+            try {
+                const check = await fetch(mainSite + "iivanych.txt", {signal: AbortSignal.timeout(3500)});
+                if (!check.ok || (await check.text()).trim() !== "iivanych") throw new Error();
+            } catch {
+                mainSite = "https://yarik12121212.github.io/gdz/";
+            }
             // Keep local notes and the old extension accessible on their original origin.
             try {
                 if (!localStorage.length && !location.search && !location.hash.startsWith("#diary")) {
@@ -16,13 +28,16 @@
                     return;
                 }
             } catch {}
-            document.addEventListener("DOMContentLoaded", () => {
+            if (document.readyState === "loading") {
+                await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, {once:true}));
+            }
+            {
                 const link = document.getElementById("primarySite");
                 const update = () => { link.href = mainSite + location.hash; };
                 update();
                 window.addEventListener("hashchange", update);
                 link.parentElement.hidden = false;
-            });
+            }
         })();
     </script>
     <title>ИИВАНЫЧ — помощник в учёбе</title>
@@ -2090,7 +2105,7 @@
     <script src="diary/mobile.js?v=31"></script>
     <script src="diary/extension/report.js?v=30"></script>
     <script src="diary/home.js?v=31"></script>
-    <script src="diary/diary.js?v=32"></script>
+    <script src="diary/diary.js?v=33"></script>
     <script src="library.js?v=6"></script>
     <script src="characters.js?v=1"></script>
     <script src="reader.js?v=8"></script>
