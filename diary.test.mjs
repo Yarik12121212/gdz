@@ -184,3 +184,14 @@ test('scan follows a personal report discovered inside the reports directory',as
     assert.deepEqual(closed,[2,3]);
     assert.equal(DiaryScan.combine(scan.pages).grades[0].title,"Химия");
 });
+
+import './diary/extension/report.js';
+test('report marks 3 and standalone dots red without counting dots as grades',()=>{
+    for(const mark of ['1','2','3','3+','3−']) assert.equal(DiaryReport.tone(mark),'low');
+    for(const mark of ['4','4-','5']) assert.equal(DiaryReport.tone(mark),'high');
+    assert.equal(DiaryReport.tone('.'),'low dot');
+    assert.equal(DiaryReport.tone('ОТ'),'');
+    const {grades}=DiaryTables.parse([['Предмет','Оценки'],['Физика','3 . 5']]);
+    assert.deepEqual(grades[0].entries.map(x=>x.mark),['3','.','5']);
+    assert.deepEqual(DiaryDashboard.stats(grades),[2,0,'4,00']);
+});

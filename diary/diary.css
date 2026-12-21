@@ -27,6 +27,8 @@ body.diary-page { background:var(--background); }
 .diary-page #innerPage { max-width:1040px; margin:0 auto; padding:clamp(16px,4vw,48px) 14px calc(105px + env(safe-area-inset-bottom)); animation:none; }
 .diary {
     /* The menu controls the palette, including extension shadow trees. */
+    --grade-high:#126337;
+    --grade-low:#ac2028;
     --panel:var(--soft,#f5e3d0);
     --secondary:color-mix(in srgb,var(--text) 80%,var(--card));
     --diary-link:color-mix(in srgb,var(--accent) 70%,var(--text));
@@ -35,6 +37,7 @@ body.diary-page { background:var(--background); }
     color:var(--text); font:16px/1.4 Arial,sans-serif; margin:auto; max-width:none;
     display:grid; gap:10px; overflow-wrap:anywhere;
 }
+:root[data-theme=night] .diary { --grade-high:#75e8a1; --grade-low:#ff9292; }
 .diary > * { min-width:0; }
 .diary button:hover { transform:none; }
 .diary svg { width:21px; height:21px; flex:none; }

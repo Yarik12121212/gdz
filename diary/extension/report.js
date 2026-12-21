@@ -6,6 +6,12 @@ globalThis.DiaryReport=(()=>{
         node.textContent=text;
         return node;
     }
+    function tone(mark){
+        if(mark===".") return "low dot";
+        if(/^[1-3][+−-]?$/.test(mark)) return "low";
+        if(/^[45][+−-]?$/.test(mark)) return "high";
+        return "";
+    }
     function view(rows){
         const host=element("div");
         const root=host.attachShadow({mode:"closed"});
@@ -33,8 +39,11 @@ globalThis.DiaryReport=(()=>{
             thead{position:sticky;top:0;z-index:2}thead th{background:var(--heading);color:var(--text)}
             th[scope=row],.subject{position:sticky;left:0;text-align:left;width:26%;min-width:clamp(112px,28vw,255px);padding-left:11px;background:var(--panel);z-index:1;overflow-wrap:anywhere}
             .subject{background:var(--heading)}th[scope=row]{font-weight:500}
-            .result{min-width:72px;font-size:13px}td.result{font-weight:bold;font-size:15px;color:var(--diary-link,var(--text))}
+            .result{min-width:72px;font-size:13px}td.result{font-weight:bold;font-size:15px;color:var(--text)}
             .mark{font-weight:700;color:var(--text);font-size:15px}
+            .mark.high,td.high{color:var(--grade-high,#126337)}
+            .mark.low,td.low{color:var(--grade-low,#ac2028)}
+            .mark.dot{display:inline-block;font-size:23px;line-height:0;transform:translateY(-3px)}
             .absence{color:var(--diary-link,var(--text));font-weight:600;font-size:13px}
             footer{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--secondary);margin-top:16px}
             b{color:var(--diary-link,var(--text));margin-right:5px}
@@ -76,7 +85,8 @@ globalThis.DiaryReport=(()=>{
                 const cell=line.insertCell();
                 for(const mark of item.cells.get(date)||[]){
                     const badge=element("span",mark);
-                    badge.className=/^[1-5]/.test(mark)?"mark m"+mark[0]:"absence";
+                    const color=tone(mark);
+                    badge.className=color?"mark "+color:"absence";
                     badge.title=[title,date,legend[mark]||mark].join(" · ");
                     if(cell.childNodes.length) cell.append(" ");
                     cell.append(badge);
@@ -90,7 +100,7 @@ globalThis.DiaryReport=(()=>{
                 avg.title="Среднее без весов";
             }
             const final=line.insertCell();
-            final.className="result";
+            final.className="result "+tone(item.final);
             final.textContent=item.final||"";
         }
         const footer=element("footer");
@@ -103,5 +113,5 @@ globalThis.DiaryReport=(()=>{
         root.append(style,scroll,footer);
         return host;
     }
-    return {view};
+    return {view,tone};
 })();

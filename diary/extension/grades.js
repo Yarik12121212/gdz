@@ -26,7 +26,7 @@ globalThis.DiaryWeek = (() => {
     function values(text,label) {
         const entries=[],attendance=[];
         for (const token of text.toUpperCase().split(/[\s,;/|]+/)) {
-            if (/^[1-5][+−-]?$/.test(token)) entries.push({mark:token,label});
+            if (token==="." || /^[1-5][+−-]?$/.test(token)) entries.push({mark:token,label});
             if (/^(Н|НБ|НП|УП|П|У|Б|О|ОП|БОЛ|УВ|ОТ|ОСВ|ОТС|ОПОЗДАЛ|ОТСУТСТВОВАЛ)\.?$/.test(token)) {
                 attendance.push({mark:token,label});
             }
@@ -156,7 +156,6 @@ globalThis.DiaryTables = (() => {
             const entries=[],attendance=[];
             columns.forEach((label,j)=>{
                 const cell=DiaryWeek.values(row[j+1],label);
-                if(row[j+1]===".") cell.entries.push({label,mark:"."});
                 entries.push(...cell.entries);
                 attendance.push(...cell.attendance);
             });
