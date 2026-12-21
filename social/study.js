@@ -164,7 +164,7 @@ const SocialStudy = (() => {
         const heading = el("h3", "", item.question);
         const answer = el("p", "", item.answer);
         card.append(meta, heading, answer);
-        addEditor(card, endpoint, item.question, item.answer, text => {
+        addEditor(card, endpoint, item.question, () => answer.textContent, text => {
             answer.textContent = text ?? item.answer;
         });
         if (item.links) {
@@ -181,15 +181,15 @@ const SocialStudy = (() => {
         return card;
     }
 
-    function addEditor(card, endpoint, question, original, render, summary = false) {
-        let current = original;
+    function addEditor(card, endpoint, question, getText, render, summary = false) {
         const controls = el("div", "ss-actions");
+        controls.setAttribute("role", "group");
+        controls.setAttribute("aria-label", question);
         const status = el("span");
         status.setAttribute("role", "status");
-        const reset = el("button", "ss-reset", "Вернуть оригинал");
+        const reset = el("button", "ss-reset", card.classList.contains("ss-summary") ? "Вернуться к пунктам" : "Вернуть оригинал");
         reset.hidden = true;
         reset.onclick = () => {
-            current = original;
             render(null);
             status.textContent = "";
             reset.hidden = true;
@@ -204,7 +204,12 @@ const SocialStudy = (() => {
             icon.setAttribute("aria-hidden", "true");
             button.prepend(icon);
             button.onclick = async () => {
-                const buttons = [...controls.children, reset];
+                const current = getText();
+                if (summary && current.length > 5000) {
+                    status.textContent = "В пересказе больше 5 000 знаков. Сократите отдельные пункты.";
+                    return;
+                }
+                const buttons = summary ? card.closest(".ss-summary").querySelectorAll("button") : [...controls.children, reset];
                 buttons.forEach(b => b.disabled = true);
                 status.textContent = summary ? "ИИВАНЫЧ готовит пересказ…" : "ИИВАНЫЧ готовит ответ…";
                 try {
@@ -222,8 +227,7 @@ const SocialStudy = (() => {
                     }
                     const result = await response.json();
                     if (typeof result.answer !== "string" || !result.answer.trim()) throw new Error();
-                    current = result.answer;
-                    render(current);
+                    render(result.answer);
                     status.textContent = "Версия ИИ · Сверьте факты";
                     reset.hidden = false;
                 } catch {
@@ -274,11 +278,13 @@ const SocialStudy = (() => {
         if (data.summary.length) {
             const summary = group("Краткий пересказ", "ss-summary");
             const sections = parts(data, unit);
-            const original = sections.map(part => part.title + "\n" + part.text).join("\n\n");
+            const paragraphs = sections.map(part => el("p", "", part.text));
+            const getSummary = () => version.textContent || sections.map((part, i) =>
+                part.title + "\n" + paragraphs[i].textContent).join("\n\n");
             const version = el("p");
             version.hidden = true;
             const source = [];
-            addEditor(summary, endpoint, unit.title, original, text => {
+            addEditor(summary, endpoint, unit.title, getSummary, text => {
                 source.forEach(node => node.hidden = text !== null);
                 version.textContent = text ?? "";
                 version.hidden = text === null;
@@ -288,7 +294,13 @@ const SocialStudy = (() => {
                 const h = el("h3", "", part.title);
                 if (i && i <= data.summary.length) h.append(el("small", "", "с. " + part.page));
                 targets.set("s" + i, h);
-                source.push(h, el("p", "", part.text));
+                const block = el("div", "ss-part");
+                const paragraph = paragraphs[i];
+                block.append(paragraph);
+                addEditor(block, endpoint, unit.title + " · " + part.title, () => paragraph.textContent, text => {
+                    paragraph.textContent = text ?? part.text;
+                }, true);
+                source.push(h, block);
             }
             summary.append(...source);
         }
