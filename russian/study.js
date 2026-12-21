@@ -19,6 +19,7 @@ const RussianStudy = (() => {
     }
     function action(text, handler, cls) {
         const button = node("button", cls, text);
+        button.classList.add("study-control");
         button.type = "button";
         button.onclick = handler;
         return button;
@@ -30,7 +31,7 @@ const RussianStudy = (() => {
         const nav = node("nav", "ru-tabs");
         nav.setAttribute("aria-label", "Учебник Гусаровой");
         for (const [tab, title] of [["tasks","Упражнения"],["topics","Теория"],["read","Читать учебник"]]) {
-            const a = link(title,route(tab));
+            const a = link(title,route(tab),"study-control");
             if (selected === tab) a.setAttribute("aria-current","page");
             nav.append(a);
         }
@@ -79,7 +80,7 @@ const RussianStudy = (() => {
                         grid = node("div","ru-grid");
                         body.append(node("h3","","Упражнения " + id + "–" + Math.min(+id+49,303)),grid);
                     }
-                    const a=link(id,route(tab,id),"ru-chip");
+                    const a=link(id,route(tab,id),"ru-chip study-control");
                     a.setAttribute("aria-label","Упражнение " + id);
                     a.title=data.topics[t.sec].title;
                     grid.append(a);
@@ -204,7 +205,7 @@ const RussianStudy = (() => {
         if(theory) {
             panel.append(node("p","",t.note));
             const list=node("div","ru-tools");
-            for(const n of t.ex) list.append(link("№ "+n,route("tasks",n),"ru-chip"));
+            for(const n of t.ex) list.append(link("№ "+n,route("tasks",n),"ru-chip study-control"));
             panel.append(list);
             viewer(panel,t.page,t.stop,t.y);
         } else {
@@ -229,15 +230,15 @@ const RussianStudy = (() => {
             }
             ready.append(node("h3","","Готовые решения на других сайтах"));
             const sources=node("div","ru-tools");
-            sources.append(link("Помогалка ↗","https://pomogalka.me/10-klass/russkij-yazyk/gusarova/uprazhnenie-"+id+"/","ru-chip"),
-                link("Мегарешеба ↗","https://megaresheba.ru/gdz/russkij-yazyk/10-klass/gusarova/"+id+"-nomer","ru-chip"));
+            sources.append(link("Помогалка ↗","https://pomogalka.me/10-klass/russkij-yazyk/gusarova/uprazhnenie-"+id+"/","ru-chip study-control"),
+                link("Мегарешеба ↗","https://megaresheba.ru/gdz/russkij-yazyk/10-klass/gusarova/"+id+"-nomer","ru-chip study-control"));
             ready.append(sources,node("small","","Сверь условие с учебником 2024 года. В других изданиях оно может отличаться."));
             helpBox(ready,t,topic,endpoint,id);
         }
         const nav=node("nav","ru-tools");
-        if(id>1)nav.append(link("Назад · "+(id-1),route(tab,id-1,q),"ru-chip"));
-        nav.append(link("К списку",route(tab,null,q),"ru-chip"));
-        if(data[tab][id+1])nav.append(link("Далее · "+(id+1),route(tab,id+1,q),"ru-chip"));
+        if(id>1)nav.append(link("Назад · "+(id-1),route(tab,id-1,q),"ru-chip study-control"));
+        nav.append(link("К списку",route(tab,null,q),"ru-chip study-control"));
+        if(data[tab][id+1])nav.append(link("Далее · "+(id+1),route(tab,id+1,q),"ru-chip study-control"));
         root.append(nav);
     }
     async function open(parent,params,endpoint,back) {
@@ -251,7 +252,7 @@ const RussianStudy = (() => {
         const status=node("p","","Загрузка учебника…");
         root.append(status);
         try {
-            bookData ??= fetch(base+"book.json?v=1").then(r=>{
+            bookData ??= fetch(base+"book.json?v=2").then(r=>{
                 if(!r.ok)throw new Error();
                 return r.json();
             }).catch(e=>{bookData=null;throw e;});

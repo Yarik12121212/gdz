@@ -21,6 +21,22 @@ test("library links and legacy bookmarks", () => {
     }
 });
 
+test("additional reading keeps existing IDs and includes ordered chapter sources", () => {
+    assert.equal(books[236].title, "Я твой ровесник");
+    const additions = books.slice(237, 272);
+    assert.equal(additions.length, 35);
+    const titles = new Set(books.slice(0, 237).map(book => book.title));
+    for (const book of additions) {
+        assert.ok(!titles.has(book.title), book.title);
+        titles.add(book.title);
+        const chapters = JSON.parse(readFileSync(`texts/${book.text}.json`, "utf8"));
+        chapters.forEach((chapter, i) => {
+            assert.equal(chapter.source, `https://ilibrary.ru/text/${book.text}/p.${i + 1}/index.html`);
+            assert.ok(chapter.paragraphs.every(p => !/[{}�]/.test(p)), book.title);
+        });
+    }
+});
+
 test("each bundled work has readable chapters and a source", () => {
     const files = [];
     for (const book of books) {

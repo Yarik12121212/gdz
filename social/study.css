@@ -35,11 +35,7 @@
 .ss-book.compact h2 { font-size: 28px; margin: 4px 0; }
 .ss-book p { max-width: 580px; color: var(--accent); line-height: 1.5; }
 .ss-book .ss-meta { font-weight: 600; margin-top: 6px; }
-.ss-cta {
-    background: var(--accent); color: white; font-size: 16px; font-weight: 600;
-    display: inline-block; margin-top: 20px; padding: 14px 20px; border-radius: 14px;
-}
-.ss-book:hover .ss-cta { background: var(--text); }
+.ss-cta { margin-top: 20px; }
 .ss-search {
     border: 1px solid var(--border); background: #fffaf4; color: var(--text);
     width: 100%; padding: 17px 22px; border-radius: 16px;
@@ -72,26 +68,16 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }
 .ss-jumps { margin-top: 24px; }
-.ss-jumps button, .ss-actions button, .ss-nav a {
-    padding: 11px 15px; border-radius: 12px; font-size: 15px; font-weight: 600;
-    border: 1px solid var(--border); min-height: 42px;
-}
-.ss-jumps button { color: var(--card); border-color: #ffffff55; }
-.ss-jumps button:hover, .ss-jumps button:last-child, .ss-nav a { background: var(--card); color: var(--text); }
 .ss-group, .ss-summary { margin-top: 32px; scroll-margin-top: 22px; }
 .ss-group > h2, .ss-summary > h2 { font: bold 28px var(--site-font); }
 .ss-answer { margin-top: 16px; }
 .ss-answer h3, .ss-summary h3 { font-size: clamp(18px, 2vw, 21px); line-height: 1.46; margin: 10px 0; max-width: 86ch; }
 .ss-answer p, .ss-summary p { line-height: 1.68; white-space: pre-line; font-size: 18px; max-width: 86ch; }
 .ss-actions { margin-top: 22px; }
-.ss-actions span { margin-right: 7px; font-size: 17px; }
-.ss-actions button { padding: 10px 15px; color: var(--accent-dark); background: #f7eadb; }
-.ss-actions button:first-child { color: #fff; background: var(--accent); }
-.ss-actions button:hover:not(:disabled), .ss-nav a:hover { background: var(--text); color: white; }
-.ss-actions button:disabled { opacity: .6; cursor: wait; }
+.ss-actions span { margin-right: 7px; font-size: 17px; line-height: 1; }
 .ss-status, .ss-sources { color: var(--accent); font-size: 14px; gap: 16px; }
 .ss-status:has(span:not(:empty)), .ss-sources { margin-top: 15px; }
-.ss-sources a, .ss-reset { text-decoration: underline; text-underline-offset: 3px; }
+.ss-sources a { text-decoration: underline; text-underline-offset: 3px; }
 .ss-summary { border-top: 6px solid var(--accent); }
 .ss-summary h3 { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 20px; }
 .ss-summary small { margin-left: 12px; }
@@ -107,16 +93,13 @@
     .ss-book h2, .ss-book.compact h2 { font-size: clamp(17px, 4.65vw, 25px); margin: 0; align-self: start; }
     .ss-book small { align-self: end; line-height: 1.45; }
     .ss-book p, .ss-book .ss-cta { grid-column: 1/-1; margin: 0; font-size: 15px; }
-    .ss-cta { text-align: center; }
     .ss-section h2 { padding: 18px; font-size: 22px; }
     .ss-row { padding: 14px 12px; grid-template-columns: 43px 1fr auto; gap: 10px; font-size: 15px; }
     .ss-row i { display: none; }
     .ss-row small { font-size: 12px; }
     .ss-jumps, .ss-nav { gap: 6px; }
-    .ss-jumps button, .ss-nav a { font-size: 13px; padding: 9px; }
     .ss-answer p, .ss-summary p { font-size: 16px; }
-    .ss-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .ss-actions button { padding: 9px 3px; font-size: 14px; }
+    .ss-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .ss-actions span { margin-right: 3px; }
     .ss-actions button:first-child { grid-column: 1/-1; }
     .ss-up { right: 4px; bottom: 5px; width: 34px; height: 34px; opacity: .88; }

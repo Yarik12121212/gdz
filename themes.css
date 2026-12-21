@@ -125,28 +125,53 @@ body:has(#themes[open]) { overflow: hidden; }
     [data-theme=premium] .main-title { font-size: 10vw; }
 }
 /* Controls, library and textbook */
-[data-theme] :is(.sidebar,.pill,.quick-links button,.search-box,.empty-state,.chat-container,.ss-search,.ss-nav a,.ss-hit:hover) {
+[data-theme] :is(.sidebar,.pill,.quick-links button,.search-box,.empty-state,.chat-container,.ss-search,.ss-hit:hover) {
     background: var(--card); border-color: var(--border); box-shadow: none; backdrop-filter: none;
 }
 [data-theme] :is(.search-box,.ss-search) { color: var(--text); }
 [data-theme] input::placeholder { color: var(--secondary); }
 [data-theme] .search-box:focus-within { outline: 2px solid var(--accent); }
-[data-theme] :is(.close-button,.card-icon,.secondary-button,.tag,details,.characters dl > div,.bot-message,.ss-row b,.ss-review,.ss-actions button,.ss-row:hover,.sidebar-link:not(.active):hover,button.card:hover) {
+[data-theme] :is(.close-button,.card-icon,.secondary-button,.tag,details,.characters dl > div,.bot-message,.ss-row b,.ss-review,.ss-row:hover,.sidebar-link:not(.active):hover,button.card:hover) {
     color: var(--text); background: var(--soft);
 }
-[data-theme] :is(.send-button,.primary-button,.sidebar-link.active,.user-message,.library-tabs [aria-pressed=true],.ss-cta,.ss-actions button:first-child,.ss-up,.scenery-control,.ss-review b) {
+[data-theme] :is(.send-button,.primary-button,.sidebar-link.active,.user-message,.library-tabs [aria-pressed=true],.ss-up,.scenery-control,.ss-review b) {
     background: var(--action, var(--accent)); color: white; box-shadow: none;
 }
 [data-theme] .grade-switch::before { background: var(--action, var(--accent)); box-shadow: none; }
-[data-theme] :is(.primary-button,.send-button,.ss-actions button,.ss-nav a):hover { background: var(--action-hover, var(--accent-dark)); color: white; }
+[data-theme] :is(.primary-button,.send-button):hover { background: var(--action-hover, var(--accent-dark)); color: white; }
 [data-theme] .ss-book { background: var(--card); }
 [data-theme] :is(.ss-book,.ss-section h2,.ss-answer) small { color: var(--secondary); }
 [data-theme] .ss-heading { background: var(--action, var(--accent-dark)); color: white; }
-[data-theme] .ss-heading small, [data-theme] .ss-jumps button { color: white; }
-[data-theme] .ss-jumps button:is(:hover,:last-child) { background: var(--card); color: var(--text); }
+[data-theme] .ss-heading small { color: white; }
 [data-theme] .ss-found { background: var(--soft); outline-color: var(--soft); }
 [data-theme] .ss-hit mark { color: #211900; }
-[data-theme] .ss-book:hover .ss-cta { background: var(--action-hover, var(--accent-dark)); }
+/* Shared textbook controls, including links that act as buttons. */
+:root .study-control {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 10px 16px; max-width: 100%;
+    font: 650 15px/1.35 var(--site-font); text-align: center; text-decoration: none;
+    color: var(--text); background: var(--soft, #f8e6d3); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer; transform: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+:root .study-control[hidden] { display: none; }
+:root .ru-grid .study-control { display: flex; padding: 6px; }
+:root .study-control:is(.ss-cta,.ru-main,[aria-current],[aria-pressed=true]),
+:root .ss-actions .study-control:first-child {
+    color: white; background: var(--action, var(--accent)); border-color: transparent;
+}
+:root .study-control:not(:disabled):hover,
+:root .ss-book:hover .ss-cta {
+    color: white; background: var(--action-hover, var(--accent-dark)); border-color: transparent;
+}
+:root .study-control:focus-visible, .ss-book:focus-visible, .ru-book a:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 3px;
+}
+:root .ss-jumps .study-control:focus-visible { outline-color: white; }
+:root .study-control:disabled { opacity: .6; cursor: default; }
+@media (max-width: 620px) {
+    :root .study-control { font-size: 14px; padding: 9px 10px; }
+}
 [data-theme] .available { color: var(--accent); }
 [data-theme] .scenery-control { background: var(--card); color: var(--text); }
 

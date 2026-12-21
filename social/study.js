@@ -1,6 +1,6 @@
 const SocialStudy = (() => {
     const modes = [
-        ["rephrase", "Перефразировать", "✦"],
+        ["rephrase", "Перефразировать", "↻"],
         ["shorten", "Уменьшить", "−"],
         ["expand", "Увеличить", "+"]
     ];
@@ -12,7 +12,7 @@ const SocialStudy = (() => {
         return node;
     }
 
-    function link(id, label, cls = "") {
+    function link(id, label, cls = "study-control") {
         const node = el("a", cls, label);
         node.href = id ? "#social?id=" + id : "#social";
         return node;
@@ -28,7 +28,7 @@ const SocialStudy = (() => {
             el("h2", "", "Обществознание"),
             el("p", "", "П. В. Андреев, В. А. Кононов, В. Р. Мединский и др. Под редакцией Д. А. Медведева."),
             el("p", "ss-meta", "28 параграфов · Ответы и краткие пересказы"));
-        if (!compact) info.append(el("span", "ss-cta", "Открыть оглавление  →"));
+        if (!compact) info.append(el("span", "ss-cta study-control", "Открыть оглавление"));
         panel.append(cover, info);
         return panel;
     }
@@ -142,7 +142,7 @@ const SocialStudy = (() => {
                 count += hits.length;
                 report();
                 if (results.some(r => r.status === "rejected")) status.textContent += " Часть материалов недоступна.";
-                const more = el("button", "ss-cta", "Показать ещё");
+                const more = el("button", "ss-cta study-control", "Показать ещё");
                 list.append(more);
                 more.onclick = () => {
                     more.before(...hits.splice(0, 20));
@@ -187,7 +187,7 @@ const SocialStudy = (() => {
         controls.setAttribute("aria-label", question);
         const status = el("span");
         status.setAttribute("role", "status");
-        const reset = el("button", "ss-reset", card.classList.contains("ss-summary") ? "Вернуться к пунктам" : "Вернуть оригинал");
+        const reset = el("button", "ss-reset study-control", card.classList.contains("ss-summary") ? "Вернуться к пунктам" : "Вернуть оригинал");
         reset.hidden = true;
         reset.onclick = () => {
             render(null);
@@ -199,7 +199,7 @@ const SocialStudy = (() => {
         foot.append(status, reset);
         card.append(controls, foot);
         for (const [mode, label, sign] of modes) {
-            const button = el("button", "", label);
+            const button = el("button", "study-control", label);
             const icon = el("span", "", sign);
             icon.setAttribute("aria-hidden", "true");
             button.prepend(icon);
@@ -254,7 +254,7 @@ const SocialStudy = (() => {
             const section = el("section", cls);
             const h = el("h2", "", label);
             h.tabIndex = -1;
-            const button = el("button", "", label);
+            const button = el("button", "study-control", label);
             button.onclick = () => {
                 h.focus({preventScroll: true});
                 section.scrollIntoView({block: "start"});
@@ -354,7 +354,7 @@ const SocialStudy = (() => {
             const data = await loadUnit(units[index]);
             if (root.isConnected) lesson(root, units, index, data, endpoint, params.get("at"), query);
         } catch {
-            const retry = el("button", "ss-cta", "Не удалось загрузить. Повторить");
+            const retry = el("button", "ss-cta study-control", "Не удалось загрузить. Повторить");
             retry.onclick = () => open(parent, id, endpoint);
             root.replaceChildren(retry);
         }
