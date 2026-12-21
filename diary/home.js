@@ -23,8 +23,10 @@ function mountDiary(root,getRows) {
         </button>`;
     const tabs=[["menu","Меню","menu"],["overview","Главная","home"],["tasks","Дневник","notes"],["plan","Расписание","calendar"],["reports","Отчёты","report"],["options","Ещё","more"]];
     root.insertAdjacentHTML("afterbegin",`
-      <section id="overview">
+      <div class="diary-tools">
         <button class="holiday" data-go="holidays">${icon("sun")}<span id="holidayLabel"></span></button>
+      </div>
+      <section id="overview">
         <div class="metrics">
           ${card("count","Уроков сегодня","book","plan")}
           ${card("tasks","Домашние задания","file","tasks","")}
@@ -72,6 +74,9 @@ function mountDiary(root,getRows) {
         <p>Записи сохраняются только в этом браузере.</p>
       </section>
       <nav class="diary-nav" aria-label="Дневник">${tabs.map(([id,text,symbol])=>`<button data-go="${id}" ${id==="options"?'id="moreTab"':""}>${icon(symbol)}${text}</button>`).join("")}</nav>`);
+    const themeButton=document.querySelector("header [data-open-themes]").cloneNode(true);
+    themeButton.className="diary-theme";
+    root.querySelector(".diary-tools").append(themeButton);
     const el=id=>root.querySelector("#"+id);
     el("options").insertAdjacentHTML("afterbegin",'<button class="d-link" id="exitDiary">Вернуться на главную сайта</button>');
     el("exitDiary").onclick=()=>document.getElementById("backButton").click();
@@ -178,6 +183,7 @@ function mountDiary(root,getRows) {
     function openPanel(id){
         if(id==="menu") return document.getElementById("catalogButton").click();
         current=id;
+        root.querySelector(".holiday").hidden=id!=="overview";
         for(const section of root.querySelectorAll(":scope > section")){
             section.hidden=!(section.id===id || (id==="overview" && section.id==="plan") || (groups[id] && section.id==="planner"));
         }

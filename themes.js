@@ -41,17 +41,16 @@
             };
             list.append(button);
         }
-        for (const trigger of document.querySelectorAll("[data-open-themes]")) {
-            trigger.onclick = () => {
-                closeCatalog();
-                const current = root.dataset.theme || "original";
-                for (const button of list.children) {
-                    button.setAttribute("aria-pressed", String(current === button.dataset.choice));
-                }
-                panel.showModal();
-                list.querySelector('[aria-pressed="true"]').focus();
-            };
-        }
+        document.addEventListener("click", event => {
+            if (!event.target.closest("[data-open-themes]")) return;
+            closeCatalog();
+            const current = root.dataset.theme || "original";
+            for (const button of list.children) {
+                button.setAttribute("aria-pressed", String(current === button.dataset.choice));
+            }
+            panel.showModal();
+            list.querySelector('[aria-pressed="true"]').focus();
+        });
         panel.onclick = event => {
             if (event.target === panel && event.clientX < panel.getBoundingClientRect().left) panel.close();
         };
