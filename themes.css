@@ -105,7 +105,7 @@ body:has(#themes[open]) { overflow: hidden; }
     68% { transform: translate(58vw, -6vh) rotate(24deg); }
     100% { transform: translate(91vw, -15vh); }
 }
-[data-theme=premium] .main-title { font-family: Georgia, serif; letter-spacing: .015em; }
+[data-theme=premium] .main-title { font-family: var(--site-font); letter-spacing: .015em; }
 [data-theme=premium] .sun { outline: 1px solid #C9A227; outline-offset: 9px; }
 [data-theme=eco] .meadow {
     transform-origin: center bottom; animation: meadow 6s ease-in-out infinite alternate;

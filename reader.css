@@ -115,7 +115,7 @@
 
 .reader-title {
     text-align: center;
-    font-family: Georgia, serif;
+    font-family: var(--site-font);
     font-size: 35px;
     color: #6f4e37;
     margin-bottom: 15px;
@@ -123,13 +123,13 @@
 
 .reader-chapter {
     text-align: center;
-    font-family: Georgia, serif;
+    font-family: var(--site-font);
     font-size: 25px;
     margin: 35px 0;
 }
 
 .reader-text {
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--site-font);
     font-size: 22px;
     line-height: 1.85;
     color: #38291f;
@@ -408,7 +408,7 @@
     gap: 8px;
 }
 .notes-heading { justify-content: space-between; margin-bottom: 12px; }
-.notes-heading h2 { font: bold 23px Georgia, serif; }
+.notes-heading h2 { font: bold 23px var(--site-font); }
 .note-buttons { flex-wrap: wrap; margin: 10px 0; }
 #readerNotes button {
     border-radius: 18px;
@@ -443,7 +443,7 @@
     border-radius: 0;
     background: #fcf1da;
     color: #684023;
-    font: 16px/1.5 Georgia, serif;
+    font: 16px/1.5 var(--site-font);
     text-align: left;
     white-space: pre-line;
     overflow-wrap: anywhere;
@@ -456,7 +456,7 @@
 #readerNotes .ai-button, #acceptRevision { background: #efe7f8; color: #633d75; }
 #readerNotes h3 { font-size: 16px; margin-bottom: 8px; }
 #readerNotes h4 { font-size: 15px; color: #603e70; margin: 12px 0 4px; }
-#readerNotes q { color: #70452b; font: italic 16px/1.5 Georgia, serif; }
+#readerNotes q { color: #70452b; font: italic 16px/1.5 var(--site-font); }
 #analysisResult, #revisionResult { border-radius: 14px; background: #f5eef8; padding: 14px; }
 #analysisResult p { margin-top: 5px; }
 #deleteNote { color: #973b31; }
