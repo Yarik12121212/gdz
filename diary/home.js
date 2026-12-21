@@ -1,0 +1,147 @@
+let diaryTimer;
+function mountDiary(root,getRows) {
+    const paths={
+        sun:"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
+        book:"M12 7Q10 4 2 5v14q8-1 10 2 2-3 10-2V5q-8-1-10 2v14",
+        file:"M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h7M9 8h1",
+        star:"M12 2l3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1z",
+        absent:"M15 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0M2 21a8 8 0 0 1 12-7m2 2 6 6m0-6-6 6",
+        graph:"M3 20v-3m4 3v-6m4 6v-4m4 4v-7m4 7V9M2 13l7-7 4 4 9-9",
+        menu:"M3 5h18M3 12h18M3 19h18",
+        home:"M3 21V10l9-8 9 8v11h-6v-8H9v8z",
+        notes:"M15 3H5v18h14v-7M2 7h5M2 12h5M2 17h5M11 14l1-4 8-8 3 3-8 8z",
+        calendar:"M10 21H3V5h17v5M7 3v4m9-4v4M3 10h8m11 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0m-5-3v3l2 1",
+        report:"M5 2h15v20H5zM2 7h5M2 12h5M2 17h5M10 7h6m-6 5h6m-6 5h4",
+        more:"M10 2h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+    };
+    const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
+    const card=(id,title,symbol,target,hint="Подключить")=>`
+        <button class="metric m-${id}" data-go="${target}">
+          <b>${title}</b><span class="values"><span id="dv-${id}">–</span>
+          <span id="dv-${id==="count"?"next":id+"Hint"}">${hint}</span></span>
+          <span class="stamp">${icon(symbol)}</span>
+        </button>`;
+    const tabs=[["menu","Меню","menu"],["overview","Главная","home"],["tasks","Дневник","notes"],["plan","Расписание","calendar"],["reports","Отчёты","report"],["options","Ещё","more"]];
+    root.insertAdjacentHTML("afterbegin",`
+      <section id="overview">
+        <button class="holiday" data-go="holidays">${icon("sun")}<span id="holidayLabel"></span></button>
+        <div class="metrics">
+          ${card("count","Уроков сегодня","book","plan")}
+          ${card("tasks","Домашние задания","file","tasks","")}
+          ${card("grades","Оценки","star","reports")}
+          ${card("missed","Пропуски","absent","reports")}
+          ${card("average","Средний балл","graph","reports")}
+          <button class="metric" data-go="events"><b>События</b><span id="eventLabel"></span></button>
+        </div>
+      </section>
+      <section id="plan">
+        <h2 id="planTitle"></h2>
+        <div class="periods"><div><button data-period="today">Сегодня</button><button data-period="tomorrow">Завтра</button></div><button data-period="all">Все уроки <span>›</span></button></div>
+        <div id="dv-today"></div><div id="dv-tomorrow"></div><div id="dv-all"></div>
+        <button class="d-link" data-go="options">Настроить расписание</button>
+      </section>
+      <section hidden id="reports"><h2>Отчёты</h2><button class="d-link" data-go="options">Подключить «Сетевой город»</button>
+        <div id="extensionDiary"></div><p>Сводка показывает оценки и пропуски за перенесённый период. Средний балл считается без весов по числовым оценкам.</p>
+      </section>
+      <section hidden id="planner">
+        <h2 id="plannerTitle"></h2>
+        <form id="newItem">
+          <label id="itemLabel">Запись<input name="note" maxlength="180" required></label>
+          <label>Дата<input name="date" type="date" required></label>
+          <button class="d-action">Сохранить</button>
+        </form>
+        <div id="entries"></div>
+        <p>Записи сохраняются только в этом браузере.</p>
+      </section>
+      <nav class="diary-nav" aria-label="Дневник">${tabs.map(([id,text,symbol])=>`<button data-go="${id}" ${id==="options"?'id="moreTab"':""}>${icon(symbol)}${text}</button>`).join("")}</nav>`);
+    const el=id=>root.querySelector("#"+id);
+    el("options").insertAdjacentHTML("afterbegin",'<button class="d-link" id="exitDiary">Вернуться на главную сайта</button>');
+    el("exitDiary").onclick=()=>document.getElementById("backButton").click();
+    const key="iivanychPlanner";
+    let items=[],current="overview";
+    try {
+        const saved=JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(saved)) items=saved.filter(i=>i && typeof i.note==="string" && /^\d{4}-\d\d-\d\d$/.test(i.date));
+    } catch {}
+    const today=()=>DiaryDashboard.clock().day;
+    const dateText=date=>new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+    const groups={holidays:"Начало каникул",tasks:"Домашние задания",events:"События"};
+    const form=el("newItem");
+    function store(next){
+        try {localStorage.setItem(key,JSON.stringify(next));}
+        catch {alert("Браузер не разрешил сохранить записи.");return;}
+        items=next;
+        summary();
+        entries();
+    }
+    function entries(){
+        el("entries").replaceChildren();
+        for(const item of items.filter(i=>i.type===current)){
+            const line=document.createElement("div");
+            const remove=document.createElement("button");
+            remove.textContent=current==="tasks"?"Выполнено":"Удалить";
+            remove.onclick=()=>store(items.filter(i=>i!==item));
+            line.append(dateText(item.date)+" "+item.note,remove);
+            el("entries").append(line);
+        }
+    }
+    function summary(){
+        el("dv-tasks").textContent=items.filter(i=>i.type==="tasks").length;
+        const event=items.find(i=>i.type==="events" && i.date>=today());
+        el("eventLabel").textContent=event?dateText(event.date)+" · "+event.note:"Событий нет";
+        const holiday=items.find(i=>i.type==="holidays");
+        const days=holiday?(Date.parse(holiday.date)-Date.parse(today()))/86400000:-1;
+        const unit=({one:"день",few:"дня",many:"дней"})[new Intl.PluralRules("ru").select(days)];
+        el("holidayLabel").innerHTML=days<0?"Указать дату каникул":days===0?"Сегодня начинаются каникулы":`До каникул <b>${days} ${unit}</b>`;
+    }
+    form.onsubmit=e=>{
+        e.preventDefault();
+        const note=form.elements.note.value.trim();
+        if(current!=="holidays" && !note) return;
+        const next=items.filter(i=>current!=="holidays" || i.type!==current);
+        next.push({type:current,date:form.elements.date.value,note});
+        store(next.sort((a,b)=>a.date.localeCompare(b.date)));
+        form.elements.note.value="";
+        if(current==="holidays") openPanel("overview");
+    };
+    function period(id){
+        const titles={today:"Расписание на сегодня",tomorrow:"Расписание на завтра",all:"Все уроки"};
+        el("planTitle").textContent=titles[id];
+        for(const btn of root.querySelectorAll("[data-period]")){
+            btn.setAttribute("aria-pressed",btn.dataset.period===id);
+            el("dv-"+btn.dataset.period).hidden=btn.dataset.period!==id;
+        }
+    }
+    function openPanel(id){
+        if(id==="menu") return document.getElementById("catalogButton").click();
+        current=id;
+        for(const section of root.querySelectorAll(":scope > section")){
+            section.hidden=!(section.id===id || (id==="overview" && section.id==="plan") || (groups[id] && section.id==="planner"));
+        }
+        for(const btn of root.querySelectorAll("nav button")) btn.setAttribute("aria-current",btn.dataset.go===(groups[id]?"tasks":id)?"page":"false");
+        if(groups[id]){
+            el("plannerTitle").textContent=groups[id];
+            el("itemLabel").hidden=form.elements.note.disabled=id==="holidays";
+            form.reset();
+            form.elements.date.min=id==="holidays"?today():"";
+            form.elements.date.value=today();
+            entries();
+        }
+        period("today");
+        window.scrollTo(0,0);
+    }
+    root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openPanel(b.dataset.go));
+    root.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>period(b.dataset.period));
+    openPanel("overview");
+    function update(){
+        summary();
+        DiaryDashboard.paint({lessons:{rows:getRows()}});
+    }
+    clearInterval(diaryTimer);
+    diaryTimer=setInterval(()=>{
+        if(!root.isConnected) return clearInterval(diaryTimer);
+        update();
+        document.dispatchEvent(new Event("diary-minute"));
+    },60000);
+    return update;
+}

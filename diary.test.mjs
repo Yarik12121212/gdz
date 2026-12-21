@@ -78,3 +78,14 @@ test('mixed attendance and grade cells preserve both independently',()=>{
     assert.deepEqual(grades[0].entries.map(x=>x.mark),['5','4']);
     assert.deepEqual(grades[0].attendance.map(x=>x.mark),['Н','Б']);
 });
+
+import './diary/extension/dashboard.js';
+test('diary uses dated lessons before a weekday template',()=>{
+    const monday={day:"Пн",no:"1"}, special={day:"2026-12-21",no:"2"};
+    assert.deepEqual(DiaryDashboard.daily([monday,special],"2026-12-21"),[special]);
+    assert.deepEqual(DiaryDashboard.daily([monday,special],"2026-12-28"),[monday]);
+});
+test('diary counts absences separately from late arrivals and averages numeric marks',()=>{
+    assert.deepEqual(DiaryDashboard.stats([{entries:[{mark:"5"},{mark:"4+"}],attendance:[{mark:"Н"},{mark:"ОП"}]}]),[2,1,"4,50"]);
+    assert.deepEqual(DiaryDashboard.stats([]),[0,0,"–"]);
+});

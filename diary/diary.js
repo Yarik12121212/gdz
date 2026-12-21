@@ -36,15 +36,15 @@
         document.getElementById("pageTitle").textContent="Электронный дневник";
         root.innerHTML=`
         <div class="diary">
+          <section id="options" hidden><h2>Подключение дневника</h2>
           <section class="portal">
             <div><strong>Сетевой город. Образование</strong><p>Волгоградская область · sgo.volganet.ru</p></div>
             <a class="primary-button" href="https://sgo.volganet.ru/authorize/login" target="_blank" rel="noopener noreferrer">Войти в дневник ↗</a>
           </section>
           <p>Войди на официальном сайте и открой расписание или оценки. Логин и пароль остаются в «Сетевом городе».</p>
-          <div id="extensionDiary"></div>
           <details>
             <summary>Подключить расписание, оценки и посещаемость</summary>
-            <p>Скачай и распакуй <a href="./diary/Расписание.zip?v=21" download>дополнение для Chrome 2.1</a>. На компьютере открой <code>chrome://extensions</code>, включи режим разработчика, нажми «Загрузить распакованное расширение» и выбери папку с manifest.json. Обнови эту страницу.</p>
+            <p>Скачай и распакуй <a href="./diary/Расписание.zip?v=22" download>дополнение для Chrome 2.2</a>. На компьютере открой <code>chrome://extensions</code>, включи режим разработчика, нажми «Загрузить распакованное расширение» и выбери папку с manifest.json. Обнови эту страницу.</p>
             <p>Если дополнение уже установлено, замени файлы в его папке и нажми «Обновить» на карточке расширения.</p>
             <p>Открой личную таблицу на sgo.volganet.ru. Нажми значок дополнения, затем «Проверить открытую таблицу». Проверь данные и сохрани их. Повтори для второго раздела.</p>
             <p>На личном компьютере можно включить «Обновлять при посещении». Каждый день открывай нужные таблицы. Дополнение заменяет последнюю копию каждого раздела видимыми данными. Оно рассчитано на одного ученика. Удалить копии можно в меню дополнения.</p>
@@ -68,10 +68,13 @@
             <button class="primary-button" id="saveLessons">Сохранить</button>
             <button class="secondary-button" id="cancelLessons">Отмена</button>
           </section>
+          </section>
         </div>`;
         const el=id=>root.querySelector("#"+id);
         let pending=[];
+        const updateHome=mountDiary(root.querySelector(".diary"),()=>saved);
         function refresh(){
+            updateHome();
             render(el("savedLessons"),saved);
             el("diaryState").textContent=saved.length ? "Сохранённая копия · Без автоматического обновления" : "Расписание ещё не перенесено.";
             el("clearLessons").hidden=!saved.length;
@@ -112,7 +115,7 @@
             saved=[];
             refresh();
         };
-        el("scheduleImport").preview=rows=>{ refresh(); preview(rows); };
+        el("scheduleImport").preview=rows=>{ el("moreTab").click(); refresh(); preview(rows); };
         document.dispatchEvent(new Event("diary-ready"));
         refresh();
     };

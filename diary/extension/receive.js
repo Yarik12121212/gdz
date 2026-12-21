@@ -82,10 +82,14 @@
             root=slot.attachShadow({mode:"closed"});
         }
         const data=await chrome.storage.local.get(["lessons","grades","enabled"]);
-        if (slot===host && slot.isConnected) render(root,data);
+        if (slot===host && slot.isConnected) {
+            render(root,data);
+            DiaryDashboard.paint(data,true);
+        }
     }
     chrome.storage.onChanged.addListener(refresh);
     window.addEventListener("hashchange",()=>setTimeout(refresh,0));
     document.addEventListener("diary-ready",refresh);
+    document.addEventListener("diary-minute",refresh);
     refresh();
 })();
