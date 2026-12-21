@@ -1,12 +1,16 @@
 (() => {
     if (globalThis.diaryWatcher) return;
-    let timer, last;
+    let timer, last, lastVisit=0;
     async function read() {
         if (document.hidden || !chrome.runtime?.id) return;
         try {
             if (!(await chrome.storage.local.get("enabled")).enabled) return;
-            const data=DiaryTables.collect();
+            const data=DiaryTables.collect(document,true);
             if (!data) return;
+            if(Date.now()-lastVisit>300000 && document.querySelector("a,button,[role=menuitem]")){
+                lastVisit=Date.now();
+                chrome.runtime.sendMessage({type:"diary-visit"}).catch(()=>{});
+            }
             const fingerprint=JSON.stringify(data);
             if (fingerprint===last) return;
             if (await DiaryStore.save(data,true)) last=fingerprint;

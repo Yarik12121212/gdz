@@ -9,7 +9,7 @@ globalThis.DiaryStore = {
         if (automatic) {
             const saved=await chrome.storage.local.get(["enabled","grades","lessons"]);
             if (!saved.enabled) return false;
-            // The watcher does not request homework. Retain the last explicit
+            // Retain the last available homework from a previous
             // scan for matching lessons and days outside the current view.
             if(updates.lessons && saved.lessons?.rows.some(r=>r.homework)){
                 const key=r=>JSON.stringify([r.day,r.no,r.title]);
@@ -17,7 +17,7 @@ globalThis.DiaryStore = {
                 const days=new Set(updates.lessons.rows.map(r=>r.day));
                 for(const row of updates.lessons.rows){
                     const homework=previous.get(key(row))?.homework;
-                    if(homework) row.homework=homework;
+                    if(homework && !row.homework) row.homework=homework;
                 }
                 const other=saved.lessons.rows.filter(r=>!days.has(r.day));
                 if(other.length+updates.lessons.rows.length<=2000) updates.lessons.rows.push(...other);

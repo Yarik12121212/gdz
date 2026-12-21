@@ -31,10 +31,11 @@ el("scan").onclick=async()=>{
     controls.forEach(button=>button.disabled=true);
     try {
         if(!await chrome.permissions.request(permission)) return notify("Для общего сканирования нужен доступ к sgo.volganet.ru. Можно проверить одну вкладку.");
-        const {pages,checked,failed,generated,manual}=await DiaryScan.scan(notify);
+        const run=()=>DiaryScan.scan(notify);
+        const {pages,checked,failed,generated,manual}=await (navigator.locks?navigator.locks.request("diary-scan",run):run());
         if(!checked) return notify("Сначала открой «Сетевой город» и войди в свой дневник.");
-        if(!pages.length && manual) return notify("Автоматически получить таблицу не удалось. Выбери ученика и период, нажми «Сформировать» и повтори проверку.");
-        if(!pages.length) return notify("Проверено страниц: "+checked+". Открой неделю дневника и сформируй отчёт об успеваемости, затем повтори.");
+        if(!pages.length && manual) return notify("В личном отчёте не появилась таблица. Проверь, выбран ли период и один ученик. Если таблица открылась в новом окне, повтори сканирование.");
+        if(!pages.length) return notify("Проверено страниц: "+checked+". Таблиц нет. Открой «Отчёт об успеваемости и посещаемости ученика» и повтори сканирование.");
         const result=DiaryScan.combine(pages);
         const saved=await chrome.storage.local.get("grades");
         const full=result.grades.some(row=>row.columns);
@@ -72,6 +73,8 @@ el("read").onclick=async()=>{
         notify("Проверяю открытую страницу…");
         const result=await DiaryScan.read(target.tabId,notify);
         if (!result) return notify("Заверши вход на официальном сайте и открой таблицу.");
+        if(result.paths?.some(p=>p.kind==="full" || p.kind==="marks") && !result.grades.length)
+            return notify("Открыт список отчётов. Нажми «Сканировать все разделы», чтобы дополнение само открыло отчёт ученика.");
         if(result.manual && !result.grades.length && !result.lessons.length)
             return notify("Проверь ученика и период. Нажми «Сформировать» вручную и повтори проверку.");
         preview(result);
@@ -117,7 +120,7 @@ async function unregister(){
     }
 }
 async function disable(){
-    await chrome.storage.local.set({enabled:false});
+    await chrome.storage.local.set({enabled:false,lastPass:0});
     await unregister();
     await chrome.permissions.remove(permission);
 }
@@ -134,7 +137,7 @@ auto.onchange=async()=>{
             await chrome.storage.local.set({enabled:true});
             const target=await active();
             if (target) await chrome.scripting.executeScript({target,files:js});
-            notify("Открывай расписание и оценки в «Сетевом городе» для обновления. Уже открытые вкладки можно перезагрузить.");
+            notify("Общий сбор включён. Открой «Сетевой город» для обновления дневника.");
         } else notify("Без разрешения доступен ручной перенос.");
     } catch {
         await disable().catch(()=>{});

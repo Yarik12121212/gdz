@@ -1,4 +1,4 @@
-// One user-initiated pass, restricted to personal school sections.
+// One manual or opted-in pass, restricted to personal school sections.
 globalThis.DiaryScan=(()=>{
     const origin="https://sgo.volganet.ru";
     function route(link){
@@ -44,20 +44,62 @@ globalThis.DiaryScan=(()=>{
         }
         return {lessons:[...lessons.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.no-b.no),grades:[...subjects.values()]};
     }
+    // Runs in the isolated world. Only collect navigation to school records.
+    // For JavaScript menus, replay the named steps in a temporary tab.
+    function sections(openKind){
+        if(location.origin!=="https://sgo.volganet.ru") return null;
+        const found=new Map();
+        function walk(doc){
+            if(!doc?.body || doc.location.origin!==location.origin ||
+                /login|authorize|password/i.test(doc.location.pathname+doc.location.hash) ||
+                doc.querySelector('input[type=password],input[autocomplete="one-time-code"]')) return;
+            for(const f of doc.querySelectorAll("iframe,frame")) if(f.getClientRects().length) walk(f.contentDocument);
+            for(const a of doc.querySelectorAll('a,button,[role=link],[role=menuitem],[role=tab],[onclick]')){
+                if(!a.getClientRects().length || a.closest('[hidden],[inert],[aria-disabled=true],[download],article[contenteditable]') || a.matches(":disabled")) continue;
+                const text=(a.innerText||a.getAttribute("aria-label")||"").trim().toLowerCase().replaceAll("ё","е").replace(/\s+/g," ");
+                const kind=/^отчет об успеваемости и посещаемости (ученика|учащегося)$/.test(text)?"full":
+                    /^отчет об успеваемости (ученика|учащегося)$/.test(text)?"marks":
+                    /^(мой |электронный )?дневник$/.test(text)?"diary":
+                    /^расписание( занятий| уроков)?$/.test(text)?"schedule":
+                    text==="отчеты"?"reports":null;
+                if(!kind || found.has(kind)) continue;
+                const href=a.getAttribute("href")?.trim()||"";
+                let url="";
+                if(href && href!=="#" && !/^javascript:/i.test(href)){
+                    try {
+                        const link=new URL(href,doc.baseURI);
+                        if(link.origin!==location.origin || link.username || link.password ||
+                           /logout|login|delete|export|download|password|token|redirect|classlist|studentid|pupilid/i.test(decodeURIComponent(link.href))) continue;
+                        if(link.href!==doc.location.href) url=link.href;
+                    } catch {continue;}
+                }
+                if(a.matches("button") && a.type==="submit" && a.form) continue;
+                found.set(kind,{a,url});
+            }
+        }
+        walk(document);
+        if(openKind){
+            const entry=found.get(openKind);
+            if(!entry || entry.a.target==="_blank") return false;
+            entry.a.click();
+            return true;
+        }
+        const data=DiaryTables.collect(document,true);
+        if(!data) return null;
+        const paths=[];
+        for(const [kind,{url}] of found){
+            if(kind==="marks" && found.has("full")) continue;
+            paths.push({kind,url});
+        }
+        return {...data,paths,links:[],hasForm:/сформировать/i.test(document.body.innerText)};
+    }
     async function inspect(tabId){
         const target={tabId};
         await chrome.scripting.executeScript({target,files:["schedule.js","grades.js"]});
-        const [response]=await chrome.scripting.executeScript({target,func:()=>{
-            const data=DiaryTables.collect(document,true);
-            if(!data) return null;
-            const links=[...document.querySelectorAll("nav a[href],header a[href],[role=navigation] a[href],[role=menu] a[href],.menu a[href],#menu a[href]")]
-                .filter(a=>/^(?:мой )?(?:электронный дневник|дневник|расписание(?: занятий| уроков)?|отч[её]ты|оценки|посещаемость|успеваемость)$/i.test(a.innerText.trim()))
-                .map(a=>a.href).filter(href=>href.startsWith(location.origin+"/"));
-            return {...data,links};
-        }});
+        const [response]=await chrome.scripting.executeScript({target,func:sections});
         return response?.result;
     }
-    // Runs only during a manual scan, in the portal's isolated content world.
+    // Runs during the scan, in the portal's isolated content world.
     function generate(){
         if(location.origin!=="https://sgo.volganet.ru") return "skip";
         const visible=e=>e.getClientRects().length && e.ownerDocument.defaultView.getComputedStyle(e).visibility==="visible";
@@ -99,7 +141,7 @@ globalThis.DiaryScan=(()=>{
             !(topic.test(context)||/успеваемост|посещаемост|расписание уроков/i.test(body))) return "manual";
         if(button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert],[aria-busy=true]") ||
             fields.some(f=>f.matches(":invalid,[aria-invalid=true]") || (f.tagName==="SELECT" &&
-                (f.multiple || /^(выбер|не выбран|все |весь класс)/i.test(f.selectedOptions[0]?.textContent.trim()||""))))) return "manual";
+                (f.multiple || /^(выбер|не выбран|все (?:ученики|учащиеся|обучающиеся|классы)|весь класс)/i.test(f.selectedOptions[0]?.textContent.trim()||""))))) return "manual";
         if(button.hasAttribute("download") || /pdf|export|print/i.test([button.title,button.getAttribute("aria-label"),button.getAttribute("href")].join(" "))) return "manual";
         const dest=button.getAttribute("formaction") || button.getAttribute("href") || form?.getAttribute("action") || "";
         const target=button.formTarget || button.target || form?.target;
@@ -114,7 +156,9 @@ globalThis.DiaryScan=(()=>{
         let readyAt, clicked=false, manual=false, last, stable;
         while(Date.now()<deadline){
             const tab=await chrome.tabs.get(id);
-            if(tab.discarded || tab.frozen || (tab.url && !tab.url.startsWith(origin+"/"))) return;
+            if(tab.discarded || tab.frozen) return;
+            if(tab.url==="about:blank"){await wait(300);continue;}
+            if(tab.url && !tab.url.startsWith(origin+"/")) return;
             if(tab.status==="complete"){
                 readyAt??=Date.now();
                 let result;
@@ -126,6 +170,7 @@ globalThis.DiaryScan=(()=>{
                 }
                 if(!result) return;
                 last=result;
+                if(result.paths?.some(p=>p.kind==="full") && !result.grades.length && !clicked && !result.hasForm) return result;
                 if(result.lessons.length || result.grades.length){
                     if(!clicked) return result;
                     const snapshot=JSON.stringify([result.lessons,result.grades]);
@@ -147,37 +192,79 @@ globalThis.DiaryScan=(()=>{
         }
         if(last) return {...last,manual:true};
     }
-    async function scan(progress){
+    async function follow(id,steps){
+        for(const step of steps){
+            const deadline=Date.now()+7000;
+            let clicked=false, reopened=false;
+            while(Date.now()<deadline){
+                const tab=await chrome.tabs.get(id);
+                if(tab.active || (tab.url && tab.url!=="about:blank" && !tab.url.startsWith(origin+"/"))) return false;
+                if(tab.status==="complete" && tab.url?.startsWith(origin+"/")){
+                    const [reply]=await chrome.scripting.executeScript({target:{tabId:id},func:sections,args:[step]});
+                    if(reply?.result===true){clicked=true;break;}
+                    // Reopening a portal shell may restore its home view.
+                    if(!reopened && steps.length===1 && ["full","marks"].includes(step) && Date.now()>deadline-5500){
+                        reopened=true;
+                        await chrome.scripting.executeScript({target:{tabId:id},func:sections,args:["reports"]});
+                    }
+                }
+                await wait(350);
+            }
+            if(!clicked) return false;
+            await wait(600);
+        }
+        return true;
+    }
+    async function scan(progress=()=>{}){
         const tabs=await chrome.tabs.query({url:origin+"/*"});
-        const visited=new Set(tabs.map(t=>t.url)), queue=new Set(), pages=[];
+        const visited=new Set(tabs.map(t=>t.url)), queue=new Map(), pages=[];
+        const done=new Set();
         let failed=0, checked=0, generated=0, manual=0;
-        async function visit(id){
+        async function visit(id,source){
             progress("Проверяю раздел "+(++checked)+"… Не закрывай окно дополнения.");
             try{
                 const data=await read(id,progress);
                 if(!data){failed++;return;}
                 if(data.generated) generated++;
                 if(data.manual) manual++;
-                for(const url of data.links) if(route(url) && !visited.has(url)) queue.add(url);
                 if(data.lessons.length || data.grades.length) pages.push(data);
+                if(data.grades.some(row=>row.columns)) done.add("full");
+                if(data.lessons.some(row=>row.homework)) done.add("diary");
+                if(source.kind) done.add(source.kind);
+                for(const path of data.paths||[]){
+                    const {kind,url}=path;
+                    if(done.has(kind) || (url && visited.has(url))) continue;
+                    if(url && route(url)) queue.set(kind,{kind,url,steps:[]});
+                    else if(!queue.has(kind) && source.steps.length<2 && source.url?.startsWith(origin+"/")){
+                        queue.set(kind,{kind,url:source.url,steps:[...source.steps,kind]});
+                    }
+                }
+                for(const url of data.links||[]) if(route(url) && !visited.has(url)) queue.set(url,{kind:url,url,steps:[]});
             } catch {failed++;}
         }
-        await Promise.all(tabs.map(t=>visit(t.id)));
-        // Follow direct navigation links with the existing student and period.
-        for(const url of [...queue].slice(0,5)){
+        await Promise.all(tabs.map(t=>visit(t.id,{url:t.url,steps:[]})));
+        // A report directory can add new work while the queue is running.
+        for(let i=0;queue.size && i<10;i++){
+            const item=queue.get("full")||queue.get("reports")||queue.values().next().value;
+            const {kind,url,steps}=item;
+            queue.delete(kind);
+            if(done.has(kind) || (kind==="marks" && done.has("full")) || (!steps.length && visited.has(url))) continue;
+            done.add(kind);
+            if(!steps.length) visited.add(url);
             let tab;
             try {
                 tab=await chrome.tabs.create({url,active:false});
-                await visit(tab.id);
+                if(steps.length && !await follow(tab.id,steps)){failed++;continue;}
+                await visit(tab.id,item);
             } catch {failed++;}
             finally {
                 if(tab){
                     const current=await chrome.tabs.get(tab.id).catch(()=>null);
-                    if(current && !current.active && current.url===url) await chrome.tabs.remove(tab.id).catch(()=>{});
+                    if(current && !current.active && current.url?.startsWith(origin+"/")) await chrome.tabs.remove(tab.id).catch(()=>{});
                 }
             }
         }
         return {pages,checked,failed,generated,manual};
     }
-    return {scan,combine,route,read,generate};
+    return {scan,combine,route,read,generate,sections};
 })();

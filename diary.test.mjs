@@ -163,3 +163,24 @@ test('manual scan generates only once and waits for stable report data',async t=
     await DiaryScan.read(1);
     assert.equal(clicks,1);
 });
+
+test('scan follows a personal report discovered inside the reports directory',async t=>{
+    const base="https://sgo.volganet.ru";
+    const tabs=[{id:1,url:base+"/home",status:"complete"}];
+    const closed=[];
+    globalThis.chrome={tabs:{
+        query:async()=>tabs.slice(),get:async id=>tabs[id-1],
+        create:async options=>{const tab={...options,id:tabs.length+1,status:"complete"};tabs.push(tab);return tab},
+        remove:async id=>closed.push(id)
+    },scripting:{executeScript:async ({target,func})=>{
+        if(!func) return [];
+        const id=target.tabId;
+        const paths=id===1?[{kind:"reports",url:base+"/reports"}]:[{kind:"full",url:base+"/reports/term"}];
+        return [{result:{paths,lessons:id===1?[{title:"Урок"}]:[],grades:id===3?[{title:"Химия",entries:[]}]:[]}}];
+    }}};
+    t.after(()=>delete globalThis.chrome);
+    const scan=await DiaryScan.scan();
+    assert.equal(scan.checked,3);
+    assert.deepEqual(closed,[2,3]);
+    assert.equal(DiaryScan.combine(scan.pages).grades[0].title,"Химия");
+});
