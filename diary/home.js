@@ -27,6 +27,7 @@ function mountDiary(root,getRows) {
         <button class="holiday" data-go="holidays">${icon("sun")}<span id="holidayLabel"></span></button>
       </div>
       <section id="overview">
+        <button class="phone-link" data-go="options">Сетевой город · Перенести данные</button>
         <div class="metrics">
           ${card("count","Уроков сегодня","book","plan")}
           ${card("tasks","Домашние задания","file","tasks","")}
@@ -43,7 +44,7 @@ function mountDiary(root,getRows) {
         <button class="d-link" data-go="options">Настроить расписание</button>
       </section>
       <section hidden id="reports"><h2>Отчёты</h2><button class="d-link" data-go="options">Подключить «Сетевой город»</button>
-        <p>Открой «Сетевой город» для одного ученика. В дополнении 2.9 нажми «Сканировать все разделы» и сохрани результат.</p>
+        <p>На телефоне открой «Ещё» и вставь таблицу или загрузи файл. На компьютере можно использовать расширение.</p>
         <svg style="position:absolute;width:0;height:0" aria-hidden="true">
           <filter id="diaryLegacyInk" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
             <feColorMatrix type="luminanceToAlpha"/>
@@ -89,8 +90,8 @@ function mountDiary(root,getRows) {
         });
     }
     function showFile(text){
-        const rows=DiaryTables.parse(text.split(/\r?\n/).map(line=>line.split("\t"))).grades;
-        if(!rows.length || !rows[0].columns || rows.length>150) throw Error();
+        const rows=Array.isArray(text)?text:DiaryTables.parse(text.split(/\r?\n/).map(line=>line.split("\t"))).grades;
+        if(!rows.length || rows.length>150) throw Error();
         const title=document.createElement("h2");
         title.textContent="Личный отчёт · "+rows.length+" предметов";
         el("fileTable").replaceChildren(title,DiaryReport.view(rows));
@@ -100,7 +101,7 @@ function mountDiary(root,getRows) {
     }
     try {
         const text=localStorage.getItem(reportKey);
-        if(text) showFile(text);
+        if(text) showFile(text.startsWith("[")?JSON.parse(text):text);
     } catch {}
     el("reportFile").onchange=async e=>{
         const file=e.target.files[0];
@@ -150,7 +151,7 @@ function mountDiary(root,getRows) {
         }
     }
     function summary(){
-        const count=items.filter(i=>i.type==="tasks").length;
+        const count=items.filter(i=>i.type==="tasks").length+getRows().filter(r=>r.homework).length;
         if(el("dv-tasks").textContent!==String(count)){
             el("dv-tasks").textContent=count;
             document.dispatchEvent(new Event("diary-task-change"));
@@ -205,8 +206,15 @@ function mountDiary(root,getRows) {
     openPanel("overview");
     function update(){
         summary();
+        el("dv-schoolTasks").replaceChildren();
+        for(const row of getRows().filter(r=>r.homework)){
+            const line=document.createElement("p");
+            line.textContent=[row.day,row.title,row.homework].join(" · ");
+            el("dv-schoolTasks").append(line);
+        }
         DiaryDashboard.paint({lessons:{rows:getRows()}});
     }
+    update.report=showFile;
     clearInterval(diaryTimer);
     diaryTimer=setInterval(()=>{
         if(!root.isConnected) return clearInterval(diaryTimer);

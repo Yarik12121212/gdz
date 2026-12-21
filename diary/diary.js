@@ -42,9 +42,20 @@
             <a class="primary-button" href="https://sgo.volganet.ru/authorize/login" target="_blank" rel="noopener noreferrer">Войти в дневник ↗</a>
           </section>
           <p>Войди на официальном сайте и открой расписание или оценки. Логин и пароль остаются в «Сетевом городе».</p>
+          <section class="phone-import">
+            <h2>Перенос на телефон</h2>
+            <p>Скопируй из «Сетевого города» таблицу одного ученика вместе с датами и заголовками. Вставь её ниже. Если столбцы потерялись, выбери файл iivanych.json из меню расширения на компьютере.</p>
+            <textarea id="phoneText" rows="3" maxlength="250000" aria-label="Таблица из Сетевого города" placeholder="Вставь дневник, расписание или отчёт"></textarea>
+            <button type="button" class="d-action" id="phoneRead">Проверить таблицу</button>
+            <label>Или загрузить файл<input type="file" id="phoneFile" accept=".json,.tsv,.txt,.csv"></label>
+            <p id="phoneStatus" role="status"></p>
+            <div id="phonePreview"></div>
+            <button class="d-action" id="phoneSave" hidden>Сохранить на устройстве</button>
+            <p>Копия хранится в этом браузере. Для обновления повтори перенос. На общем устройстве не сохраняй личные данные.</p>
+          </section>
           <details>
-            <summary>Подключить расписание, оценки и посещаемость</summary>
-            <p>Скачай и распакуй <a href="./diary/Расписание.zip?v=29" download>дополнение для Chrome 2.9</a>. На компьютере открой <code>chrome://extensions</code>, включи режим разработчика, нажми «Загрузить распакованное расширение» и выбери папку с manifest.json. Обнови эту страницу.</p>
+            <summary>Расширение для компьютера</summary>
+            <p>Скачай и распакуй <a href="./diary/Расписание.zip?v=210" download>дополнение для Chrome 2.10</a>. На компьютере открой <code>chrome://extensions</code>, включи режим разработчика, нажми «Загрузить распакованное расширение» и выбери папку с manifest.json. Обнови эту страницу.</p>
             <p>Если дополнение уже установлено, замени файлы в его папке и нажми «Обновить» на карточке расширения.</p>
             <p>Войди на sgo.volganet.ru и оставь открытыми страницы одного ученика. Нажми «Сканировать все разделы» в дополнении. Дождись проверки вкладок и ссылок меню, проверь результат и сохрани его один раз.</p>
             <p>На личном компьютере можно включить «Обновлять при посещении». При посещении портала дополнение проверит вкладки, дневник, расписание и доступные личные отчёты. Дополнение заменяет последнюю копию каждого раздела видимыми данными. Оно рассчитано на одного ученика. Удалить копии можно в меню дополнения.</p>
@@ -73,6 +84,70 @@
         const el=id=>root.querySelector("#"+id);
         let pending=[];
         const updateHome=mountDiary(root.querySelector(".diary"),()=>saved);
+        let mobile;
+        const status=el("phoneStatus"), box=el("phonePreview");
+        function resetPhone(){
+            mobile=null;
+            box.replaceChildren();
+            el("phoneSave").hidden=true;
+            status.textContent="";
+        }
+        function checkPhone(text){
+            resetPhone();
+            try{
+                const data=PhoneDiary.parse(text);
+                if(!data.lessons.every(valid)) throw Error();
+                if(data.lessons.length){
+                    const list=document.createElement("div");
+                    list.className="lessons";
+                    render(list,data.lessons);
+                    box.append(list);
+                }
+                if(data.grades.length) box.append(DiaryReport.view(data.grades));
+                status.textContent="Уроков "+data.lessons.length+" · Строк с оценками и посещаемостью "+data.grades.length+". Сохранение заменит "+[data.lessons.length?"расписание показанных дней":"",data.grades.length?"личный отчёт":""].filter(Boolean).join(" и ")+".";
+                mobile=data;
+                el("phoneSave").hidden=false;
+            } catch {status.textContent="Не удалось прочитать данные. Проверь заголовки и столбцы или выбери файл из расширения.";}
+        }
+        el("phoneText").oninput=resetPhone;
+        el("phoneRead").onclick=()=>checkPhone(el("phoneText").value);
+        el("phoneFile").onchange=async e=>{
+            const file=e.target.files[0];
+            if(!file) return;
+            resetPhone();
+            e.target.value="";
+            el("phoneText").value="";
+            try{
+                if(file.size>5000000) throw Error();
+                checkPhone(await file.text());
+            } catch {status.textContent="Не удалось открыть файл. Максимальный размер 5 МБ.";}
+        };
+        el("phoneSave").onclick=()=>{
+            if(!mobile) return;
+            const {lessons,grades}=mobile;
+            const dates=new Set(lessons.map(row=>row.day));
+            const merged=saved.filter(row=>!dates.has(row.day)).concat(lessons);
+            const reportKey="iivanychTermReport";
+            try{
+                const previous=localStorage.getItem(reportKey);
+                if(grades.length) localStorage.setItem(reportKey,JSON.stringify(grades));
+                try {if(lessons.length) localStorage.setItem(key,JSON.stringify(merged));}
+                catch(error){
+                    if(grades.length){
+                        if(previous===null) localStorage.removeItem(reportKey);
+                        else localStorage.setItem(reportKey,previous);
+                    }
+                    throw error;
+                }
+            } catch {status.textContent="Не удалось сохранить данные. Проверь свободное место в браузере.";return;}
+            saved=merged;
+            if(grades.length) updateHome.report(grades);
+            refresh();
+            resetPhone();
+            el("phoneText").value="";
+            root.querySelector(grades.length?".m-grades":".m-count").click();
+            if(!grades.length) root.querySelector('[data-period="all"]').click();
+        };
         function refresh(){
             updateHome();
             render(el("savedLessons"),saved);

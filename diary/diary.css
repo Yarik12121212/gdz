@@ -103,3 +103,16 @@ body.diary-page { background:var(--background); }
     --note:#fff; --success:#fff; --warning:#fff; --danger:#fff;
     background:var(--card); display:flow-root; clip-path:inset(0); filter:url(#diaryLegacyInk);
 }
+.diary .phone-import { margin-block:18px; padding:16px; background:var(--stripe); border-radius:12px; }
+.phone-import textarea { font-size:16px; border-radius:8px; }
+.phone-import label { display:block; font-weight:bold; }
+.phone-import button { margin:12px 0; width:100%; min-height:46px; }
+.phone-import input { max-width:100%; font-size:14px; }
+#phonePreview { max-height:45vh; overflow:auto; }
+.diary .phone-link { display:none; }
+@media(max-width:819px){
+    .diary .phone-link { display:block; width:100%; background:var(--panel); color:var(--diary-link); font-weight:bold; min-height:46px; border-radius:10px; margin-bottom:12px; }
+    .diary #options { padding:12px; }
+    .diary .phone-import { padding:10px; }
+    .diary-nav button { min-width:0; }
+}

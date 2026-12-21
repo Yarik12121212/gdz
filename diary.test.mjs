@@ -195,3 +195,10 @@ test('report marks 3 and standalone dots red without counting dots as grades',()
     assert.deepEqual(grades[0].entries.map(x=>x.mark),['3','.','5']);
     assert.deepEqual(DiaryDashboard.stats(grades),[2,0,'4,00']);
 });
+import './diary/mobile.js';
+test('phone import reads a weekly diary with homework and a grade',()=>{
+    const data=PhoneDiary.parse("Среда, 23 декабря 2026 г.\nУРОК\tДОМАШНЕЕ ЗАДАНИЕ\tОЦЕНКА\n1 Физика 08:00 - 08:40\t§ 5\t4");
+    assert.equal(data.lessons[0].homework,"§ 5");
+    assert.equal(data.grades[0].entries[0].mark,"4");
+    assert.throws(()=>PhoneDiary.parse('{"format":"unknown"}'));
+});

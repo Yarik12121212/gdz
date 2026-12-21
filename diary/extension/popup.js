@@ -154,5 +154,15 @@ el("clear").onclick=async()=>{
         await status();
     } catch { notify("Не удалось завершить удаление. Проверь разрешения дополнения."); }
 };
+el("phone").onclick=async()=>{
+    const data=await chrome.storage.local.get(["lessons","grades"]);
+    if(!data.lessons && !data.grades) return notify("Сначала сохрани таблицы из «Сетевого города».");
+    const payload={format:"iivanych-1",lessons:data.lessons?.rows||[],grades:data.grades?.rows||[]};
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:"application/json"}));
+    link.download="iivanych.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
 chrome.storage.onChanged.addListener(status);
 status();

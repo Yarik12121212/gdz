@@ -34,7 +34,7 @@ globalThis.DiaryWeek = (() => {
         return {entries,attendance};
     }
     // A copied day may contain a vertical date followed by a three-column header.
-    function pasted(lines) {
+    function pasted(lines,includeTasks=false) {
         const lessons=[], grades=[];
         let day="", enabled=false;
         for (const row of lines) {
@@ -49,6 +49,7 @@ globalThis.DiaryWeek = (() => {
             if (!enabled || !day) continue;
             const item=lesson(day,cells[0] || "");
             if (!item) continue;
+            if(includeTasks && cells[1] && !/не предусмотрено|^нет$|^[-–—]$/i.test(cells[1])) item.homework=cells[1].slice(0,1200);
             lessons.push(item);
             const {entries,attendance}=values(cells[2] || "",day.split("-").reverse().join(".")+" · №"+item.no);
             if (entries.length || attendance.length) grades.push({title:item.title,entries,attendance,average:""});
