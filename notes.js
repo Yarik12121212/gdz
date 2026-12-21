@@ -214,8 +214,8 @@ const readerNotes = (() => {
         if (request || !editing) return;
         const revise = task === "revise";
         const passage = quote(editing);
-        if (!revise && passage.length > 3000) {
-            status.textContent = "Для разбора выдели отрывок до 3000 символов.";
+        if (!revise && passage.length > passageLimit) {
+            status.textContent = "Для разбора выдели отрывок до "+passageLimit.toLocaleString("ru-RU")+" символов.";
             status.scrollIntoView({block: "nearest"});
             return;
         }

@@ -61,7 +61,8 @@ async function rewriteAnswer(ai, {mode, answer, question}, headers, retry = fals
 }
 
 function readerTask(data) {
-    if (typeof data.quote !== "string" || !data.quote.trim() || data.quote.length > 3000) return null;
+    const limit = data.task === "book-question" || data.task === "analyze" ? 20000 : 3000;
+    if (typeof data.quote !== "string" || !data.quote.trim() || data.quote.length > limit) return null;
     const quote = data.quote.trim();
     if (data.task === "analyze") return { task: "analyze", quote };
     if (data.task === "book-question") {
@@ -167,13 +168,14 @@ export default {
                 const { done, value } = await reader.read();
                 if (done) break;
                 size += value.byteLength;
-                if (size > 16384) {
+                if (size > 131072) {
                     await reader.cancel();
                     return empty(413);
                 }
                 body += decoder.decode(value, { stream: true });
             }
             const data = JSON.parse(body + decoder.decode());
+            if (size > 16384 && !["book-question","analyze"].includes(data?.task)) return empty(413);
             if (data?.task === "rewrite") task = rewriteTask(data);
             else if (data?.task !== undefined) task = readerTask(data);
             else messages = readMessages(data);

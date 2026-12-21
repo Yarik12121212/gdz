@@ -13,6 +13,7 @@ const readerScroll = document.getElementById(
 const bookText = document.getElementById("bookText");
 
 const questionDialog=document.getElementById("bookQuestions");
+const passageLimit=20000;
 const questionInput=document.getElementById("bookQuestion");
 const questionAnswer=document.getElementById("bookAnswer");
 const questionButton=document.getElementById("askSubmit");
@@ -24,13 +25,15 @@ function showBookQuestion(target=null){
     else {
         const top=readerScroll.getBoundingClientRect().top;
         const index=Math.max(0,Array.from(bookText.children).findIndex(p=>p.getBoundingClientRect().bottom>top));
-        text=chapter.paragraphs.slice(index,index+120).join("\n");
+        text=chapter.paragraphs.slice(index).join("\n");
     }
     const source=[readingBook.author,readingBook.title,chapter.name].filter(Boolean).join(" · ").slice(0,300);
     document.getElementById("questionSource").textContent=source;
-    document.getElementById("questionQuote").textContent=text.trim().slice(0,3000);
+    text=text.trim();
+    const excerpt=text.slice(0,passageLimit).replace(/[\uD800-\uDBFF]$/,"");
+    document.getElementById("questionQuote").textContent=excerpt;
     questionDialog.querySelector("summary").textContent=(target?"Выделенный фрагмент":"С текущего места")+
-        (text.trim().length>3000?" · первые 3000 знаков":"");
+        (text.length>excerpt.length?" · первые ":" · ")+excerpt.length.toLocaleString("ru-RU")+" зн.";
     questionDialog.querySelector("details").open=false;
     questionAnswer.textContent="";
     questionInput.value="";

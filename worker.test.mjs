@@ -102,3 +102,19 @@ test("book questions use only the supplied passage and reject blank questions",a
     assert.equal((await ask(" ")).status,400);
     assert.deepEqual(await (await ask("Какая погода?")).json(),{answer:"Жарко."});
 });
+test("reader sends the end of 20,000 Cyrillic characters to both AI actions",async()=>{
+    const quote="Текст ".repeat(3331)+"Словно птица в";
+    assert.equal(quote.length,20000);
+    for(const task of ["book-question","analyze"]){
+        const data={task,quote,book:"Книга",question:"Какое сравнение в конце?"};
+        const response=await worker.fetch(new Request(url,{method:"POST",headers,body:JSON.stringify(data)}),{
+            CHAT_LIMIT:{limit:async()=>({success:true})},
+            AI:{run:async(_,params)=>{
+                assert.ok(params.messages[1].content.includes(quote));
+                return {response:"Сравнение | Словно птица | Прямое сравнение."};
+            }}
+        });
+        assert.equal(response.status,200);
+        assert.equal((await assist({...data,quote:quote+"а"})).status,400);
+    }
+});
