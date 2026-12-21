@@ -118,3 +118,13 @@ test("reader sends the end of 20,000 Cyrillic characters to both AI actions",asy
         assert.equal((await assist({...data,quote:quote+"а"})).status,400);
     }
 });
+
+test("social summaries can be expanded beyond the answer limit and edited again", async () => {
+    const task = {task: "rewrite", mode: "expand", summary: true, question: "Рынок", answer: "Обмен товарами. ".repeat(120).trim()};
+    const longer = task.answer + " Покупатели и продавцы.".repeat(60);
+    assert.deepEqual(await (await assist(task, longer)).json(), {answer: longer});
+    const next = {...task, answer: longer, mode: "shorten"};
+    assert.deepEqual(await (await assist(next, task.answer)).json(), {answer: task.answer});
+    assert.equal((await assist({...next, summary: false})).status, 400);
+    assert.equal((await assist({...next, answer: "а".repeat(5001)})).status, 400);
+});

@@ -163,20 +163,10 @@ const SocialStudy = (() => {
         const meta = el("small", "", number + "С. " + item.page + (example ? "  ·  Пример ответа" : ""));
         const heading = el("h3", "", item.question);
         const answer = el("p", "", item.answer);
-        const controls = el("div", "ss-actions");
-        const status = el("span");
-        status.setAttribute("role", "status");
-        const reset = el("button", "ss-reset", "Вернуть оригинал");
-        reset.hidden = true;
-        reset.onclick = () => {
-            answer.textContent = item.answer;
-            status.textContent = "";
-            reset.hidden = true;
-        };
-        card.append(meta, heading, answer, controls);
-        const foot = el("div", "ss-status");
-        foot.append(status, reset);
-        card.append(foot);
+        card.append(meta, heading, answer);
+        addEditor(card, endpoint, item.question, item.answer, text => {
+            answer.textContent = text ?? item.answer;
+        });
         if (item.links) {
             const sources = el("div", "ss-sources");
             for (const [label, url] of item.links) {
@@ -188,22 +178,41 @@ const SocialStudy = (() => {
             }
             card.append(sources);
         }
+        return card;
+    }
+
+    function addEditor(card, endpoint, question, original, render, summary = false) {
+        let current = original;
+        const controls = el("div", "ss-actions");
+        const status = el("span");
+        status.setAttribute("role", "status");
+        const reset = el("button", "ss-reset", "Вернуть оригинал");
+        reset.hidden = true;
+        reset.onclick = () => {
+            current = original;
+            render(null);
+            status.textContent = "";
+            reset.hidden = true;
+        };
+
+        const foot = el("div", "ss-status");
+        foot.append(status, reset);
+        card.append(controls, foot);
         for (const [mode, label, sign] of modes) {
             const button = el("button", "", label);
             const icon = el("span", "", sign);
             icon.setAttribute("aria-hidden", "true");
             button.prepend(icon);
             button.onclick = async () => {
-                const current = answer.textContent;
-                const buttons = card.querySelectorAll("button");
+                const buttons = [...controls.children, reset];
                 buttons.forEach(b => b.disabled = true);
-                status.textContent = "ИИВАНЫЧ готовит ответ…";
+                status.textContent = summary ? "ИИВАНЫЧ готовит пересказ…" : "ИИВАНЫЧ готовит ответ…";
                 try {
                     const response = await fetch(endpoint, {
                         method: "POST",
                         headers: {"Content-Type": "application/json"},
-                        body: JSON.stringify({task: "rewrite", mode, question: item.question, answer: current}),
-                        signal: AbortSignal.timeout(45000)
+                        body: JSON.stringify({task: "rewrite", mode, question, answer: current, summary}),
+                        signal: AbortSignal.timeout(summary ? 90000 : 45000)
                     });
                     if (!response.ok) {
                         status.textContent = response.status === 429 ? "Лимит запросов. Попробуйте через минуту."
@@ -213,7 +222,8 @@ const SocialStudy = (() => {
                     }
                     const result = await response.json();
                     if (typeof result.answer !== "string" || !result.answer.trim()) throw new Error();
-                    answer.textContent = result.answer;
+                    current = result.answer;
+                    render(current);
                     status.textContent = "Версия ИИ · Сверьте факты";
                     reset.hidden = false;
                 } catch {
@@ -224,7 +234,6 @@ const SocialStudy = (() => {
             };
             controls.append(button);
         }
-        return card;
     }
 
     function lesson(root, units, index, data, endpoint, at, query) {
@@ -264,12 +273,24 @@ const SocialStudy = (() => {
         }
         if (data.summary.length) {
             const summary = group("Краткий пересказ", "ss-summary");
-            for (const [i, part] of parts(data, unit).entries()) {
+            const sections = parts(data, unit);
+            const original = sections.map(part => part.title + "\n" + part.text).join("\n\n");
+            const version = el("p");
+            version.hidden = true;
+            const source = [];
+            addEditor(summary, endpoint, unit.title, original, text => {
+                source.forEach(node => node.hidden = text !== null);
+                version.textContent = text ?? "";
+                version.hidden = text === null;
+            }, true);
+            summary.append(version);
+            for (const [i, part] of sections.entries()) {
                 const h = el("h3", "", part.title);
                 if (i && i <= data.summary.length) h.append(el("small", "", "с. " + part.page));
                 targets.set("s" + i, h);
-                summary.append(h, el("p", "", part.text));
+                source.push(h, el("p", "", part.text));
             }
+            summary.append(...source);
         }
         const nav = el("nav", "ss-nav");
         if (index) nav.append(link(units[index - 1].id, "← Назад"));
