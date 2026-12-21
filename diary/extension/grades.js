@@ -1,7 +1,129 @@
+// The weekly diary places the date next to the grid, and the number, subject,
+// time and room in a single lesson cell. It can be rendered as tables or divs.
+globalThis.DiaryWeek = (() => {
+    const months="января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" ");
+    const stamp=new RegExp("(?:^|[^0-9])(\\d{1,2})\\s+("+months.join("|")+")\\s+(20\\d{2})","i");
+    const slot=/((?:[01]?\d|2[0-3]):[0-5]\d)\s*[-–—−]\s*((?:[01]?\d|2[0-3]):[0-5]\d)/;
+    const clean=text=>text.replace(/\s+/g," ").trim();
+    const visible=node=>node.getClientRects().length && getComputedStyle(node).visibility!=="hidden";
+    function date(text) {
+        const match=clean(text).match(stamp);
+        if (!match) return "";
+        return Schedule.day(match[1]+"."+(months.indexOf(match[2].toLowerCase())+1)+"."+match[3]);
+    }
+    function lesson(day, text) {
+        text=clean(text);
+        const match=slot.exec(text);
+        if (!day || !match) return;
+        const prefix=text.slice(0,match.index).trim().match(/^(\d{1,2})[.)]?\s*(.+)$/);
+        if (!prefix) return;
+        const [,no,title]=prefix;
+        if (+no>20 || title.length>100 || !/[а-яёa-z]/i.test(title) || /домашнее задание|@/i.test(title)) return;
+        const tail=text.slice(match.index+match[0].length).replace(/^[\s,;]+/,"");
+        const room=tail.match(/^(?:каб\.?\s*)?[а-яёa-z]?\d[\dа-яёa-z./–-]*(?:\s*\([^)]{1,20}\))?/i)?.[0] || "";
+        return {day,no,title,time:match[1]+"–"+match[2],room};
+    }
+    function values(text,label) {
+        const entries=[],attendance=[];
+        for (const token of text.toUpperCase().split(/[\s,;/|]+/)) {
+            if (/^[1-5][+−-]?$/.test(token)) entries.push({mark:token,label});
+            if (/^(Н|НБ|НП|УП|П|У|Б|О|ОП|БОЛ|УВ|ОТС|ОПОЗДАЛ|ОТСУТСТВОВАЛ)\.?$/.test(token)) {
+                attendance.push({mark:token,label});
+            }
+        }
+        return {entries,attendance};
+    }
+    // A copied day may contain a vertical date followed by a three-column header.
+    function pasted(lines) {
+        const lessons=[], grades=[];
+        let day="", enabled=false;
+        for (const row of lines) {
+            const cells=row.map(clean);
+            const stamp=cells.find(v=>date(v));
+            if (stamp) day=date(stamp);
+            if (stamp) cells.splice(cells.indexOf(stamp),1);
+            if (/^урок$/i.test(cells[0]) && /домашнее задание/i.test(cells[1])) {
+                enabled=true;
+                continue;
+            }
+            if (!enabled || !day) continue;
+            const item=lesson(day,cells[0] || "");
+            if (!item) continue;
+            lessons.push(item);
+            const {entries,attendance}=values(cells[2] || "",day.split("-").reverse().join(".")+" · №"+item.no);
+            if (entries.length || attendance.length) grades.push({title:item.title,entries,attendance,average:""});
+        }
+        return {lessons,grades};
+    }
+    // A row's column boundaries must be preserved even if the homework is empty.
+    function cells(row) {
+        return [...row.children].filter(visible).filter(c=>!date(c.innerText || ""));
+    }
+    function parse(doc) {
+        const lessons=[], grades=new Map(), seen=new Set();
+        const headers=[];
+        const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node=walker.currentNode;
+            if (/^урок$/i.test(node.textContent.trim()) && visible(node.parentElement)) headers.push(node.parentElement);
+        }
+        for (const header of headers) {
+            let row=header.parentElement;
+            while (row && row!==doc.body && !/домашнее\s+задание/i.test(row.innerText)) row=row.parentElement;
+            if (!row || row===doc.body) continue;
+            const labels=cells(row).map(c=>clean(c.innerText));
+            const lessonIndex=labels.findIndex(v=>/^урок$/i.test(v));
+            const markIndex=labels.findIndex(v=>/^(оценк[аи]|отметк[аи])/i.test(v));
+            if (lessonIndex<0 || markIndex<0) continue;
+            let block=row, day="";
+            while (block && block!==doc.body) {
+                const text=block.innerText;
+                if (slot.test(text) && date(text)) {
+                    const dates=new Set([...text.matchAll(new RegExp(stamp.source,"gi"))].map(m=>date(m[0])));
+                    if (dates.size===1) day=date(text);
+                    break;
+                }
+                block=block.parentElement;
+            }
+            if (!day) continue;
+            const table=row.closest("table");
+            const candidates=table && table.contains(header) && row.tagName==="TR"
+                ? [...table.rows] : block.querySelectorAll("tr,div,li,section,article,[role=row]");
+            for (const candidate of candidates) {
+                if (candidate===row || candidate.contains(row) || !visible(candidate) || candidate.children.length<2) continue;
+                const parts=cells(candidate);
+                const offset=parts.length-labels.length;
+                if (offset<0 || offset>1) continue;
+                let first=parts[lessonIndex].innerText;
+                if (offset && /^\d{1,2}$/.test(first.trim())) first+=" "+parts[lessonIndex+1].innerText;
+                const item=lesson(day,first);
+                if (!item) continue;
+                const id=JSON.stringify(item);
+                if (seen.has(id)) continue;
+                seen.add(id);
+                lessons.push(item);
+                const cell=parts[markIndex+offset];
+                const tokens=clean(cell.innerText) || cell.getAttribute("aria-label") || cell.title ||
+                    [...cell.querySelectorAll("img[alt],[aria-label],[title]")].map(el=>el.alt || el.getAttribute("aria-label") || el.title).join(" ");
+                const label=day.split("-").reverse().join(".")+" · №"+item.no;
+                const {entries,attendance}=values(tokens,label);
+                if (!entries.length && !attendance.length) continue;
+                if (!grades.has(item.title)) grades.set(item.title,{title:item.title,entries:[],attendance:[],average:""});
+                const grade=grades.get(item.title);
+                grade.entries.push(...entries);
+                grade.attendance.push(...attendance);
+            }
+        }
+        lessons.sort((a,b)=>a.day.localeCompare(b.day)||Number(a.no)-Number(b.no));
+        return {lessons,grades:[...grades.values()]};
+    }
+    return {date,lesson,values,parse,pasted};
+})();
+
 // Only recognise individual subject rows. Never import class lists or free-form notes.
 globalThis.DiaryTables = (() => {
-    const subject = /^(предмет|учебный предмет|название предмета|дисциплина)$/i;
-    const marks = /^(оценк[аи]|отметк[аи]|текущие (оценки|отметки)|баллы?)$/i;
+    const subject = /^(предметы?|учебны(?:й предмет|е предметы)|(?:название|наименование) предмета|дисциплина)$/i;
+    const marks = /^(оценк[аи]|отметк[аи]|текущие (оценки|отметки)|баллы?|посещаемость|(?:оценки|отметки) и посещаемость|посещаемость и (?:оценки|отметки))$/i;
     const date = /^\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?$/;
     const roster = /^(фио|ф\.\s*и\.\s*о\.|фамилия|ученик|учащийся|обучающийся|родитель|логин|почта|пароль|телефон)/i;
     const clean = s => s.trim().replace(/\s+/g," ");
@@ -19,17 +141,21 @@ globalThis.DiaryTables = (() => {
             for (const row of lines.slice(i+1)) {
                 const title=row[name];
                 if (!title || title.length>100 || !/[а-яёa-z]/i.test(title) || subject.test(title) || /^итого/i.test(title)) continue;
-                const entries=[];
+                const entries=[], attendance=[];
                 for (const col of cols) {
                     const value=row[col];
-                    if (!value || !/^[1-5+−\-/,;\s]+$/.test(value)) continue;
+                    if (!value) continue;
                     const label=date.test(header[col]) ? header[col] : date.test(row[when]) ? row[when] : "";
-                    for (const mark of value.split(/[\s,;/]+/)) {
-                        if (/^[1-5][+−-]?$/.test(mark)) entries.push({mark,label});
-                    }
+                    const parsed=DiaryWeek.values(value,label);
+                    entries.push(...parsed.entries);
+                    attendance.push(...parsed.attendance);
                 }
                 const average=/^[1-5](?:[.,]\d{1,3})?$/.test(row[summary]) ? row[summary] : "";
-                if (entries.length || average) result.grades.push({title,entries,average});
+                if (entries.length || average || attendance.length) {
+                    const grade={title,entries,average};
+                    if (attendance.length) grade.attendance=attendance;
+                    result.grades.push(grade);
+                }
             }
         }
         // A grade matrix may also have dates as column headings.
@@ -40,12 +166,12 @@ globalThis.DiaryTables = (() => {
         return result;
     }
 
-    function collect() {
+    function collect(doc=document) {
         if (location.origin!=="https://sgo.volganet.ru" || /login|authorize|password/i.test(location.pathname+location.hash)
-            || document.querySelector('input[type="password"],input[autocomplete="one-time-code"]')) return null;
-        const data={lessons:[],grades:[]};
+            || doc.querySelector('input[type="password"],input[autocomplete="one-time-code"]')) return null;
+        const data=DiaryWeek.parse(doc);
         const selector='table,[role="grid"],[role="table"]';
-        for (const table of document.querySelectorAll(selector)) {
+        for (const table of doc.querySelectorAll(selector)) {
             if (!table.getClientRects().length || table.querySelector(selector)) continue;
             const lines=[];
             const caption=(table.caption || table.previousElementSibling)?.innerText?.trim();
@@ -59,6 +185,18 @@ globalThis.DiaryTables = (() => {
             const result=parse(lines);
             data.lessons.push(...result.lessons);
             data.grades.push(...result.grades);
+        }
+        if (doc===document) {
+            for (const frame of doc.querySelectorAll("iframe,frame")) {
+                const child=frame.contentDocument;
+                if (!frame.getClientRects().length || !child?.body || child.location.origin!==location.origin ||
+                    /login|authorize|password/i.test(child.location.pathname+child.location.hash)) continue;
+                const sub=collect(child);
+                if (sub) {
+                    data.lessons.push(...sub.lessons);
+                    data.grades.push(...sub.grades);
+                }
+            }
         }
         return data;
     }

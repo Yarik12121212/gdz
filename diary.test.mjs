@@ -57,3 +57,24 @@ test("automatic collection is opt-in and empty sections preserve previous snapsh
     assert.equal(db.lessons.rows[0].title,"Физика");
     assert.equal(db.grades.rows[0].title,"Химия");
 });
+
+test('weekly diary combines number, title and times and keeps empty grades',()=>{
+    const data=DiaryWeek.pasted([
+        ['Среда, 23 декабря 2026 г.'],['УРОК','ДОМАШНЕЕ ЗАДАНИЕ','ОЦЕНКА'],
+        ['0','',''],['1 Информатика 08:00 - 08:40, 1-09 (инф)','§25, 4','5/4'],
+        ['2 Информатика 09:00 - 09:40, 1-09 (инф)','§26','Н'],
+        ['Суббота, 26 декабря 2026 г.'],['1 Математика 08:00 - 08:40, 3-08 (мат)','','']
+    ]);
+    assert.equal(data.lessons.length,3);
+    assert.deepEqual(data.lessons[0],{day:'2026-12-23',no:'1',time:'08:00–08:40',room:'1-09 (инф)',title:'Информатика'});
+    assert.equal(data.lessons[2].day,'2026-12-26');
+    assert.equal(data.grades.length,2);
+    assert.equal(data.grades[0].entries.length,2);
+    assert.deepEqual(data.grades[1].attendance,[{mark:'Н',label:'23.12.2026 · №2'}]);
+    assert.ok(!JSON.stringify(data).includes('§'));
+});
+test('mixed attendance and grade cells preserve both independently',()=>{
+    const {grades}=DiaryTables.parse([['Предмет','Оценки и посещаемость'],['Физика','5 Н 4 Б']]);
+    assert.deepEqual(grades[0].entries.map(x=>x.mark),['5','4']);
+    assert.deepEqual(grades[0].attendance.map(x=>x.mark),['Н','Б']);
+});

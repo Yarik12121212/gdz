@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ИИВАНЫЧ • Дневник",
-  "description": "Сохраняет расписание и оценки из открытых таблиц Сетевого города в этом браузере.",
-  "version": "2.0.0",
+  "description": "Сохраняет расписание, оценки и посещаемость из открытых таблиц Сетевого города в этом браузере.",
+  "version": "2.1.0",
   "minimum_chrome_version": "102",
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["https://sgo.volganet.ru/*"],

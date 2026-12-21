@@ -31,18 +31,29 @@ el("read").onclick=async()=>{
         await chrome.scripting.executeScript({target,files:scripts});
         const [{result}]=await chrome.scripting.executeScript({target,func:()=>DiaryTables.collect()});
         if (!result) return notify("Заверши вход на официальном сайте и открой таблицу.");
-        const {lessons,grades}=result;
-        if (!lessons.length && !grades.length) return notify("Не удалось распознать таблицу. Открой расписание или оценки по предметам.");
-        if (lessons.length>2000 || grades.length>2000) return notify("Выбери более короткий период.");
-        pending=result;
-        notify("Проверь данные. Сохранение заменит копии показанных разделов.");
-        el("preview").textContent=[
-            ...lessons.map(r=>[r.day,r.no,r.time,r.title,r.room].filter(Boolean).join(" ")),
-            ...grades.map(r=>r.title+" · "+r.entries.map(e=>e.mark).join(" ")+(r.average?" · средний "+r.average:""))
-        ].join("\n");
-        el("save").hidden=false;
+        preview(result);
     } catch { notify("Не удалось прочитать таблицу. Обнови вкладку и повтори попытку."); }
 };
+el("parse").onclick=()=>{
+    reset();
+    const text=el("paste").value;
+    const lines=text.split(/\r?\n/).map(line=>line.split(text.includes("\t")?"\t":";"));
+    const week=DiaryWeek.pasted(lines);
+    preview(week.lessons.length ? week : DiaryTables.parse(lines));
+};
+function preview(result) {
+        const {lessons,grades}=result;
+        if (!lessons.length && !grades.length) return notify("Таблица не распознана. Открой неделю с уроками, дождись загрузки и повтори. Можно вставить строки ниже.");
+        if (lessons.length>2000 || grades.length>2000) return notify("Выбери более короткий период.");
+        pending=result;
+        notify(grades.length ? "Проверь данные. Сохранение заменит копии показанных разделов." :
+            "Распознано уроков — "+lessons.length+". Оценки и посещаемость не найдены. Прежние оценки сохранятся.");
+        el("preview").textContent=[
+            ...lessons.map(r=>[r.day,r.no,r.time,r.title,r.room].filter(Boolean).join(" ")),
+            ...grades.map(r=>r.title+" · "+[...r.entries,...(r.attendance||[])].map(e=>e.mark+(e.label?" ("+e.label+")":"")).join(" ")+(r.average?" · средний "+r.average:""))
+        ].join("\n");
+        el("save").hidden=false;
+}
 el("save").onclick=async()=>{
     try {
         if (!await DiaryStore.save(pending)) return;

@@ -8,9 +8,13 @@ a,#clear{color:#623d28;background:#f2e3d2}label{font-weight:bold;display:block;m
 small{display:block;font-size:13px;margin:6px 0;color:#74513c}
 #preview{max-height:160px;overflow:auto;white-space:pre-line}
 </style>
-<h1>Расписание и оценки</h1>
+<h1>Дневник · 2.1</h1>
 <p id="info" role="status">Открой личное расписание или таблицу оценок в «Сетевом городе».</p>
 <button id="read">Проверить открытую таблицу</button>
+<details><summary>Вставить таблицу вручную</summary>
+<small>Скопируй таблицу с заголовками. Для недельного дневника включи дату и все три столбца.</small>
+<textarea id="paste" style="width:98%" maxlength="120000" rows="4" placeholder="Предмет;Оценки и посещаемость&#10;Алгебра;5 Н 4" aria-label="Таблица оценок"></textarea>
+<button id="parse">Распознать строки</button></details>
 <div id="preview"></div>
 <button id="save" hidden>Сохранить в этом браузере</button>
 <a href="https://gdz.yaroslava2000000000.workers.dev/#diary" target="_blank" rel="noopener">Открыть дневник ИИВАНЫЧА ↗</a>
@@ -18,4 +22,4 @@ small{display:block;font-size:13px;margin:6px 0;color:#74513c}
 <small>Только для личного браузера и одного ученика. При открытии таблицы на sgo.volganet.ru распознанные строки заменят последнюю копию этого раздела. Доступ к порталу можно отключить здесь.</small>
 <div id="status"></div>
 <button id="clear">Отключить и удалить копии</button>
-<script src="store.js"></script><script src="popup.js"></script></html>
+<script src="schedule.js"></script><script src="grades.js"></script><script src="store.js"></script><script src="popup.js"></script></html>

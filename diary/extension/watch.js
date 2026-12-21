@@ -22,12 +22,17 @@
         clearTimeout(timer);
         document.removeEventListener("visibilitychange",queue);
         window.removeEventListener("pageshow",queue);
+        document.removeEventListener("load",onFrame,true);
         chrome.storage.onChanged.removeListener(onChange);
         delete globalThis.diaryWatcher;
     }
     function onChange(changes) {
         if (changes.enabled && !changes.enabled.newValue) stop();
     }
+    function onFrame(event) {
+        if (event.target.matches?.("iframe,frame")) queue();
+    }
+    document.addEventListener("load",onFrame,true);
     globalThis.diaryWatcher=true;
     chrome.storage.onChanged.addListener(onChange);
     observer.observe(document.body,{subtree:true,childList:true,characterData:true});
