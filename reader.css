@@ -588,7 +588,7 @@
 .reader-title, .reader-chapter { overflow-wrap: anywhere; }
 .reader-text.verse { width: fit-content; max-width: 100%; margin: 30px auto; line-height: 1.6; }
 .reader-text.verse p { text-indent: 0; margin-bottom: 1em; }
-#readingActions [role="status"] { color: #803727; }
+#readingActions [role="status"] { color: var(--text); }
 #bookQuestions {
     margin:auto; width:min(580px,94vw); max-height:90dvh; overflow:auto;
     padding:clamp(16px,4vw,30px); background:var(--card); color:var(--text);
@@ -610,3 +610,33 @@
     #bookReader #askBook { font-size:0; }
     #bookReader #askBook::after { content:"ИИ"; font-size:15px; }
 }
+
+.edition-view {
+    position: fixed; inset: 0; width: min(1120px,100%); max-width: 100%;
+    height: min(96dvh,1200px); max-height: 100%; margin: auto;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+}
+.edition-view::backdrop { background: rgb(15 20 30 / .65); }
+.edition-view[open] { display: flex; flex-direction: column; }
+.edition-view :is(header,footer):not([hidden]) {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; gap: 12px;
+}
+.edition-view strong { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.edition-view a { color: var(--accent); font-size: 14px; }
+.edition-view select {
+    min-width: 0; font: inherit; background: var(--card); color: var(--text);
+    padding: 8px; border: 1px solid var(--border);
+}
+.edition-sheet { flex: 1; min-height: 0; position: relative; }
+.edition-sheet p { text-align: center; padding-top: 40px; }
+.edition-sheet iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #faf9f5; color-scheme: light; }
+#readingActions .local-edition { margin-block: 18px; }
+#readingActions .local-edition summary { cursor: pointer; font-weight: 650; }
+#readingActions .edition-note { font-size: 14px; color: var(--secondary); margin-block: 10px; }
+@media (max-width: 640px) {
+    .edition-view { height: 100dvh; }
+    .edition-view :is(header,footer):not([hidden]) { gap: 6px; padding: 7px; font-size: 14px; }
+}
+#readingActions .save-edition { display:flex; gap:9px; align-items:baseline; margin:14px 0; }
+#readingActions .save-edition input { accent-color:var(--accent); }

@@ -87,3 +87,28 @@ test("bundled editions use Russian text and Russian-language sources", () => {
         }
     }
 });
+
+test("online editions preserve library IDs, trusted viewers and page ranges",()=>{
+    const onlineEditions=runInNewContext(readFileSync("editions.js","utf8")+"\nonlineEditions");
+    const reader=runInNewContext(readFileSync("online.js","utf8")+"\nonlineReader",{books,onlineEditions});
+    const sites=new Set(["lib.ru","litresp.ru","militera.lib.ru","ruskazki.com","rustih.com","www.rusf.ru"]);
+    for(const [id,entry] of Object.entries(onlineEditions)){
+        assert.ok(books[id] && !books[id].text,id);
+        assert.equal(reader.edition(books[id]),entry);
+        if(entry.url) {
+            const url=new URL(entry.url);
+            assert.equal(url.protocol,"https:");
+            if(entry.viewer)assert.ok(["view.officeapps.live.com","www.litres.ru"].includes(url.hostname));
+            else assert.ok(sites.has(url.hostname));
+            if(entry.count)assert.ok(Number.isInteger(entry.count) && entry.count>1);
+        } else {
+            const pages=reader.pages(books[id]);
+            assert.ok(pages.length && pages.every(p=>/^https:\/\/litmir\.club\/br\/\?b=\d+(&p=\d+)?$/.test(p.source)));
+            assert.equal(new Set(pages.map(p=>p.source)).size,pages.length);
+        }
+    }
+    const master=reader.pages(books[3]);
+    assert.equal(master.length,96);
+    assert.ok(!onlineEditions[3].sample);
+    assert.match(master.at(-1).source,/p=96$/);
+});

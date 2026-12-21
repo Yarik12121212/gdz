@@ -60,29 +60,48 @@ const RussianStudy = (() => {
         input.placeholder = theory ? "Тема, § или страница" : "Номер, слово из задания или страница";
         input.setAttribute("aria-label",input.placeholder);
         input.value = query;
+        const filters=node("div","ru-tools");
+        let selected="all";
+        if (!theory) {
+            for(const [key,name] of [["all","Все"],["answer","С готовым решением"],["words","С разбором слов"]]) {
+                const b=action(name,()=>{
+                    selected=key;
+                    for(const button of filters.children)button.setAttribute("aria-pressed",button===b);
+                    draw();
+                },"ru-filter");
+                b.setAttribute("aria-pressed",key===selected);
+                filters.append(b);
+            }
+        }
         const results = node("div","ru-index");
         const status = node("small");
         status.setAttribute("role","status");
         const entries = Object.entries(data[tab]).map(([id,t]) =>
-            [id,t,normalize((theory ? t.title : data.topics[t.sec].title) + " " + t.text)]);
+            [id,t,normalize((theory ? t.title : data.topics[t.sec].title) + " " + [t.text,t.answer,...(t.hints||[]).map(h=>h[1])].join(" "))]);
         function draw() {
             const q = normalize(input.value);
             const pg = /^(?:с|стр|страница)\.?\s*(\d+)$/.exec(q);
             const n = /^(?:№|упр\.?|упражнение|§)?\s*(\d+)$/.exec(q);
-            const rows = entries.filter(([id,t,text]) => pg ? t.page<=+pg[1] && t.stop>=+pg[1] :
-                n ? +id===+n[1] : text.includes(q));
+            const rows = entries.filter(([id,t,text]) => {
+                if(selected==="answer" && !t.answer)return false;
+                if(selected==="words" && !t.rules?.length && !t.hints?.length)return false;
+                return pg ? t.page<=+pg[1] && t.stop>=+pg[1] :
+                n ? +id===+n[1] : text.includes(q);
+            });
             status.textContent = rows.length ? "Найдено " + rows.length : "Совпадений нет. Попробуй номер или часть названия.";
             const body = document.createDocumentFragment();
-            let grid;
+            let grid, group;
             for (const [id,t] of rows) {
                 if (!theory && !q) {
-                    if ((id-1)%50===0) {
+                    const first=Math.floor((id-1)/50)*50+1;
+                    if(group!==first) {
+                        group=first;
                         grid = node("div","ru-grid");
-                        body.append(node("h3","","Упражнения " + id + "–" + Math.min(+id+49,303)),grid);
+                        body.append(node("h3","","Упражнения " + first + "–" + Math.min(first+49,303)),grid);
                     }
                     const a=link(id,route(tab,id),"ru-chip study-control");
                     a.setAttribute("aria-label","Упражнение " + id);
-                    a.title=data.topics[t.sec].title;
+                    a.title=data.topics[t.sec].title+(t.answer?" · Готовое решение":t.hints?" · Разбор слов":" · Решение с ИИ");
                     grid.append(a);
                 } else {
                     const a = link("",route(tab,id,input.value),"ru-row");
@@ -95,7 +114,9 @@ const RussianStudy = (() => {
         }
         input.oninput = draw;
         input.onkeydown = e => { if(e.key==="Enter") results.querySelector("a")?.click(); };
-        root.append(input,status,results);
+        root.append(input);
+        if(!theory) root.append(filters);
+        root.append(status,results);
         draw();
     }
     async function loadPDF() {
@@ -150,38 +171,109 @@ const RussianStudy = (() => {
         number.onchange=()=>show(+number.value);
         show(start);
     }
+    function rulesBox(panel,task) {
+        const rows=[...(task.rules || []), ...(task.hints || []).map(([gap,w,r])=>[w,r,gap])];
+        if (!rows.length) return;
+        panel.append(node("h3","",task.answer?"Почему так пишется":"Разобранные слова"));
+        const list=node("div","ru-rules");
+        function filter(value) {
+            const q=normalize(value);
+            list.replaceChildren();
+            for(const [w,r,gap] of rows) {
+                if (!normalize([w,gap,r].join(" ")).includes(q)) continue;
+                const row=node("div","ru-rule");
+                const title=node("b","",w);
+                if(gap)title.append(node("small","",gap));
+                row.append(title,node("span","",r));
+                list.append(row);
+            }
+            if (!list.childElementCount)list.append(node("p","","Нет совпадений. Попробуй часть слова."));
+        }
+        if(rows.length>5) {
+            const input=node("input");
+            input.type="search";
+            input.placeholder="Найти слово или правило";
+            input.setAttribute("aria-label",input.placeholder);
+            input.oninput=()=>filter(input.value);
+            panel.append(input);
+        }
+        filter("");
+        panel.append(list);
+    }
+
+    // Only keep the last few generated solutions. A full or disabled storage
+    // must not prevent reading a response or overwrite notes and bookmarks.
+    const historyKey="iivanych:ru:2024:v3";
+    function solutions() {
+        try {
+            const entries=JSON.parse(localStorage.getItem(historyKey));
+            if(Array.isArray(entries))return entries.filter(e=>typeof e?.text==="string" && e.text);
+        } catch {}
+        return [];
+    }
+    function remember(id,text) {
+        const rest=solutions().filter(e=>e.id!==id);
+        try {
+            localStorage.setItem(historyKey,JSON.stringify([{id,text},...rest].slice(0,20)));
+        } catch {}
+    }
     function helpBox(panel, task, topic, endpoint, id) {
         const output=node("div","ru-response");
-        output.setAttribute("role","status");
+        const status=node("p","ru-progress");
+        status.setAttribute("role","status");
         const controls=node("div","ru-tools");
         const words=node("div","ru-tools");
         const cache=new Map();
-        async function solve(word="") {
-            if(cache.has(word)) return display(word,cache.get(word));
-            const buttons=panel.querySelectorAll("button");
+        const saved=solutions().find(e=>e.id===id);
+        if(saved)cache.set("",saved.text);
+        const generate=action(task.answer?"Другой вариант с ИИ":"Получить решение с ИИ",()=>solve(""),"ru-main");
+        function display(word,text) {
+            output.replaceChildren(node("h3","",word||"Разбор № "+id),
+                node("small","","Вариант ИИ. Сверь с условием на странице "+task.page+"."),
+                node("p","ru-result",text));
+            if(!word) {
+                const tools=node("div","ru-tools");
+                const copy=action("Скопировать",async()=>{
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        copy.textContent="Скопировано";
+                    } catch {copy.textContent="Выдели текст и скопируй вручную";}
+                });
+                tools.append(copy,action("Решить заново",()=>solve("",true)));
+                output.append(tools);
+                generate.hidden=true;
+            } else {
+                generate.hidden=false;
+                if (cache.has("")) generate.textContent="Вернуться к решению ИИ";
+            }
+        }
+        async function solve(word,refresh=false) {
+            status.textContent="";
+            if(!refresh && cache.has(word))return display(word,cache.get(word));
+            const buttons=[generate,...words.children,...output.querySelectorAll("button")];
             buttons.forEach(b=>b.disabled=true);
-            output.textContent="ИИВАНЫЧ разбирает задание…";
+            status.textContent=word?"Разбираю слово в контексте…":"Готовлю решение и объяснения…";
             try {
                 const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
                     body:JSON.stringify({task:"russian",exercise:task.text,title:topic.title,word,
-                        theory:topic.text.slice(0,3200)}),signal:AbortSignal.timeout(115000)});
+                        theory:topic.text.slice(0,3200),
+                        hints:[...(task.rules||[]),...(task.hints||[])].map(r=>r.join(" · ")).join("\n").slice(0,6000)}),
+                    signal:AbortSignal.timeout(115000)});
                 if(!res.ok) {
-                    output.textContent=res.status===429?"Лимит запросов. Повтори через минуту.":"Разбор не получен. Попробуй ещё раз или открой решение по ссылке.";
+                    status.textContent=res.status===429?"Лимит запросов. Повтори через минуту.":"Не удалось получить полный разбор. Попробуй ещё раз.";
                     return;
                 }
                 const answer=(await res.json()).answer;
-                if(!answer) throw new Error();
+                if(typeof answer!=="string" || !answer.trim()) throw new Error();
                 cache.set(word,answer);
+                if(!word)remember(id,answer);
+                status.textContent="";
                 display(word,answer);
             } catch {
-                output.textContent="Не удалось загрузить разбор. Проверь соединение и повтори.";
+                status.textContent="Не удалось загрузить разбор. Проверь соединение и повтори.";
             } finally {buttons.forEach(b=>b.disabled=false);}
         }
-        function display(word,text) {
-            output.replaceChildren(node("h3","",word||"Разбор № "+id),
-                node("small","","Ответ ИИ. Сверь с учебником и готовым решением."),node("p","ru-result",text));
-        }
-        controls.append(action("Разобрать задание с ИИ",()=>solve(),"ru-main"));
+        controls.append(generate);
         panel.append(controls);
         if(task.gaps.length) {
             const detail=node("details");
@@ -189,11 +281,12 @@ const RussianStudy = (() => {
             for(const word of task.gaps) words.append(action(word,()=> {
                 for(const b of words.children)b.setAttribute("aria-pressed",b.textContent===word);
                 solve(word);
-                output.scrollIntoView({block:"nearest"});
+                status.scrollIntoView({block:"nearest"});
             },"ru-word"));
             panel.append(detail);
         }
-        panel.append(output);
+        panel.append(status,output);
+        if(saved)display("",saved.text);
     }
     function lesson(root,data,tab,id,q,endpoint) {
         const t=data[tab][id], theory=tab==="topics";
@@ -216,24 +309,24 @@ const RussianStudy = (() => {
                 if(original.open && original.childElementCount===1) viewer(original,t.page,t.stop,t.y);
             };
             panel.append(original);
-            original.open = !t.answer;
             const ready=node("section","ru-panel");
             root.append(ready);
-            if(t.answer)ready.append(node("h3","","Вариант решения"),node("p","ru-result",t.answer));
-            if(t.rules?.length) {
-                ready.append(node("h3","","Почему так пишется"));
-                for(const [w,r] of t.rules){
-                    const row=node("div","ru-rule");
-                    row.append(node("b","",w),node("span","",r));
-                    ready.append(row);
-                }
+            if(t.answer) {
+                ready.append(node("h3","","Вариант решения"),node("p","ru-result",t.answer));
+                rulesBox(ready,t);
+            } else {
+                ready.append(node("h3","","Решение № "+id),
+                    node("small","","ИИ использует условие и теорию учебника. Последние 20 решений сохраняются в этом браузере."));
             }
-            ready.append(node("h3","","Готовые решения на других сайтах"));
+            helpBox(ready,t,topic,endpoint,id);
+            if(!t.answer)rulesBox(ready,t);
+            const other=node("details");
+            other.append(node("summary","","Сравнить с другими изданиями"));
             const sources=node("div","ru-tools");
             sources.append(link("Помогалка ↗","https://pomogalka.me/10-klass/russkij-yazyk/gusarova/uprazhnenie-"+id+"/","ru-chip study-control"),
                 link("Мегарешеба ↗","https://megaresheba.ru/gdz/russkij-yazyk/10-klass/gusarova/"+id+"-nomer","ru-chip study-control"));
-            ready.append(sources,node("small","","Сверь условие с учебником 2024 года. В других изданиях оно может отличаться."));
-            helpBox(ready,t,topic,endpoint,id);
+            other.append(sources,node("small","","Сверь условие с учебником 2024 года. В других изданиях оно может отличаться."));
+            ready.append(other);
         }
         const nav=node("nav","ru-tools");
         if(id>1)nav.append(link("Назад · "+(id-1),route(tab,id-1,q),"ru-chip study-control"));
@@ -252,7 +345,7 @@ const RussianStudy = (() => {
         const status=node("p","","Загрузка учебника…");
         root.append(status);
         try {
-            bookData ??= fetch(base+"book.json?v=2").then(r=>{
+            bookData ??= fetch(base+"book.json?v=3").then(r=>{
                 if(!r.ok)throw new Error();
                 return r.json();
             }).catch(e=>{bookData=null;throw e;});

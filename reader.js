@@ -89,9 +89,12 @@ const chapterSelect = document.getElementById(
 let readingStorageKey;
 let readingBook;
 let novelChapters;
+let pageRequest;
+let defaultStorageKey;
 
 const russianEditions = new Set(["bovary", "ideal", "pygmalion", "blue", "zone", "bridge", "val", "tatar"]);
 const sourceNames = {
+    "litmir.club": "ЛитМир",
     "ilibrary.ru": "Библиотека Алексея Комарова",
     "ru.wikisource.org": "Русская Викитека",
     "lib.ru": "Библиотека Максима Мошкова",
@@ -104,6 +107,8 @@ function prepareReader(book, index) {
     readingStorageKey = index === 0 ? "iivanych_dostoevsky" : "iivanych_book_" + index;
     // Offsets from previous editions would point to unrelated Russian passages.
     if (russianEditions.has(book.text)) readingStorageKey += "_ru";
+    if (onlineReader.edition(book)) readingStorageKey = onlineReader.pageKey(book);
+    defaultStorageKey = readingStorageKey;
     novelChapters = null;
     bookText.replaceChildren();
     chapterSelect.replaceChildren();
@@ -115,6 +120,24 @@ function prepareReader(book, index) {
         const file = document.getElementById("localFile");
         file.onchange = () => { if (file.files.length) input.value = ""; };
         input.oninput = () => { file.value = ""; };
+        const saved = document.getElementById("savedEdition");
+        const detail = document.querySelector(".local-edition");
+        const status = document.querySelector("#readingActions [role=status]");
+        personalLibrary.ids().then(ids => {
+            if (saved.isConnected && ids.includes(index)) {
+                saved.hidden = false;
+                if (!input.value && !file.files.length) detail.open = false;
+            }
+        }).catch(() => {});
+        document.getElementById("deleteEdition").onclick = async () => {
+            if (!confirm("Удалить сохранённый текст из браузера? Пометки останутся.")) return;
+            try {
+                await personalLibrary.remove(index);
+                saved.hidden = true;
+                detail.open = true;
+                status.textContent = "Копия удалена.";
+            } catch { status.textContent = "Не удалось удалить копию."; }
+        };
     }
     updateReadingButtons();
 }
@@ -161,25 +184,50 @@ function savedReading() {
 function updateReadingButtons() {
     const button = document.getElementById("readNovel");
     if (!button) return;
+    const edition = onlineReader.edition(readingBook);
+    readingStorageKey = defaultStorageKey;
     const saved = savedReading();
     const resume = saved.chapter > 0 || saved.position > 0;
-    button.textContent = !readingBook.text ? "Открыть текст" : resume ? "Продолжить чтение" :
+    button.textContent = resume ? "Продолжить чтение" : edition?.sample ? "Читать фрагмент" :
         readingBook.poem ? "Читать стихотворение" : "Читать книгу";
     document.getElementById("restartNovel").hidden = !resume;
 }
 
-async function openReader(startFromBeginning = false, ask = false) {
+async function openReader(startFromBeginning = false, ask = false, localCopy = false) {
     const actions = document.getElementById("readingActions");
     if (!actions || reader.open) return;
+    const edition = onlineReader.edition(readingBook);
+    if (!localCopy && edition?.url) return onlineReader.showFrame(readingBook, startFromBeginning);
     const status = actions.querySelector('[role="status"]');
     status.textContent = "Загружаю текст…";
     const controls = actions.querySelectorAll("button, input, textarea");
     controls.forEach(control => control.disabled = true);
     const book = readingBook;
     try {
-        let chapters = novelChapters;
-        if (!book.text) {
-            const local = await personalText(book);
+        let chapters = book.text ? novelChapters : null;
+        readingStorageKey = defaultStorageKey;
+        if (!localCopy && edition?.volumes) {
+            chapters = onlineReader.pages(book);
+            const saved = savedReading();
+            const first = startFromBeginning ? chapters[0] : chapters[saved.chapter] || chapters[0];
+            await onlineReader.readPage(first, AbortSignal.timeout(20000));
+        } else if (!book.text) {
+            const id = books.indexOf(book);
+            const local = localCopy === "saved" ? await personalLibrary.get(id) : await personalText(book);
+            if (!local?.chapters?.length) throw new Error("Сохранённая копия недоступна. Открой файл ещё раз.");
+            if (!actions.isConnected) return;
+            const saved = document.getElementById("savedEdition");
+            const remember = document.getElementById("saveEdition");
+            if (localCopy !== "saved" && remember.checked) {
+                if (!saved.hidden && !confirm("Заменить сохранённый текст этого произведения?")) return;
+                try {
+                    await personalLibrary.save(id,local);
+                    saved.hidden = false;
+                    remember.checked = false;
+                } catch {
+                    throw new Error("Не удалось сохранить копию. Сними отметку сохранения, чтобы открыть файл без записи.");
+                }
+            }
             if (!actions.isConnected) return;
             chapters = local.chapters;
             readingStorageKey = local.key;
@@ -195,10 +243,13 @@ async function openReader(startFromBeginning = false, ask = false) {
         if (!actions.isConnected) return;
         chapterSelect.replaceChildren(...chapters.map((chapter, i) => new Option(chapter.name, i)));
         novelChapters = chapters;
+        document.getElementById("bookQuery").placeholder = !localCopy && edition?.volumes
+            ? "Поиск по открытым страницам" : "Поиск по всей книге";
         chapterSelect.hidden = chapters.length === 1;
         document.getElementById("chapterTitle").hidden = chapters.length === 1;
     } catch (error) {
-        status.textContent = book.text ? "Не удалось загрузить текст. Проверь интернет и обнови страницу." : error.message;
+        if (!actions.isConnected) return;
+        status.textContent = !localCopy && edition ? "Страница библиотеки недоступна. Повтори попытку или открой свой текст." : book.text ? "Не удалось загрузить текст. Проверь интернет и обнови страницу." : error.message;
         return;
     } finally {
         controls.forEach(control => control.disabled = false);
@@ -384,7 +435,7 @@ bookText.addEventListener("keydown", event => {
 
 // ЗАГРУЗКА ГЛАВЫ
 
-function loadChapter(index, position = 0) {
+async function loadChapter(index, position = 0) {
     const chapter = novelChapters[index];
 
     if (!chapter) {
@@ -395,6 +446,31 @@ function loadChapter(index, position = 0) {
         chapterSelect.value = currentChapter;
         return;
     }
+    pageRequest?.abort();
+    const indicator = document.getElementById("chapterCounter");
+    if (!chapter.paragraphs) {
+        const request = new AbortController();
+        pageRequest = request;
+        const timer = setTimeout(() => request.abort(), 20000);
+        indicator.textContent = "Загрузка…";
+        try {
+            await onlineReader.readPage(chapter, request.signal);
+            if (request !== pageRequest || !reader.open) return;
+            if (!readerNotes.mayLeave()) {
+                chapterSelect.value = currentChapter;
+                indicator.textContent = (currentChapter + 1) + " из " + novelChapters.length;
+                return;
+            }
+        } catch {
+            if (request !== pageRequest || !reader.open) return;
+            chapterSelect.value = currentChapter;
+            indicator.textContent = "Не загружено. Повтори переход";
+            return;
+        } finally {
+            clearTimeout(timer);
+            if (request === pageRequest) pageRequest = null;
+        }
+    } else pageRequest = null;
     currentChapter = index;
 
     chapterSelect.value = index;
@@ -425,8 +501,8 @@ function loadChapter(index, position = 0) {
                 : "Далее →";
 
     const source = document.getElementById("bookSource");
-    source.hidden = !readingBook.text;
-    if (readingBook.text) {
+    source.hidden = !readingBook.text && !chapter.source;
+    if (!source.hidden) {
         source.href = chapter.source || "https://ilibrary.ru/text/" + readingBook.text + "/p." + (index + 1) + "/index.html";
         source.textContent = sourceNames[source.hostname] || "Источник текста";
     }
@@ -548,6 +624,8 @@ readerScroll.addEventListener("scroll", () => {
 
 function closeReader() {
     if (!reader.open || !readerNotes.mayLeave()) return;
+    pageRequest?.abort();
+    pageRequest = null;
     bookSearch.close();
     readerNotes.reset();
 
@@ -743,7 +821,7 @@ const bookSearch = (() => {
         current = -1;
         if (query) {
             chapters ??= novelChapters.map(chapter => {
-                const text = chapter.paragraphs.join(" ");
+                const text = chapter.paragraphs?.join(" ") || "";
                 return {text, index: normalizeText(text)};
             });
             chapters.forEach(({index}, chapter) => {
@@ -808,6 +886,10 @@ const bookSearch = (() => {
     });
 
     function onChapter() {
+        if (onlineReader.edition(readingBook)?.volumes) {
+            chapters = null;
+            if (!panel.hidden && input.value.trim()) search();
+        }
         if (panel.hidden) return;
         current = -1;
         showList(false);

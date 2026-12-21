@@ -1201,8 +1201,8 @@
         .scenery-control[aria-pressed=false] span { display: none; }
     </style>
     <link rel="stylesheet" href="diary/diary.css?v=31">
-    <link rel="stylesheet" href="reader.css?v=8">
-    <link rel="stylesheet" href="russian/study.css?v=2">
+    <link rel="stylesheet" href="reader.css?v=10">
+    <link rel="stylesheet" href="russian/study.css?v=3">
     <link rel="stylesheet" href="social/study.css?v=4">
     <link rel="stylesheet" href="themes.css?v=5">
     <script src="themes.js?v=4"></script>
@@ -2109,8 +2109,10 @@
     <script src="diary/diary.js?v=33"></script>
     <script src="library.js?v=7"></script>
     <script src="characters.js?v=2"></script>
-    <script src="reader.js?v=8"></script>
-    <script src="russian/study.js?v=2"></script>
+    <script src="editions.js?v=1"></script>
+    <script src="online.js?v=1"></script>
+    <script src="reader.js?v=10"></script>
+    <script src="russian/study.js?v=3"></script>
     <script src="social/study.js?v=7"></script>
     <script src="notes.js?v=3"></script>
 
@@ -3291,7 +3293,7 @@
                         <button aria-pressed="${poetry}" onclick="navigate('books', 'poems')">Стихотворения</button>
                     </div>
                     <input type="search" id="libraryQuery" placeholder="${placeholder}" aria-label="${placeholder}">
-                    <label><input type="checkbox" id="readyOnly"> С текстом</label>
+                    <label><input type="checkbox" id="readyOnly"> Полные тексты</label>
                 </div>
                 <div class="library-caption">
                     <span id="libraryCount" role="status"></span>
@@ -3302,11 +3304,18 @@
             const query = document.getElementById("libraryQuery");
             const ready = document.getElementById("readyOnly");
             const count = document.getElementById("libraryCount");
+            let personal = new Set();
+            personalLibrary.ids().then(ids => {
+                personal = new Set(ids);
+                if (grid.isConnected && ids.length) filter();
+            }).catch(() => {});
             function filter() {
                 const terms = normalize(query.value).split(/\s+/);
                 const items = document.createDocumentFragment();
                 books.forEach((book, index) => {
-                    if (book.grade !== currentGrade || book.poem !== poetry || (ready.checked && !book.text)) return;
+                    const edition = onlineEditions[index];
+                    const available = book.text || (edition && !edition.sample) || personal.has(index);
+                    if (book.grade !== currentGrade || book.poem !== poetry || (ready.checked && !available)) return;
                     const characters = poetry ? [] : Object.keys(bookCharacters[book.title]);
                     const name = normalize([book.title, book.author, ...characters].join(" "));
                     if (!terms.every(term => name.includes(term))) return;
@@ -3320,8 +3329,8 @@
                     author.className = "book-author";
                     author.textContent = book.author;
                     const badge = document.createElement("span");
-                    badge.className = book.text ? "available" : "own-copy";
-                    badge.textContent = book.text ? "Читать на сайте" : "Открыть свой текст";
+                    badge.className = available ? "available" : "own-copy";
+                    badge.textContent = personal.has(index) ? "Сохранено в браузере" : edition?.sample ? "Читать фрагмент" : available ? "Читать на сайте" : "Открыть свой текст";
                     card.append(title, author, badge);
                     card.onclick = () => navigate("book", index);
                     items.append(card);
@@ -3370,6 +3379,7 @@
 
             pageTitle.textContent = book.title;
 
+            const edition = onlineEditions[index];
             chooseGrade(book.grade);
             backButton.textContent = book.poem ? "← Стихотворения" : "← Все книги";
             backButton.onclick = () => navigate("books", book.poem ? "poems" : null);
@@ -3385,17 +3395,32 @@
                 <h3>${book.author}</h3>
                 ${book.description.includes(" · ") ? "" : `<p>${book.description}</p>`}
                 <div id="readingActions">
+                    ${edition ? `<p class="edition-note">${edition.sample ? "Доступен фрагмент. " : ""}${edition.url
+                        ? "Издание откроется внутри сайта. Для пометок и вопросов ИИ можно открыть свой текст ниже."
+                        : "Страницы загружаются из ЛитМира по мере чтения. Поиск работает по открытым страницам."}</p>` : ""}
+                    ${book.text || edition ? `
+                        <button class="read-book-button" id="readNovel" onclick="openReader()"></button>
+                        ${edition?.url ? "" : '<button class="secondary-button" onclick="openReader(false,true)">Спросить ИИ по тексту</button>'}
+                        <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>С начала</button>
+                    ` : ""}
                     ${book.text ? "" : `
-                        <p>Полного текста на сайте пока нет. Вставь текст или выбери файл TXT или FB2. Для повторного чтения с пометками открой тот же текст.</p>
-                        <a class="find-edition" href="https://www.litres.ru/search/?q=${encodeURIComponent(book.author + " " + book.title)}" target="_blank" rel="noopener noreferrer">Найти русское издание на Литрес ↗</a>
-                        <textarea id="localText" rows="5" aria-label="Текст произведения" placeholder="Вставь текст сюда"></textarea>
-                        <input type="file" id="localFile" accept=".txt,.fb2" aria-label="Выбрать файл TXT или FB2">
-                        <p>Текст открывается на устройстве. При запросе ИИ получает отрывок и данные для выбранного действия.</p>
+                        <div id="savedEdition" hidden>
+                            <button class="read-book-button" onclick="openReader(false,false,'saved')">Читать сохранённый текст</button>
+                            <button class="secondary-button" id="deleteEdition">Удалить копию</button>
+                        </div>
+                        <details class="local-edition" ${edition ? "" : "open"}>
+                            <summary>Открыть свой текст</summary>
+                            <p>${edition ? "" : "Проверенного онлайн-издания пока нет. "}Вставь текст или выбери файл TXT или FB2.</p>
+                            <textarea id="localText" rows="5" aria-label="Текст произведения" placeholder="Вставь текст сюда"></textarea>
+                            <input type="file" id="localFile" accept=".txt,.fb2" aria-label="Выбрать файл TXT или FB2">
+                            <label class="save-edition"><input type="checkbox" id="saveEdition"> Сохранить текст в этом браузере для повторного чтения</label>
+                            <p>Файл остаётся на устройстве. ИИ получает только отрывок для выбранного действия.</p>
+                            <button class="read-book-button" onclick="openReader(false,false,true)">Читать свой текст</button>
+                            <button class="secondary-button" onclick="openReader(false,true,true)">Спросить ИИ по тексту</button>
+                            <a class="find-edition" href="https://www.litres.ru/search/?q=${encodeURIComponent(book.author + " " + book.title)}" target="_blank" rel="noopener noreferrer">Найти русское издание на Литрес ↗</a>
+                        </details>
                     `}
-                    <button class="read-book-button" id="readNovel" onclick="openReader()"></button>
-                    <button class="secondary-button" onclick="openReader(false,true)">Спросить ИИ по тексту</button>
-                    <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>С начала</button>
-                    <p class="highlight-hint">Выдели фрагмент, чтобы выбрать цвет, оставить пометку или разобрать выразительные средства с ИИ.</p>
+                    ${edition?.url ? "" : '<p class="highlight-hint">Выдели фрагмент, чтобы оставить пометку или разобрать выразительные средства с ИИ.</p>'}
                     <div role="status"></div>
                 </div>
 
@@ -3421,8 +3446,6 @@
                     profiles.scrollIntoView({block: "start"});
                 };
                 card.append(jump, overview, profiles);
-                // Keep the reading button near the title and the optional import form below the profiles.
-                if (!book.text) card.appendChild(information.querySelector("#readingActions"));
             }
 
             pageContent.appendChild(card);

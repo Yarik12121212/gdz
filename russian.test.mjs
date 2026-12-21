@@ -39,3 +39,27 @@ test("Russian assistant checks the selected gap, handles the largest task and re
     assert.equal((await ask({exercise:"1. "+"А".repeat(12000)})).status,400);
     assert.equal((await ask({},async()=>({choices:[{finish_reason:"length",message:{content:"Часть"}}]}))).status,502);
 });
+
+test("ready solutions distinguish homophones and retain a rule per choice",()=>{
+    for(const [id,count] of [[118,53],[119,12],[120,20],[121,17],[145,15],[251,38],[252,42],[253,29],[254,35],[255,36],[256,26]]) {
+        const {answer,rules}=tasks[id];
+        assert.equal(rules.length,count,"№ "+id);
+        assert.doesNotMatch(answer,/…[а-яё]|\(н,нн\)/u);
+        for(const [word] of rules)assert.ok(answer.includes(word),id+" "+word);
+    }
+    const checks=Object.fromEntries(tasks[255].rules);
+    assert.match(checks["Спишите текст"],/пишет/);
+    assert.match(checks["спешите увидеть"],/спешка/);
+    for(const t of Object.values(tasks)){
+        for(const [gap,word,reason] of t.hints||[])assert.ok(t.gaps.includes(gap) && word && reason);
+    }
+});
+
+test("Russian assistant receives spelling examples as bounded data",async()=>{
+    const hints="вскачь · наречие";
+    assert.equal((await ask({hints},async(_,input)=>{
+        assert.equal(JSON.parse(input.messages[1].content).hints,hints);
+        return {response:"вскачь"};
+    })).status,200);
+    for(const bad of [false,{}, "а".repeat(6001)])assert.equal((await ask({hints:bad})).status,400);
+});
