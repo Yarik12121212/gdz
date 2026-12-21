@@ -4,12 +4,14 @@
 body{width:315px;background:#fff8ee;color:#442b1d;font:14px/1.5 system-ui;margin:18px}
 h1{font-size:21px;margin:0}button,a{display:block;box-sizing:border-box;text-align:center;background:#6f4e37;color:#fff8ee;border:none;padding:11px;width:100%;font:inherit;cursor:pointer;text-decoration:none;margin:8px 0}
 button:disabled{opacity:.55}button[hidden]{display:none}
-a,#clear{color:#623d28;background:#f2e3d2}label{font-weight:bold;display:block;margin-top:18px}
+a,#clear,#read{color:#623d28;background:#f2e3d2}label{font-weight:bold;display:block;margin-top:18px}
 small{display:block;font-size:13px;margin:6px 0;color:#74513c}
 #preview{max-height:160px;overflow:auto;white-space:pre-line}
 </style>
-<h1>Дневник · 2.3</h1>
+<h1>Дневник · 2.4</h1>
 <p id="info" role="status">Открой личное расписание или таблицу оценок в «Сетевом городе».</p>
+<button id="scan">Сканировать все разделы</button>
+<small>Открой портал для одного ученика. Проверю вкладки sgo.volganet.ru и открою в фоне доступные ссылки меню. Включены уроки, домашние задания, оценки и пропуски.</small>
 <button id="read">Проверить открытую таблицу</button>
 <details><summary>Вставить таблицу вручную</summary>
 <small>Скопируй таблицу с заголовками. Для недельного дневника включи дату и все три столбца.</small>
@@ -22,4 +24,4 @@ small{display:block;font-size:13px;margin:6px 0;color:#74513c}
 <small>Только для личного браузера и одного ученика. При открытии таблицы на sgo.volganet.ru распознанные строки заменят последнюю копию этого раздела. Доступ к порталу можно отключить здесь.</small>
 <div id="status"></div>
 <button id="clear">Отключить и удалить копии</button>
-<script src="schedule.js"></script><script src="grades.js"></script><script src="store.js"></script><script src="popup.js"></script></html>
+<script src="schedule.js"></script><script src="grades.js"></script><script src="store.js"></script><script src="scan.js"></script><script src="popup.js"></script></html>

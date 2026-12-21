@@ -41,7 +41,7 @@ function mountDiary(root,getRows) {
         <button class="d-link" data-go="options">Настроить расписание</button>
       </section>
       <section hidden id="reports"><h2>Отчёты</h2><button class="d-link" data-go="options">Подключить «Сетевой город»</button>
-        <p>В «Сетевом городе» сформируй отчёт за нужный период. Проверь и сохрани открытую таблицу через дополнение 2.3.</p>
+        <p>В «Сетевом городе» сформируй отчёт за нужный период. В дополнении 2.4 нажми «Сканировать все разделы» и сохрани результат.</p>
         <div id="extensionDiary"></div>
         <details id="filePanel"><summary>Загрузить личный отчёт</summary>
           <p>Выбери файл TSV с названиями месяцев и числами в двух верхних строках. Копия сохранится в этом браузере отдельно от дополнения.</p>
@@ -58,7 +58,7 @@ function mountDiary(root,getRows) {
           <label>Дата<input name="date" type="date" required></label>
           <button class="d-action">Сохранить</button>
         </form>
-        <div id="entries"></div>
+        <div id="entries"></div><div id="dv-schoolTasks" hidden></div>
         <p>Записи сохраняются только в этом браузере.</p>
       </section>
       <nav class="diary-nav" aria-label="Дневник">${tabs.map(([id,text,symbol])=>`<button data-go="${id}" ${id==="options"?'id="moreTab"':""}>${icon(symbol)}${text}</button>`).join("")}</nav>`);
@@ -135,7 +135,11 @@ function mountDiary(root,getRows) {
         }
     }
     function summary(){
-        el("dv-tasks").textContent=items.filter(i=>i.type==="tasks").length;
+        const count=items.filter(i=>i.type==="tasks").length;
+        if(el("dv-tasks").textContent!==String(count)){
+            el("dv-tasks").textContent=count;
+            document.dispatchEvent(new Event("diary-task-change"));
+        }
         const event=items.find(i=>i.type==="events" && i.date>=today());
         el("eventLabel").textContent=event?dateText(event.date)+" · "+event.note:"Событий нет";
         const holiday=items.find(i=>i.type==="holidays");
@@ -170,6 +174,7 @@ function mountDiary(root,getRows) {
         for(const btn of root.querySelectorAll("nav button")) btn.setAttribute("aria-current",btn.dataset.go===(groups[id]?"tasks":id)?"page":"false");
         if(groups[id]){
             el("plannerTitle").textContent=groups[id];
+            el("dv-schoolTasks").hidden=id!=="tasks";
             el("itemLabel").hidden=form.elements.note.disabled=id==="holidays";
             form.reset();
             form.elements.date.min=id==="holidays"?today():"";

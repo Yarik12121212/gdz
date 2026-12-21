@@ -35,6 +35,25 @@ globalThis.DiaryDashboard = (() => {
             });
         }
         const rows=data.lessons?.rows;
+        if(privateMode){
+            const tasks=(rows||[]).filter(r=>r.homework);
+            const list=document.createElement("div");
+            if(tasks.length){
+                const heading=document.createElement("h3");
+                heading.textContent="Из школьного дневника";
+                list.append(heading);
+                for(const row of tasks){
+                    const line=document.createElement("p");
+                    const title=document.createElement("strong");
+                    title.textContent=row.day.split("-").reverse().join(".")+" · "+row.title;
+                    line.append(title,document.createElement("br"),row.homework);
+                    list.append(line);
+                }
+            }
+            put("schoolTasks",list);
+            const manual=Number(document.getElementById("dv-tasks")?.textContent)||0;
+            put("tasks",tasks.length?manual+tasks.length:null);
+        }
         if (!rows?.length) {
             for (const id of ["count","next","today","tomorrow","all"]) put(id,privateMode?null:
                 id==="count"?"–":id==="next"?"Добавить уроки":"Расписание пока не добавлено");
@@ -80,6 +99,12 @@ globalThis.DiaryDashboard = (() => {
                     time.style.cssText="display:block;color:#a8bad4;font-weight:400";
                     time.textContent=row.time;
                     title.append(time);
+                    if(row.homework){
+                        const task=document.createElement("small");
+                        task.style.cssText="display:block;margin-top:5px;color:#c5d8f6;font-weight:400";
+                        task.textContent="ДЗ · "+row.homework;
+                        title.append(task);
+                    }
                     line.append(row.no,title,row.room);
                     box.append(line);
                 }

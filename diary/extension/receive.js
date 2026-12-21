@@ -70,5 +70,6 @@
     window.addEventListener("hashchange",()=>setTimeout(refresh,0));
     document.addEventListener("diary-ready",refresh);
     document.addEventListener("diary-minute",refresh);
+    document.addEventListener("diary-task-change",refresh);
     refresh();
 })();

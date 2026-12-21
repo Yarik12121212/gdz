@@ -13,7 +13,7 @@ async function active() {
 async function status() {
     const data=await chrome.storage.local.get(["lessons","grades","enabled"]);
     auto.checked=Boolean(data.enabled && await chrome.permissions.contains(permission));
-    auto.disabled=false;
+    auto.disabled=scanning;
     el("status").textContent=["lessons","grades"].filter(k=>data[k]).map(k=>
         (k==="lessons"?"Уроки":"Оценки")+" · "+new Date(data[k].updated).toLocaleString("ru-RU")
     ).join(" / ");
@@ -23,6 +23,41 @@ function reset(){
     el("save").hidden=true;
     el("preview").textContent="";
 }
+let scanning=false;
+el("scan").onclick=async()=>{
+    reset();
+    scanning=true;
+    const controls=["scan","read","parse","auto","clear"].map(el);
+    controls.forEach(button=>button.disabled=true);
+    try {
+        if(!await chrome.permissions.request(permission)) return notify("Для общего сканирования нужен доступ к sgo.volganet.ru. Можно проверить одну вкладку.");
+        const {pages,checked,failed}=await DiaryScan.scan(notify);
+        if(!checked) return notify("Сначала открой «Сетевой город» и войди в свой дневник.");
+        if(!pages.length) return notify("Проверено страниц: "+checked+". Открой неделю дневника и сформируй отчёт об успеваемости, затем повтори.");
+        const result=DiaryScan.combine(pages);
+        const saved=await chrome.storage.local.get("grades");
+        const full=result.grades.some(row=>row.columns);
+        if(!full && saved.grades?.rows.some(row=>row.columns)) result.grades=[];
+        preview(result);
+        if(!pending) return notify("Новых таблиц нет. Чтобы обновить оценки, открой полный отчёт за период.");
+        const {lessons,grades}=result;
+        notify([
+            "Проверено страниц: "+checked+". С данными: "+pages.length+".",
+            failed?"Недоступно: "+failed+".":"",
+            "Уроки: "+lessons.length+". Домашние задания: "+lessons.filter(r=>r.homework).length+".",
+            "Оценки: "+grades.reduce((n,r)=>n+r.entries.filter(e=>/^[1-5]/.test(e.mark)).length,0)+". Посещаемость: "+grades.reduce((n,r)=>n+(r.attendance?.length||0),0)+".",
+            full?"Для оценок выбран полный отчёт.":"Для всех оценок сформируй отчёт и повтори сканирование.",
+            "Проверь данные одного ученика. Сохранение заменит только найденные разделы."
+        ].filter(Boolean).join(" "));
+    } catch(error) {
+        notify(error.message?.startsWith("Открыты разные")?error.message:"Не удалось завершить сканирование. Проверь доступ к порталу.");
+    } finally {
+        if(!(await chrome.storage.local.get("enabled")).enabled) await chrome.permissions.remove(permission).catch(()=>{});
+        scanning=false;
+        controls.forEach(button=>button.disabled=false);
+        await status();
+    }
+};
 el("read").onclick=async()=>{
     reset();
     try {
@@ -49,7 +84,7 @@ function preview(result) {
         notify(grades.length ? "Проверь данные. Сохранение заменит копии показанных разделов." :
             "Распознано уроков — "+lessons.length+". Оценки и посещаемость не найдены. Прежние оценки сохранятся.");
         el("preview").textContent=[
-            ...lessons.map(r=>[r.day,r.no,r.time,r.title,r.room].filter(Boolean).join(" ")),
+            ...lessons.map(r=>[r.day,r.no,r.time,r.title,r.room,r.homework].filter(Boolean).join(" ")),
             ...grades.map(r=>r.title+" · "+[...r.entries,...(r.attendance||[])].map(e=>e.mark+(e.label?" ("+e.label+")":"")).join(" ")+(r.average?" · средний "+r.average:""))
         ].join("\n");
         el("save").hidden=false;

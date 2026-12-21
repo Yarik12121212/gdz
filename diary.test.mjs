@@ -107,3 +107,34 @@ test('two-level term report keeps empty dates, subjects, absences and final mark
         assert.equal(rows[0].final,"5");
     }
 });
+
+import './diary/extension/scan.js';
+test('scan combines schedules and homework, avoiding double counting weekly marks',()=>{
+    const lesson={title:"Химия",day:"Пн",no:"1",time:"9:00",room:"1"};
+    const grade={title:"Химия",entries:[{label:"01.12",mark:"5"},{label:"01.12",mark:"5"}]};
+    const week={lessons:[lesson],grades:[{...grade,entries:[{label:"01.12.2026 · №1",mark:"5"}]}]};
+    const report={lessons:[{...lesson,homework:"§ 2"}],grades:[{...grade,columns:["01.12"],period:"1 триместр"}]};
+    const data=DiaryScan.combine([week,report,report]);
+    assert.equal(data.lessons.length,1);
+    assert.equal(data.lessons[0].homework,"§ 2");
+    assert.equal(data.grades[0].entries.length,2);
+    assert.throws(()=>DiaryScan.combine([report,{lessons:[],grades:[{...grade,columns:["01.03"],period:"2 триместр"}]}]),/периоды/);
+});
+test('scan only follows personal portal links and tolerates a discarded tab',async t=>{
+    const base="https://sgo.volganet.ru";
+    for(const url of ["https://example.com/diary",base+"/reports/export",base+"/login",base+"/diary?student=2"])
+        assert.equal(DiaryScan.route(url),false);
+    const tabs=[{id:1,url:base+"/diary",status:"complete"},{id:2,url:base+"/schedule",discarded:true}];
+    const closed=[];
+    globalThis.chrome={tabs:{
+        query:async filter=>{assert.equal(filter.url,base+"/*");return tabs.slice()},
+        get:async id=>tabs[id-1],
+        create:async options=>{const tab={...options,id:3,status:"complete"};tabs.push(tab);return tab},
+        remove:async id=>closed.push(id)
+    },scripting:{executeScript:async ({target})=>[{result:{lessons:[{title:"Урок"}],grades:[],links:[base+"/reports",base+"/logout"]}}]}};
+    t.after(()=>delete globalThis.chrome);
+    const scan=await DiaryScan.scan(()=>{});
+    assert.equal(scan.pages.length,2);
+    assert.equal(scan.failed,1);
+    assert.deepEqual(closed,[3]);
+});

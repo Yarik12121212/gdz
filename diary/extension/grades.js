@@ -59,7 +59,7 @@ globalThis.DiaryWeek = (() => {
     function cells(row) {
         return [...row.children].filter(visible).filter(c=>!date(c.innerText || ""));
     }
-    function parse(doc) {
+    function parse(doc,includeTasks=false) {
         const lessons=[], grades=new Map(), seen=new Set();
         const headers=[];
         const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
@@ -101,6 +101,11 @@ globalThis.DiaryWeek = (() => {
                 const id=JSON.stringify(item);
                 if (seen.has(id)) continue;
                 seen.add(id);
+                if(includeTasks){
+                    const hw=labels.findIndex(v=>/^домашнее\s+задание/i.test(v));
+                    const text=hw>=0?clean(parts[hw+offset].innerText):"";
+                    if(text && !/не предусмотрено|^нет$|^[-–—]$/i.test(text)) item.homework=text.slice(0,1200);
+                }
                 lessons.push(item);
                 const cell=parts[markIndex+offset];
                 const tokens=clean(cell.innerText) || cell.getAttribute("aria-label") || cell.title ||
@@ -203,10 +208,10 @@ globalThis.DiaryTables = (() => {
         return result;
     }
 
-    function collect(doc=document) {
+    function collect(doc=document,includeTasks=false) {
         if (location.origin!=="https://sgo.volganet.ru" || /login|authorize|password/i.test(location.pathname+location.hash)
             || doc.querySelector('input[type="password"],input[autocomplete="one-time-code"]')) return null;
-        const data=DiaryWeek.parse(doc);
+        const data=DiaryWeek.parse(doc,includeTasks);
         const selector='table,[role="grid"],[role="table"]';
         for (const table of doc.querySelectorAll(selector)) {
             if (!table.getClientRects().length || table.querySelector(selector)) continue;
@@ -228,7 +233,7 @@ globalThis.DiaryTables = (() => {
                 const child=frame.contentDocument;
                 if (!frame.getClientRects().length || !child?.body || child.location.origin!==location.origin ||
                     /login|authorize|password/i.test(child.location.pathname+child.location.hash)) continue;
-                const sub=collect(child);
+                const sub=collect(child,includeTasks);
                 if (sub) {
                     data.lessons.push(...sub.lessons);
                     data.grades.push(...sub.grades);
