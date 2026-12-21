@@ -8,3 +8,4 @@ cpSync("texts", "public/texts", { recursive: true });
 cpSync("social", "public/social", { recursive: true });
 cpSync("fonts", "public/fonts", { recursive: true });
 cpSync("diary", "public/diary", { recursive: true });
+cpSync("russian", "public/russian", { recursive: true });

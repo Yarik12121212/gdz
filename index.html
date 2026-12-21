@@ -1202,6 +1202,7 @@
     </style>
     <link rel="stylesheet" href="diary/diary.css?v=31">
     <link rel="stylesheet" href="reader.css?v=8">
+    <link rel="stylesheet" href="russian/study.css?v=1">
     <link rel="stylesheet" href="social/study.css?v=3">
     <link rel="stylesheet" href="themes.css?v=4">
     <script src="themes.js?v=4"></script>
@@ -2109,6 +2110,7 @@
     <script src="library.js?v=6"></script>
     <script src="characters.js?v=1"></script>
     <script src="reader.js?v=8"></script>
+    <script src="russian/study.js?v=1"></script>
     <script src="social/study.js?v=6"></script>
     <script src="notes.js?v=3"></script>
 
@@ -2495,7 +2497,7 @@
             );
 
             const activePage =
-                page === "subject" || page === "social" ? "subjects" :
+                page === "subject" || page === "russian" || page === "social" ? "subjects" :
                 page === "book" ? "books" :
                 page;
 
@@ -2518,6 +2520,14 @@
 
                 case "subjects":
                     showSubjects();
+                    break;
+
+                case "russian":
+                    chooseGrade(10);
+                    pageTitle.textContent = "Русский язык";
+                    backButton.textContent = currentId ? "← К оглавлению" : "← Русский язык";
+                    backButton.onclick = () => currentId ? navigate("russian", null, currentQuery) : navigate("subject", 0);
+                    RussianStudy.open(pageContent, params, endpoint, backButton);
                     break;
 
                 case "social":
@@ -2660,6 +2670,9 @@
                 </div>
             `;
 
+            if (subject.name === "Русский язык" && currentGrade === 10) {
+                pageContent.querySelector(".description").after(RussianStudy.book());
+            }
             if (subject.name === "Обществознание" && currentGrade === 10) {
                 pageContent.querySelector(".description").after(SocialStudy.book());
             }
