@@ -71,7 +71,7 @@ globalThis.DiaryDashboard = (() => {
                 const diff=start-minutes;
                 next.textContent=diff<=0?"Сейчас":diff<60?"через "+diff+" мин":"в "+row.time.split(/[-–—]/)[0];
                 const title=document.createElement("strong");
-                title.style.cssText="display:block;color:#edf4ff;margin-top:3px";
+                title.style.cssText="display:block;color:var(--text);margin-top:3px";
                 title.textContent=row.title;
                 next.append(title);
                 break;
@@ -85,23 +85,23 @@ globalThis.DiaryDashboard = (() => {
             for (const date of days) {
                 if (id==="all") {
                     const heading=document.createElement("strong");
-                    heading.style.cssText="display:block;margin:18px 0 6px;color:#90baff";
+                    heading.style.cssText="display:block;margin:18px 0 6px;color:var(--accent)";
                     heading.textContent=Schedule.days[Schedule.short.indexOf(date)]||new Date(date).toLocaleDateString("ru-RU",{weekday:"long",month:"long",day:"numeric"});
                     box.append(heading);
                 }
                 for (const row of list.filter(r=>r.day===date).sort((a,b)=>a.no-b.no)) {
                     const line=document.createElement("div");
-                    line.style.cssText="display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;border-top:1px solid #31425c;padding:12px 0";
+                    line.style.cssText="display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;border-top:1px solid var(--border);padding:12px 0";
                     const title=document.createElement("strong");
-                    title.style.color="#edf4ff";
+                    title.style.color="var(--text)";
                     title.textContent=row.title;
                     const time=document.createElement("small");
-                    time.style.cssText="display:block;color:#a8bad4;font-weight:400";
+                    time.style.cssText="display:block;color:var(--secondary);font-weight:400";
                     time.textContent=row.time;
                     title.append(time);
                     if(row.homework){
                         const task=document.createElement("small");
-                        task.style.cssText="display:block;margin-top:5px;color:#c5d8f6;font-weight:400";
+                        task.style.cssText="display:block;margin-top:5px;color:var(--secondary);font-weight:400";
                         task.textContent="ДЗ · "+row.homework;
                         title.append(task);
                     }
