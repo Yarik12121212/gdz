@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><title>Расписание</title>
+<html lang="ru"><meta charset="utf-8"><title>ИИВАНЫЧ • Дневник</title>
 <style>
-body{width:290px;background:#fff8ee;color:#442b1d;font:15px/1.5 system-ui;margin:20px}
-h1{font-size:20px}button{background:#6f4e37;color:#fff8ee;border:none;padding:12px;width:100%;font:inherit;cursor:pointer}button:disabled{opacity:.55}
+body{width:315px;background:#fff8ee;color:#442b1d;font:14px/1.5 system-ui;margin:18px}
+h1{font-size:21px;margin:0}button,a{display:block;box-sizing:border-box;text-align:center;background:#6f4e37;color:#fff8ee;border:none;padding:11px;width:100%;font:inherit;cursor:pointer;text-decoration:none;margin:8px 0}
+button:disabled{opacity:.55}button[hidden]{display:none}
+a,#clear{color:#623d28;background:#f2e3d2}label{font-weight:bold;display:block;margin-top:18px}
+small{display:block;font-size:13px;margin:6px 0;color:#74513c}
+#preview{max-height:160px;overflow:auto;white-space:pre-line}
 </style>
-<h1>Расписание уроков</h1>
-<p id="info" role="status">Открой расписание в «Сетевом городе». Дополнение перенесёт дни, время и содержимое ячеек уроков из видимых таблиц в новую вкладку ИИВАНЫЧА.</p>
-<button>Перенести расписание</button>
-<script src="schedule.js"></script><script src="popup.js"></script></html>
+<h1>Расписание и оценки</h1>
+<p id="info" role="status">Открой личное расписание или таблицу оценок в «Сетевом городе».</p>
+<button id="read">Проверить открытую таблицу</button>
+<div id="preview"></div>
+<button id="save" hidden>Сохранить в этом браузере</button>
+<a href="https://gdz.yaroslava2000000000.workers.dev/#diary" target="_blank" rel="noopener">Открыть дневник ИИВАНЫЧА ↗</a>
+<label><input type="checkbox" id="auto" disabled> Обновлять при посещении</label>
+<small>Только для личного браузера и одного ученика. При открытии таблицы на sgo.volganet.ru распознанные строки заменят последнюю копию этого раздела. Доступ к порталу можно отключить здесь.</small>
+<div id="status"></div>
+<button id="clear">Отключить и удалить копии</button>
+<script src="store.js"></script><script src="popup.js"></script></html>

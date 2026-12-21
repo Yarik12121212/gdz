@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "ИИВАНЫЧ • Расписание",
-  "description": "Переносит открытое расписание из волгоградского «Сетевого города» в ИИВАНЫЧ по нажатию.",
-  "version": "1.0.0",
-  "permissions": ["activeTab", "scripting"],
-  "action": { "default_popup": "popup.html", "default_title": "Перенести расписание" },
+  "name": "ИИВАНЫЧ • Дневник",
+  "description": "Сохраняет расписание и оценки из открытых таблиц Сетевого города в этом браузере.",
+  "version": "2.0.0",
+  "minimum_chrome_version": "102",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://sgo.volganet.ru/*"],
+  "action": { "default_popup": "popup.html", "default_title": "ИИВАНЫЧ • Дневник" },
   "content_scripts": [{
     "matches": ["https://gdz.yaroslava2000000000.workers.dev/*"],
-    "js": ["receive.js"],
+    "js": ["schedule.js", "receive.js"],
     "run_at": "document_idle"
   }]
 }

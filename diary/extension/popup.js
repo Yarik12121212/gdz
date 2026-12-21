@@ -1,59 +1,95 @@
-// Runs in the isolated world on the tab explicitly selected by the user.
-function collect() {
-    if (location.origin !== "https://sgo.volganet.ru" ||
-        /login|authorize/i.test(location.pathname + location.hash) ||
-        document.querySelector('input[type="password"]')) return [];
-    const result = [];
-    for (const table of document.querySelectorAll('table,[role="grid"],[role="table"]')) {
-        if (!table.getClientRects().length) continue;
-        const lines = [];
-        const heading = table.caption || table.previousElementSibling;
-        if (heading && heading.innerText?.trim().length < 60) lines.push([heading.innerText.trim()]);
-        for (const row of table.querySelectorAll('tr,[role="row"]')) {
-            if (row.closest('table,[role="grid"],[role="table"]') !== table || !row.getClientRects().length) continue;
-            const cells = [...row.querySelectorAll(':scope > th,:scope > td,:scope > [role="gridcell"],:scope > [role="columnheader"],:scope > [role="cell"]')]
-                .filter(cell => cell.getClientRects().length)
-                .map(cell => cell.innerText.trim());
-            if (cells.length) lines.push(cells);
-        }
-        // Ignore gradebooks, contact lists and other non-schedule tables.
-        const cells = lines.flat();
-        if (cells.some(v => /^(оценки|успеваемость|фамилия|фио|отметки)$/i.test(v))) continue;
-        if (!cells.some(v => /^(предмет|дисциплина|название предмета|учебный предмет|урок|время|звонки)$/i.test(v) || /\d{1,2}:\d{2}/.test(v))) continue;
-        result.push(...Schedule.parse(lines));
-    }
-    return result;
+const el=id=>document.getElementById(id);
+const auto=el("auto");
+const origin="https://sgo.volganet.ru";
+const permission={origins:[origin+"/*"]};
+const scripts=["schedule.js","grades.js","store.js"];
+const id="diary-updates";
+let pending;
+function notify(text) { el("info").textContent=text; }
+async function active() {
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    return tab?.url?.startsWith(origin+"/") ? {tabId:tab.id} : null;
 }
-
-const button = document.querySelector("button");
-button.onclick = async () => {
-    button.disabled = true;
-    const info = document.getElementById("info");
+async function status() {
+    const data=await chrome.storage.local.get(["lessons","grades","enabled"]);
+    auto.checked=Boolean(data.enabled && await chrome.permissions.contains(permission));
+    auto.disabled=false;
+    el("status").textContent=["lessons","grades"].filter(k=>data[k]).map(k=>
+        (k==="lessons"?"Уроки":"Оценки")+" · "+new Date(data[k].updated).toLocaleString("ru-RU")
+    ).join(" / ");
+}
+function reset(){
+    pending=null;
+    el("save").hidden=true;
+    el("preview").textContent="";
+}
+el("read").onclick=async()=>{
+    reset();
     try {
-        const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
-        if (!tab.url?.startsWith("https://sgo.volganet.ru/")) {
-            info.textContent = "Нажми на дополнение во вкладке с расписанием на sgo.volganet.ru.";
-            return;
-        }
-        const target = {tabId: tab.id};
-        await chrome.scripting.executeScript({target, files:["schedule.js"]});
-        const [{result:rows}] = await chrome.scripting.executeScript({target, func:collect});
-        if (!rows?.length || rows.length > 2000) {
-            info.textContent = "Уроки не распознаны. После входа открой таблицу расписания или скопируй её в раздел «Дневник».";
-            return;
-        }
-        info.textContent = "Открываю предварительный просмотр…";
-        const dest = await chrome.tabs.create({url:"https://gdz.yaroslava2000000000.workers.dev/#diary",active:false});
-        for (let i=0; i<50; i++) {
-            await new Promise(resolve => setTimeout(resolve,300));
-            const ok = await chrome.tabs.sendMessage(dest.id,{type:"lessons",rows}).catch(()=>false);
-            if (ok) {
-                await chrome.tabs.update(dest.id,{active:true});
-                return;
-            }
-        }
-        info.textContent = "Сайт не ответил. Проверь соединение и повтори перенос.";
-    } catch {
-        info.textContent = "Не удалось открыть таблицу. Проверь доступ дополнения и повтори попытку.";
-    } finally { button.disabled = false; }
+        const target=await active();
+        if (!target) return notify("Открой дополнение во вкладке с таблицей на sgo.volganet.ru.");
+        await chrome.scripting.executeScript({target,files:scripts});
+        const [{result}]=await chrome.scripting.executeScript({target,func:()=>DiaryTables.collect()});
+        if (!result) return notify("Заверши вход на официальном сайте и открой таблицу.");
+        const {lessons,grades}=result;
+        if (!lessons.length && !grades.length) return notify("Не удалось распознать таблицу. Открой расписание или оценки по предметам.");
+        if (lessons.length>2000 || grades.length>2000) return notify("Выбери более короткий период.");
+        pending=result;
+        notify("Проверь данные. Сохранение заменит копии показанных разделов.");
+        el("preview").textContent=[
+            ...lessons.map(r=>[r.day,r.no,r.time,r.title,r.room].filter(Boolean).join(" ")),
+            ...grades.map(r=>r.title+" · "+r.entries.map(e=>e.mark).join(" ")+(r.average?" · средний "+r.average:""))
+        ].join("\n");
+        el("save").hidden=false;
+    } catch { notify("Не удалось прочитать таблицу. Обнови вкладку и повтори попытку."); }
 };
+el("save").onclick=async()=>{
+    try {
+        if (!await DiaryStore.save(pending)) return;
+        reset();
+        notify("Сохранено. Открой дневник ИИВАНЫЧА для просмотра.");
+        await status();
+    } catch { notify("Не удалось сохранить копию."); }
+};
+async function unregister(){
+    if ((await chrome.scripting.getRegisteredContentScripts({ids:[id]})).length) {
+        await chrome.scripting.unregisterContentScripts({ids:[id]});
+    }
+}
+async function disable(){
+    await chrome.storage.local.set({enabled:false});
+    await unregister();
+    await chrome.permissions.remove(permission);
+}
+auto.onchange=async()=>{
+    auto.disabled=true;
+    try {
+        if (!auto.checked) {
+            await disable();
+            notify("Обновление отключено. Копии сохранены.");
+        } else if (await chrome.permissions.request(permission)) {
+            await unregister();
+            const js=[...scripts,"watch.js"];
+            await chrome.scripting.registerContentScripts([{id,matches:permission.origins,js,runAt:"document_idle"}]);
+            await chrome.storage.local.set({enabled:true});
+            const target=await active();
+            if (target) await chrome.scripting.executeScript({target,files:js});
+            notify("Открывай расписание и оценки в «Сетевом городе» для обновления. Уже открытые вкладки можно перезагрузить.");
+        } else notify("Без разрешения доступен ручной перенос.");
+    } catch {
+        await disable().catch(()=>{});
+        notify("Автообновление не включено. Проверь разрешения браузера.");
+    } finally { await status(); }
+};
+el("clear").onclick=async()=>{
+    if (!confirm("Удалить все оценки и расписание из дополнения?")) return;
+    try {
+        await disable();
+        await chrome.storage.local.remove(["grades","lessons"]);
+        reset();
+        notify("Данные дополнения удалены.");
+        await status();
+    } catch { notify("Не удалось завершить удаление. Проверь разрешения дополнения."); }
+};
+chrome.storage.onChanged.addListener(status);
+status();

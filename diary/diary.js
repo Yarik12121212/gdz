@@ -40,16 +40,21 @@
             <div><strong>Сетевой город. Образование</strong><p>Волгоградская область · sgo.volganet.ru</p></div>
             <a class="primary-button" href="https://sgo.volganet.ru/authorize/login" target="_blank" rel="noopener noreferrer">Войти в дневник ↗</a>
           </section>
-          <p>Введи логин и пароль на официальном сайте и открой расписание. ИИВАНЫЧ не получает данные для входа.</p>
-          <h2>Расписание уроков</h2>
+          <p>Войди на официальном сайте и открой расписание или оценки. Логин и пароль остаются в «Сетевом городе».</p>
+          <div id="extensionDiary"></div>
+          <details>
+            <summary>Подключить расписание и оценки</summary>
+            <p>Скачай и распакуй <a href="./diary/Расписание.zip?v=2" download>дополнение для Chrome 2.0</a>. На компьютере открой <code>chrome://extensions</code>, включи режим разработчика, нажми «Загрузить распакованное расширение» и выбери папку с manifest.json. Обнови эту страницу.</p>
+            <p>Если дополнение уже установлено, замени файлы в его папке и нажми «Обновить» на карточке расширения.</p>
+            <p>Открой личную таблицу на sgo.volganet.ru. Нажми значок дополнения, затем «Проверить открытую таблицу». Проверь данные и сохрани их. Повтори для второго раздела.</p>
+            <p>На личном компьютере можно включить «Обновлять при посещении». Каждый день открывай нужные таблицы. Дополнение заменяет последнюю копию каждого раздела видимыми данными. Оно рассчитано на одного ученика. Удалить копии можно в меню дополнения.</p>
+          </details>
+          <h2>Расписание без дополнения</h2>
           <p id="diaryState" role="status"></p>
           <div class="lessons" id="savedLessons"></div>
           <button type="button" class="secondary-button" id="clearLessons">Удалить расписание</button>
           <details id="scheduleImport">
-            <summary>Перенести расписание</summary>
-            <p><b>На компьютере</b></p>
-            <p>Скачай и распакуй <a href="./diary/Расписание.zip" download>дополнение для браузера</a>. В Chrome открой <code>chrome://extensions</code>, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку с manifest.json.</p>
-            <p>Во вкладке с расписанием нажми на значок дополнения и выбери «Перенести расписание». Переносятся только видимые строки таблицы. Для другой недели или после изменений повтори перенос.</p>
+            <summary>Вставить расписание</summary>
             <label for="lessonText"><b>Или вставь таблицу с телефона или компьютера</b></label>
             <p>Скопируй строки вместе с заголовками. Дни недели без даты сохраняются как шаблон. Разделяй столбцы табуляцией или точкой с запятой.</p>
             <textarea id="lessonText" rows="4" maxlength="150000" placeholder="День;№;Время;Предмет;Кабинет&#10;Пн;1;08:00-08:45;Математика;203"></textarea>
@@ -70,7 +75,7 @@
             render(el("savedLessons"),saved);
             el("diaryState").textContent=saved.length ? "Сохранённая копия · Без автоматического обновления" : "Расписание ещё не перенесено.";
             el("clearLessons").hidden=!saved.length;
-            el("scheduleImport").open=!saved.length;
+            el("scheduleImport").open=false;
         }
         function preview(rows) {
             pending=rows;
@@ -107,7 +112,8 @@
             saved=[];
             refresh();
         };
-        el("scheduleImport").preview=preview;
+        el("scheduleImport").preview=rows=>{ refresh(); preview(rows); };
+        document.dispatchEvent(new Event("diary-ready"));
         refresh();
     };
     document.addEventListener("iivanych-lessons", event=>{

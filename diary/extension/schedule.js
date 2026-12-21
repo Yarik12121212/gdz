@@ -17,6 +17,7 @@ globalThis.Schedule = (() => {
     const number = /^\d{1,2}[.)]?$/;
     function parse(lines) {
         let matrix=[], current="", subject=-1, room=-1, dayColumn=-1;
+        let numberColumn=-1;
         const results=[];
         for (const line of lines) {
             const cells=line.map(v=>v.trim().replace(/\s+/g," "));
@@ -29,6 +30,7 @@ globalThis.Schedule = (() => {
             const col=cells.findIndex(v=>/^(предмет|дисциплина|название предмета|учебный предмет)$/i.test(v));
             if (col>=0) {
                 subject=col;
+                numberColumn=cells.findIndex(v=>/^(№|номер|№ урока|урок)$/i.test(v));
                 room=cells.findIndex(v=>/^каб|^аудитория/i.test(v));
                 dayColumn=cells.findIndex(v=>/^(день|дата)/i.test(v));
                 matrix=[];
@@ -41,7 +43,8 @@ globalThis.Schedule = (() => {
                 continue;
             }
             const time=cells.slice(0,4).join(" ").match(clock)?.[0] || "";
-            const no=cells.slice(0,3).find(v=>number.test(v))?.replace(/\D/g,"") || "";
+            const candidates=subject>=0 && !matrix.length ? [cells[numberColumn]] : cells.slice(0,3);
+            const no=candidates.find(v=>number.test(v))?.replace(/\D/g,"") || "";
             const add=(when,title,cabinet="")=>{
                 if (!when || !title || title.length>200 || !/[а-яёa-z]/i.test(title) ||
                     /^(предмет|урок|расписание|перемена|нет занятий)$/i.test(title)) return;
@@ -63,5 +66,5 @@ globalThis.Schedule = (() => {
         }
         return results;
     }
-    return {days,short,parse};
+    return {days,short,day,parse};
 })();
