@@ -919,16 +919,6 @@
            ДНЕВНИК
         ========================================= */
 
-        .date-input {
-            background: var(--card);
-            color: var(--accent);
-            border: 1px solid var(--border);
-            padding: 15px 20px;
-            border-radius: 18px;
-            font-size: 16px;
-            max-width: 100%;
-        }
-
         .empty-state {
             text-align: center;
             padding: 45px 20px;
@@ -1174,6 +1164,7 @@
         .scene-paused .scenery-control { width: auto; padding: 0 14px; }
         .scenery-control[aria-pressed=false] span { display: none; }
     </style>
+    <link rel="stylesheet" href="diary/diary.css">
     <link rel="stylesheet" href="reader.css?v=7">
     <link rel="stylesheet" href="social/study.css?v=3">
     <link rel="stylesheet" href="themes.css?v=4">
@@ -2053,6 +2044,8 @@
         </div>
 
     </dialog>
+    <script src="diary/extension/schedule.js"></script>
+    <script src="diary/diary.js"></script>
     <script src="library.js?v=6"></script>
     <script src="characters.js?v=1"></script>
     <script src="reader.js?v=6"></script>
@@ -3365,131 +3358,6 @@
                 "saveBook",
                 "book-" + index
             );
-        }
-
-        /* =========================================
-           ЭЛЕКТРОННЫЙ ДНЕВНИК
-        ========================================= */
-
-        function showDiary() {
-            pageTitle.textContent = "Электронный дневник";
-
-            pageContent.innerHTML = `
-                <p class="description">
-                    Здесь появятся расписание, домашние
-                    задания, оценки и учебные события.
-                    Школьный аккаунт пока не подключён.
-                </p>
-
-                <label for="diaryDate">
-                    Выбери учебный день
-                </label>
-
-                <br><br>
-
-                <input
-                    type="date"
-                    id="diaryDate"
-                    class="date-input"
-                >
-
-                <div class="grid">
-
-                    <div class="card">
-                        <div class="card-icon">▦</div>
-
-                        <h3>Расписание уроков</h3>
-
-                        <p id="scheduleText">
-                            Нет данных.
-                        </p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-icon">✎</div>
-
-                        <h3>Домашние задания</h3>
-
-                        <p>
-                            Информация пока недоступна.
-                        </p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-icon">☆</div>
-
-                        <h3>Оценки</h3>
-
-                        <p>
-                            Электронный дневник не подключён.
-                        </p>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-icon">⊞</div>
-
-                        <h3>Учебные предметы</h3>
-
-                        <p>
-                            Перейди к материалам своего класса.
-                        </p>
-
-                        <button
-                            class="secondary-button"
-                            onclick="navigate('subjects')"
-                        >
-                            Открыть предметы
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-icon">◷</div>
-
-                        <h3>Календарь событий</h3>
-
-                        <p>
-                            События пока не добавлены.
-                        </p>
-                    </div>
-
-                </div>
-            `;
-
-            const dateInput = document.getElementById(
-                "diaryDate"
-            );
-
-            const today = new Date();
-
-            dateInput.value = [
-                today.getFullYear(),
-                String(today.getMonth() + 1).padStart(2, "0"),
-                String(today.getDate()).padStart(2, "0")
-            ].join("-");
-
-            function updateDate() {
-                const schedule = document.getElementById(
-                    "scheduleText"
-                );
-
-                if (!dateInput.value) {
-                    schedule.textContent = "Выбери дату.";
-                    return;
-                }
-
-                const date = new Date(
-                    dateInput.value + "T12:00:00"
-                );
-
-                schedule.textContent =
-                    "На " +
-                    date.toLocaleDateString("ru-RU") +
-                    " расписание не загружено.";
-            }
-
-            dateInput.onchange = updateDate;
-
-            updateDate();
         }
 
         /* =========================================

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "ИИВАНЫЧ • Расписание",
+  "description": "Переносит открытое расписание из волгоградского «Сетевого города» в ИИВАНЫЧ по нажатию.",
+  "version": "1.0.0",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_popup": "popup.html", "default_title": "Перенести расписание" },
+  "content_scripts": [{
+    "matches": ["https://gdz.yaroslava2000000000.workers.dev/*"],
+    "js": ["receive.js"],
+    "run_at": "document_idle"
+  }]
+}
