@@ -138,3 +138,28 @@ test('scan only follows personal portal links and tolerates a discarded tab',asy
     assert.equal(scan.failed,1);
     assert.deepEqual(closed,[3]);
 });
+
+test('manual scan generates only once and waits for stable report data',async t=>{
+    let clicks=0, reads=0;
+    const url="https://sgo.volganet.ru/reports";
+    globalThis.chrome={
+        tabs:{get:async()=>({status:"complete",url})},
+        scripting:{executeScript:async ({func})=>{
+            if(!func) return [];
+            if(func===DiaryScan.generate){
+                clicks++;
+                return [{result:"clicked"}];
+            }
+            reads++;
+            const grades=reads>=3?[{title:"Химия",entries:[{mark:"5"}]}]:[];
+            return [{result:{grades,lessons:[],links:[]}}];
+        }}
+    };
+    t.after(()=>delete globalThis.chrome);
+    const result=await DiaryScan.read(1);
+    assert.equal(result.generated,true);
+    assert.equal(clicks,1);
+    assert.equal(reads,4);
+    await DiaryScan.read(1);
+    assert.equal(clicks,1);
+});

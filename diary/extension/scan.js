@@ -57,35 +57,113 @@ globalThis.DiaryScan=(()=>{
         }});
         return response?.result;
     }
+    // Runs only during a manual scan, in the portal's isolated content world.
+    function generate(){
+        if(location.origin!=="https://sgo.volganet.ru") return "skip";
+        const visible=e=>e.getClientRects().length && e.ownerDocument.defaultView.getComputedStyle(e).visibility==="visible";
+        const candidates=[];
+        function find(doc){
+            if(!doc?.body || doc.location.origin!==location.origin ||
+                /login|authorize|password/i.test(doc.location.pathname+doc.location.hash) ||
+                doc.querySelector('input[type=password],input[autocomplete="one-time-code"]')) return;
+            for(const frame of doc.querySelectorAll("iframe,frame")){
+                if(visible(frame) && frame.contentDocument) find(frame.contentDocument);
+            }
+            const controls=doc.querySelectorAll('button,input[type=button],input[type=submit],a,[role=button]');
+            for(const button of controls){
+                const text=(button.innerText || button.value || button.getAttribute("aria-label") || button.title || "").trim();
+                if(!visible(button) || !/^сформировать$/i.test(text)) continue;
+                if(candidates.some(c=>c.contains(button))) continue;
+                candidates.push(button);
+            }
+        }
+        find(document);
+        if(!candidates.length) return "skip";
+        if(candidates.length!==1) return "manual";
+        const button=candidates[0], doc=button.ownerDocument;
+        const form=button.form || button.closest("form");
+        const labels=[doc.title,document.title,...Array.from(doc.querySelectorAll("h1,h2,h3,legend,[role=heading],select option:checked"),n=>n.textContent)];
+        const context=labels.join(" ").replace(/\s+/g," ");
+        const personal=/ученик|ученика|учащегося|обучающегося|индивидуальн|личн(?:ая|ый)|мои оценки|мой дневник|моё расписание/i;
+        const topic=/успеваемост|посещаемост|оценк|отметк|расписани|дневник|пропуск/i;
+        const group=/по классу|всего класса|учеников|учащихся|обучающихся|сводн[а-яё]* ведомост|все ученики|все классы|сотрудник|педагог/i;
+        const fields=[...doc.querySelectorAll("select,input,textarea")].filter(visible);
+        const student=fields.some(f=>/ученик|учащийся|обучающийся|student|pupil/i.test(
+            [f.name,f.id,f.getAttribute("aria-label"),...Array.from(f.labels||[],l=>l.innerText)].join(" "))
+            && f.value && f.value!=="0" && !f.multiple);
+        const body=doc.body.innerText;
+        const reportText=body.split(/\n/).filter(line=>/отч[её]т|успеваемост|посещаемост/i.test(line) && line.length<180).join(" ");
+        const report=/отч[её]т/i.test(context) || /report/i.test(doc.location.pathname+doc.location.hash);
+        const personalBody=/(?:ученик|учащийся|обучающийся)\s*:\s*[^\s]/i.test(body);
+        if(!report || group.test(context+" "+reportText) || !(personal.test(context+" "+reportText)||student||personalBody) ||
+            !(topic.test(context)||/успеваемост|посещаемост|расписание уроков/i.test(body))) return "manual";
+        if(button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert],[aria-busy=true]") ||
+            fields.some(f=>f.matches(":invalid,[aria-invalid=true]") || (f.tagName==="SELECT" &&
+                (f.multiple || /^(выбер|не выбран|все |весь класс)/i.test(f.selectedOptions[0]?.textContent.trim()||""))))) return "manual";
+        if(button.hasAttribute("download") || /pdf|export|print/i.test([button.title,button.getAttribute("aria-label"),button.getAttribute("href")].join(" "))) return "manual";
+        const dest=button.getAttribute("formaction") || button.getAttribute("href") || form?.getAttribute("action") || "";
+        const target=button.formTarget || button.target || form?.target;
+        if(target && !["_self","_top","_parent"].includes(target) && !Array.from(doc.querySelectorAll("iframe,frame")).some(f=>f.name===target)) return "manual";
+        if(dest && !/^javascript:void\(0\);?$/i.test(dest) && new URL(dest,doc.baseURI).origin!==location.origin) return "manual";
+        button.click();
+        return "clicked";
+    }
     const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-    async function read(id){
-        const deadline=Date.now()+9000;
+    async function read(id,progress=()=>{}){
+        let deadline=Date.now()+10000;
+        let readyAt, clicked=false, manual=false, last, stable;
         while(Date.now()<deadline){
             const tab=await chrome.tabs.get(id);
-            if(tab.discarded || tab.frozen) return;
+            if(tab.discarded || tab.frozen || (tab.url && !tab.url.startsWith(origin+"/"))) return;
             if(tab.status==="complete"){
-                const result=await inspect(id);
-                if(!result || result.lessons.length || result.grades.length || Date.now()>deadline-6500) return result;
+                readyAt??=Date.now();
+                let result;
+                try {result=await inspect(id);}
+                catch(error){
+                    if(!clicked) throw error;
+                    await wait(450);
+                    continue;
+                }
+                if(!result) return;
+                last=result;
+                if(result.lessons.length || result.grades.length){
+                    if(!clicked) return result;
+                    const snapshot=JSON.stringify([result.lessons,result.grades]);
+                    if(snapshot===stable) return {...result,generated:true};
+                    stable=snapshot;
+                } else if(!clicked){
+                    const [reply]=await chrome.scripting.executeScript({target:{tabId:id},func:generate});
+                    if(reply?.result==="clicked"){
+                        clicked=true;
+                        deadline=Date.now()+20000;
+                        progress("Формирую личный отчёт… Дождись загрузки таблицы.");
+                    } else {
+                        manual=reply?.result==="manual";
+                        if(Date.now()-readyAt>=(manual?4000:2600)) return {...result,manual};
+                    }
+                }
             }
-            await wait(400);
+            await wait(450);
         }
+        if(last) return {...last,manual:true};
     }
     async function scan(progress){
         const tabs=await chrome.tabs.query({url:origin+"/*"});
         const visited=new Set(tabs.map(t=>t.url)), queue=new Set(), pages=[];
-        let failed=0, checked=0;
+        let failed=0, checked=0, generated=0, manual=0;
         async function visit(id){
             progress("Проверяю раздел "+(++checked)+"… Не закрывай окно дополнения.");
             try{
-                const data=await read(id);
+                const data=await read(id,progress);
                 if(!data){failed++;return;}
+                if(data.generated) generated++;
+                if(data.manual) manual++;
                 for(const url of data.links) if(route(url) && !visited.has(url)) queue.add(url);
                 if(data.lessons.length || data.grades.length) pages.push(data);
             } catch {failed++;}
         }
         await Promise.all(tabs.map(t=>visit(t.id)));
-        // Only follow direct navigation links. Never submit forms or change
-        // pupils, dates or report parameters on the user's behalf.
+        // Follow direct navigation links with the existing student and period.
         for(const url of [...queue].slice(0,5)){
             let tab;
             try {
@@ -99,7 +177,7 @@ globalThis.DiaryScan=(()=>{
                 }
             }
         }
-        return {pages,checked,failed};
+        return {pages,checked,failed,generated,manual};
     }
-    return {scan,combine,route};
+    return {scan,combine,route,read,generate};
 })();

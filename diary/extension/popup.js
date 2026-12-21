@@ -31,8 +31,9 @@ el("scan").onclick=async()=>{
     controls.forEach(button=>button.disabled=true);
     try {
         if(!await chrome.permissions.request(permission)) return notify("Для общего сканирования нужен доступ к sgo.volganet.ru. Можно проверить одну вкладку.");
-        const {pages,checked,failed}=await DiaryScan.scan(notify);
+        const {pages,checked,failed,generated,manual}=await DiaryScan.scan(notify);
         if(!checked) return notify("Сначала открой «Сетевой город» и войди в свой дневник.");
+        if(!pages.length && manual) return notify("Автоматически получить таблицу не удалось. Выбери ученика и период, нажми «Сформировать» и повтори проверку.");
         if(!pages.length) return notify("Проверено страниц: "+checked+". Открой неделю дневника и сформируй отчёт об успеваемости, затем повтори.");
         const result=DiaryScan.combine(pages);
         const saved=await chrome.storage.local.get("grades");
@@ -43,10 +44,12 @@ el("scan").onclick=async()=>{
         const {lessons,grades}=result;
         notify([
             "Проверено страниц: "+checked+". С данными: "+pages.length+".",
+            generated?"Сформировано отчётов: "+generated+".":"",
+            manual?"Нужна ручная проверка отчётов: "+manual+".":"",
             failed?"Недоступно: "+failed+".":"",
             "Уроки: "+lessons.length+". Домашние задания: "+lessons.filter(r=>r.homework).length+".",
             "Оценки: "+grades.reduce((n,r)=>n+r.entries.filter(e=>/^[1-5]/.test(e.mark)).length,0)+". Посещаемость: "+grades.reduce((n,r)=>n+(r.attendance?.length||0),0)+".",
-            full?"Для оценок выбран полный отчёт.":"Для всех оценок сформируй отчёт и повтори сканирование.",
+            full?"Для оценок выбран полный отчёт.":"Для всех оценок открой личный отчёт за период и повтори сканирование.",
             "Проверь данные одного ученика. Сохранение заменит только найденные разделы."
         ].filter(Boolean).join(" "));
     } catch(error) {
@@ -60,14 +63,25 @@ el("scan").onclick=async()=>{
 };
 el("read").onclick=async()=>{
     reset();
+    const controls=["scan","read","parse","auto","clear"].map(el);
+    scanning=true;
+    controls.forEach(button=>button.disabled=true);
     try {
         const target=await active();
         if (!target) return notify("Открой дополнение во вкладке с таблицей на sgo.volganet.ru.");
-        await chrome.scripting.executeScript({target,files:scripts});
-        const [{result}]=await chrome.scripting.executeScript({target,func:()=>DiaryTables.collect()});
+        notify("Проверяю открытую страницу…");
+        const result=await DiaryScan.read(target.tabId,notify);
         if (!result) return notify("Заверши вход на официальном сайте и открой таблицу.");
+        if(result.manual && !result.grades.length && !result.lessons.length)
+            return notify("Проверь ученика и период. Нажми «Сформировать» вручную и повтори проверку.");
         preview(result);
+        if(result.generated && pending) notify("Отчёт сформирован. Проверь таблицу перед сохранением.");
     } catch { notify("Не удалось прочитать таблицу. Обнови вкладку и повтори попытку."); }
+    finally {
+        scanning=false;
+        controls.forEach(button=>button.disabled=false);
+        await status();
+    }
 };
 el("parse").onclick=()=>{
     reset();
