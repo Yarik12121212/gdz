@@ -2,14 +2,14 @@
   "manifest_version": 3,
   "name": "ИИВАНЫЧ • Дневник",
   "description": "Сохраняет расписание, оценки и посещаемость из открытых таблиц Сетевого города в этом браузере.",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "minimum_chrome_version": "102",
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["https://sgo.volganet.ru/*"],
   "background": {"service_worker":"background.js"},
   "action": { "default_popup": "popup.html", "default_title": "ИИВАНЫЧ • Дневник" },
   "content_scripts": [{
-    "matches": ["https://gdz.yaroslava2000000000.workers.dev/*"],
+    "matches": ["https://yarik12121212.github.io/gdz/*", "https://gdz.yaroslava2000000000.workers.dev/*"],
     "js": ["schedule.js", "dashboard.js", "report.js", "receive.js"],
     "run_at": "document_idle"
   }]

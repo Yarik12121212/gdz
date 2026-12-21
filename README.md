@@ -1,8 +1,8 @@
 # ИИВАНЫЧ
 
-[Сайт на GitHub Pages](https://yarik12121212.github.io/gdz/#chat) · [Панель Cloudflare](https://dash.cloudflare.com/)
+[Основной сайт](https://yarik12121212.github.io/gdz/) · [Панель Cloudflare](https://dash.cloudflare.com/)
 
-Сайт работает без скачивания модели. На GitHub Pages и [на Cloudflare](https://gdz.yaroslava2000000000.workers.dev/#chat) чат отправляет вопросы в один Worker по пути `/api/chat`. Если сервис недоступен, чат показывает ответ из встроенного справочника.
+Сайт работает без скачивания модели. На GitHub Pages и [на Cloudflare](https://gdz.yaroslava2000000000.workers.dev/?legacy=1#chat) чат отправляет вопросы в один Worker по пути `/api/chat`. Если сервис недоступен, чат показывает ответ из встроенного справочника.
 
 ## Книги и стихотворения
 
