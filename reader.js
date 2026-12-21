@@ -12,6 +12,73 @@ const readerScroll = document.getElementById(
 
 const bookText = document.getElementById("bookText");
 
+const questionDialog=document.getElementById("bookQuestions");
+const questionInput=document.getElementById("bookQuestion");
+const questionAnswer=document.getElementById("bookAnswer");
+const questionButton=document.getElementById("askSubmit");
+let bookRequest;
+function showBookQuestion(target=null){
+    const chapter=novelChapters[currentChapter];
+    let text;
+    if(target) text=readerNotes.quote(target);
+    else {
+        const top=readerScroll.getBoundingClientRect().top;
+        const index=Math.max(0,Array.from(bookText.children).findIndex(p=>p.getBoundingClientRect().bottom>top));
+        text=chapter.paragraphs.slice(index,index+120).join("\n");
+    }
+    const source=[readingBook.author,readingBook.title,chapter.name].filter(Boolean).join(" · ").slice(0,300);
+    document.getElementById("questionSource").textContent=source;
+    document.getElementById("questionQuote").textContent=text.trim().slice(0,3000);
+    questionDialog.querySelector("summary").textContent=(target?"Выделенный фрагмент":"С текущего места")+
+        (text.trim().length>3000?" · первые 3000 знаков":"");
+    questionDialog.querySelector("details").open=false;
+    questionAnswer.textContent="";
+    questionInput.value="";
+    questionButton.disabled=false;
+    questionDialog.showModal();
+}
+document.getElementById("askBook").onclick=()=>showBookQuestion(activeHighlight);
+document.getElementById("askPassage").onclick=()=>showBookQuestion(activeHighlight);
+document.getElementById("returnToBook").onclick=()=>questionDialog.close();
+questionDialog.addEventListener("close",()=>{
+    bookRequest?.abort();
+    bookRequest=null;
+});
+reader.addEventListener("close",()=>questionDialog.close());
+document.getElementById("bookQuestionForm").onsubmit=async event=>{
+    event.preventDefault();
+    const question=questionInput.value.trim();
+    if(!question || bookRequest) return;
+    const controller=new AbortController();
+    bookRequest=controller;
+    const timer=setTimeout(()=>controller.abort(),60000);
+    questionButton.disabled=true;
+    questionAnswer.textContent="Читаю отрывок…";
+    try {
+        const response=await fetch(endpoint,{
+            method:"POST",credentials:"omit",referrerPolicy:"origin",
+            headers:{"Content-Type":"application/json"},signal:controller.signal,
+            body:JSON.stringify({task:"book-question",question,
+                book:document.getElementById("questionSource").textContent,
+                quote:document.getElementById("questionQuote").textContent})
+        });
+        if(!response.ok) throw Error(String(response.status));
+        const {answer}=await response.json();
+        if(!answer) throw Error();
+        if(bookRequest===controller) questionAnswer.textContent=answer;
+    }catch(error){
+        if(bookRequest===controller) questionAnswer.textContent=error.message==="429"?
+            "Слишком много запросов. Попробуй через минуту.":"Ответ не получен. Проверь соединение и повтори вопрос.";
+    }finally{
+        clearTimeout(timer);
+        if(bookRequest===controller){
+            questionButton.disabled=false;
+            bookRequest=null;
+            questionAnswer.scrollIntoView({block:"nearest"});
+        }
+    }
+};
+
 const chapterSelect = document.getElementById(
     "chapterSelect"
 );
@@ -98,7 +165,7 @@ function updateReadingButtons() {
     document.getElementById("restartNovel").hidden = !resume;
 }
 
-async function openReader(startFromBeginning = false) {
+async function openReader(startFromBeginning = false, ask = false) {
     const actions = document.getElementById("readingActions");
     if (!actions || reader.open) return;
     const status = actions.querySelector('[role="status"]');
@@ -149,6 +216,7 @@ async function openReader(startFromBeginning = false) {
     document.body.style.overflow = "hidden";
 
     loadChapter(currentChapter, readingPosition);
+    if(ask) showBookQuestion();
 }
 
 // Пометки храним как интервалы в тексте главы, без привязки к разметке и шрифту.
@@ -516,7 +584,7 @@ window.addEventListener("hashchange", () => {
 // УПРАВЛЕНИЕ СТРЕЛКАМИ КЛАВИАТУРЫ
 
 document.addEventListener("keydown", event => {
-    if (!reader.open) return;
+    if (!reader.open || document.getElementById("bookQuestions").open) return;
 
     if (activeHighlight || event.shiftKey || readerNotes.isDrawerOpen() || event.target.closest("#readerNotes, #bookSearch")) return;
     if (event.target.tagName === "SELECT" || event.altKey || event.ctrlKey || event.metaKey) return;

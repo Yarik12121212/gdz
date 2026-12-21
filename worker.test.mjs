@@ -92,3 +92,13 @@ test("rewrite validates mode and preserves original on invalid AI results", asyn
     assert.equal((await assist({...data, mode: "expand"}, "Мало.")).status, 502);
     assert.equal((await assist({...data, mode: "shorten"}, data.answer.repeat(2))).status, 502);
 });
+test("book questions use only the supplied passage and reject blank questions",async()=>{
+    const ask=question=>worker.fetch(new Request(url,{method:"POST",headers,body:JSON.stringify({
+        task:"book-question",quote:"На улице было жарко.",book:"Роман",question
+    })}),{CHAT_LIMIT:{limit:async()=>({success:true})},AI:{run:async (_,params)=>{
+        assert.equal(JSON.parse(params.messages[1].content).quote,"На улице было жарко.");
+        return {response:"Жарко."};
+    }}});
+    assert.equal((await ask(" ")).status,400);
+    assert.deepEqual(await (await ask("Какая погода?")).json(),{answer:"Жарко."});
+});

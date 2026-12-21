@@ -589,3 +589,24 @@
 .reader-text.verse { width: fit-content; max-width: 100%; margin: 30px auto; line-height: 1.6; }
 .reader-text.verse p { text-indent: 0; margin-bottom: 1em; }
 #readingActions [role="status"] { color: #803727; }
+#bookQuestions {
+    margin:auto; width:min(580px,94vw); max-height:90dvh; overflow:auto;
+    padding:clamp(16px,4vw,30px); background:var(--card); color:var(--text);
+    border:1px solid var(--border); overscroll-behavior:contain;
+}
+#bookQuestions::backdrop { background:rgb(10 15 24 / 50%); }
+#bookQuestionForm { display:grid; gap:12px; line-height:1.45; overflow-wrap:anywhere; }
+#bookQuestionForm > * { min-width:0; margin:0; }
+#bookQuestionForm button { justify-self:start; }
+#bookQuestionForm details { padding:12px; background:var(--soft,#f5e3d0); }
+#bookQuestionForm summary { cursor:pointer; font-weight:bold; }
+#questionQuote,#bookAnswer { white-space:pre-wrap; line-height:1.6; }
+#questionQuote { margin-top:10px; max-height:22dvh; overflow:auto; }
+#bookQuestion { width:100%; font-size:16px; resize:vertical; padding:12px; border:1px solid var(--border); color:var(--text); background:var(--card); }
+#bookQuestionForm small,#questionSource { color:var(--secondary); }
+#bookReader .reader-controls { flex-wrap:wrap; }
+#bookReader #askBook,#bookReader #askPassage { background:var(--action,var(--accent)); color:white; }
+@media(max-width:520px){
+    #bookReader #askBook { font-size:0; }
+    #bookReader #askBook::after { content:"ИИ"; font-size:15px; }
+}

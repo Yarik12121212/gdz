@@ -1165,7 +1165,7 @@
         .scenery-control[aria-pressed=false] span { display: none; }
     </style>
     <link rel="stylesheet" href="diary/diary.css?v=31">
-    <link rel="stylesheet" href="reader.css?v=7">
+    <link rel="stylesheet" href="reader.css?v=8">
     <link rel="stylesheet" href="social/study.css?v=3">
     <link rel="stylesheet" href="themes.css?v=4">
     <script src="themes.js?v=4"></script>
@@ -1879,6 +1879,7 @@
                     <span>Поиск</span>
                 </button>
                 <button class="reader-button" id="toggleNotes" aria-controls="readerNotes">Пометки</button>
+                <button class="reader-button" id="askBook" aria-haspopup="dialog" aria-label="Спросить ИИ по тексту">Спросить ИИ</button>
 
                 <button
                     class="reader-button"
@@ -2008,6 +2009,7 @@
 
         <div class="reader-footer" id="highlightTools" role="group" aria-label="Выделение текста" hidden>
             <button id="newNote" class="reader-button">Пометка</button>
+            <button id="askPassage" class="reader-button" aria-haspopup="dialog">Спросить ИИ</button>
             <button id="analyzeSelection" class="reader-button" title="Разобрать выразительные средства с ИИ">✦ Разбор</button>
             <button data-color="yellow" title="Жёлтый" aria-label="Жёлтый"></button>
             <button data-color="green" title="Зелёный" aria-label="Зелёный"></button>
@@ -2044,6 +2046,19 @@
         </div>
 
     </dialog>
+    <dialog id="bookQuestions" aria-labelledby="questionHeading">
+        <form id="bookQuestionForm">
+            <button type="button" class="reader-button" id="returnToBook">К тексту</button>
+            <h2 id="questionHeading">Вопрос по тексту</h2>
+            <p id="questionSource"></p>
+            <details><summary>Отрывок для ИИ</summary><blockquote id="questionQuote"></blockquote></details>
+            <label for="bookQuestion">Что хочешь узнать?</label>
+            <textarea id="bookQuestion" autofocus required maxlength="700" rows="3" placeholder="Почему герой поступил именно так?"></textarea>
+            <small>В Cloudflare отправятся вопрос, название произведения и показанный отрывок. ИИ может ошибаться.</small>
+            <button class="primary-button" id="askSubmit">Спросить ИИ</button>
+            <div role="status" id="bookAnswer"></div>
+        </form>
+    </dialog>
     <script src="diary/extension/schedule.js?v=2"></script>
     <script src="diary/extension/dashboard.js?v=28"></script>
     <script src="diary/extension/grades.js?v=31"></script>
@@ -2053,9 +2068,9 @@
     <script src="diary/diary.js?v=31"></script>
     <script src="library.js?v=6"></script>
     <script src="characters.js?v=1"></script>
-    <script src="reader.js?v=6"></script>
+    <script src="reader.js?v=7"></script>
     <script src="social/study.js?v=4"></script>
-    <script src="notes.js"></script>
+    <script src="notes.js?v=2"></script>
 
     <script>
         /* =========================================
@@ -3322,9 +3337,10 @@
                         <a class="find-edition" href="https://www.litres.ru/search/?q=${encodeURIComponent(book.author + " " + book.title)}" target="_blank" rel="noopener noreferrer">Найти русское издание на Литрес ↗</a>
                         <textarea id="localText" rows="5" aria-label="Текст произведения" placeholder="Вставь текст сюда"></textarea>
                         <input type="file" id="localFile" accept=".txt,.fb2" aria-label="Выбрать файл TXT или FB2">
-                        <p>Текст открывается на устройстве. ИИ получает только выбранный фрагмент и пометку при запросе.</p>
+                        <p>Текст открывается на устройстве. При запросе ИИ получает отрывок и данные для выбранного действия.</p>
                     `}
                     <button class="read-book-button" id="readNovel" onclick="openReader()"></button>
+                    <button class="secondary-button" onclick="openReader(false,true)">Спросить ИИ по тексту</button>
                     <button class="secondary-button" id="restartNovel" onclick="openReader(true)" hidden>С начала</button>
                     <p class="highlight-hint">Выдели фрагмент, чтобы выбрать цвет, оставить пометку или разобрать выразительные средства с ИИ.</p>
                     <div role="status"></div>

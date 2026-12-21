@@ -318,6 +318,6 @@ const readerNotes = (() => {
     };
     narrow.onchange = () => visible(!!editing || !narrow.matches);
     visible(!narrow.matches);
-    return {load, decorate, mayLeave, reset, close, isEditing: () => !!editing,
+    return {load, decorate, mayLeave, reset, close, quote, isEditing: () => !!editing,
         isDrawerOpen: () => narrow.matches && !panel.hidden};
 })();
