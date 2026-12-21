@@ -41,7 +41,17 @@ function mountDiary(root,getRows) {
         <button class="d-link" data-go="options">Настроить расписание</button>
       </section>
       <section hidden id="reports"><h2>Отчёты</h2><button class="d-link" data-go="options">Подключить «Сетевой город»</button>
-        <p>Открой «Сетевой город» для одного ученика. В дополнении 2.7 нажми «Сканировать все разделы» и сохрани результат.</p>
+        <p>Открой «Сетевой город» для одного ученика. В дополнении 2.8 нажми «Сканировать все разделы» и сохрани результат.</p>
+        <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+          <filter id="diaryLegacyInk" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+            <feColorMatrix type="luminanceToAlpha"/>
+            <feComponentTransfer result="mask"><feFuncA type="linear" slope="1.45" intercept="-0.14"/></feComponentTransfer>
+            <feFlood flood-color="var(--text)" result="ink"/>
+            <feComposite in="ink" in2="mask" operator="in" result="letters"/>
+            <feFlood flood-color="var(--card)" result="paper"/>
+            <feComposite in="letters" in2="paper" operator="over"/>
+          </filter>
+        </svg>
         <div id="extensionDiary"></div>
         <details id="filePanel"><summary>Загрузить личный отчёт</summary>
           <p>Выбери файл TSV с названиями месяцев и числами в двух верхних строках. Копия сохранится в этом браузере отдельно от дополнения.</p>

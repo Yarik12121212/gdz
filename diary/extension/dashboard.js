@@ -21,6 +21,7 @@ globalThis.DiaryDashboard = (() => {
             let host=document.getElementById("dv-"+id);
             if (!host) return;
             if (privateMode) {
+                host.dataset.themed="true";
                 if (!roots.has(host)) roots.set(host,host.attachShadow({mode:"closed"}));
                 host=roots.get(host);
             }
@@ -85,7 +86,7 @@ globalThis.DiaryDashboard = (() => {
             for (const date of days) {
                 if (id==="all") {
                     const heading=document.createElement("strong");
-                    heading.style.cssText="display:block;margin:18px 0 6px;color:var(--accent)";
+                    heading.style.cssText="display:block;margin:18px 0 6px;color:var(--diary-link,var(--accent))";
                     heading.textContent=Schedule.days[Schedule.short.indexOf(date)]||new Date(date).toLocaleDateString("ru-RU",{weekday:"long",month:"long",day:"numeric"});
                     box.append(heading);
                 }
@@ -96,12 +97,12 @@ globalThis.DiaryDashboard = (() => {
                     title.style.color="var(--text)";
                     title.textContent=row.title;
                     const time=document.createElement("small");
-                    time.style.cssText="display:block;color:var(--secondary);font-weight:400";
+                    time.style.cssText="display:block;color:var(--secondary);font-size:14px;font-weight:500";
                     time.textContent=row.time;
                     title.append(time);
                     if(row.homework){
                         const task=document.createElement("small");
-                        task.style.cssText="display:block;margin-top:5px;color:var(--secondary);font-weight:400";
+                        task.style.cssText="display:block;margin-top:5px;color:var(--diary-link,var(--accent));font-size:14px;font-weight:500";
                         task.textContent="ДЗ · "+row.homework;
                         title.append(task);
                     }
@@ -109,6 +110,7 @@ globalThis.DiaryDashboard = (() => {
                     box.append(line);
                 }
             }
+            box.style.webkitTextFillColor="currentColor";
             put(id,box);
         }
     }

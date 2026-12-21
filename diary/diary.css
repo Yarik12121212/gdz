@@ -28,12 +28,10 @@ body.diary-page { background:var(--background); }
 .diary {
     /* The menu controls the palette, including extension shadow trees. */
     --panel:var(--soft,#f5e3d0);
-    --stripe:color-mix(in srgb,var(--panel) 48%,var(--card));
-    --heading:color-mix(in srgb,var(--accent) 10%,var(--panel));
-    --success:#17643e;
-    --danger:#ac3136;
-    --warning:#8c4a06;
-    --note:#67449e;
+    --secondary:color-mix(in srgb,var(--text) 80%,var(--card));
+    --diary-link:color-mix(in srgb,var(--accent) 70%,var(--text));
+    --stripe:color-mix(in srgb,var(--panel) 60%,var(--card));
+    --heading:color-mix(in srgb,var(--text) 7%,var(--panel));
     color:var(--text); font:16px/1.4 Arial,sans-serif; margin:auto; max-width:none;
     display:grid; gap:10px; overflow-wrap:anywhere;
 }
@@ -47,17 +45,6 @@ body.diary-page { background:var(--background); }
 }
 .metric { display:flex; flex-direction:column; text-align:left; font-size:clamp(15px,4.55vw,20px); line-height:1.16; gap:8px; min-height:clamp(155px,44vw,204px); }
 .metric b { min-height:1.94em; }
-:root[data-theme=night] .diary {
-    --success:#7ee3ac;
-    --danger:#ff9797;
-    --warning:#ffc773;
-    --note:#c9b0ff;
-}
-.metric { --ink:var(--accent); }
-.m-tasks { --ink:var(--note); }
-.m-grades { --ink:var(--success); }
-.m-missed { --ink:var(--danger); }
-.m-average { --ink:var(--warning); }
 .values { display:flex; align-items:center; gap:9px; width:100%; flex-wrap:wrap; }
 .values>span:first-child { font:bold clamp(36px,11vw,52px)/1 Arial; color:var(--ink); }
 .values>span+span { color:var(--secondary); font-size:clamp(12px,3.2vw,14px); flex:1 1 62px; }
@@ -94,3 +81,19 @@ body.diary-page { background:var(--background); }
 #reports summary { color:var(--accent); }
 #reports details { padding:14px; }
 @media(max-width:600px){#reports{padding:10px}#reports p{font-size:14px}}
+
+.metric { --ink:var(--diary-link); }
+.diary .m-tasks,.diary .m-missed { --ink:var(--text); }
+.diary :is(.holiday,.d-link),.diary #reports summary,.diary-nav button[aria-current=page] { color:var(--diary-link); }
+#plan > div[id] { color:var(--secondary); line-height:1.5; }
+#dv-next,#dv-today,#dv-tomorrow,#dv-all { -webkit-text-fill-color:var(--text); }
+#dv-next[data-themed],#dv-today[data-themed],#dv-tomorrow[data-themed],#dv-all[data-themed] { -webkit-text-fill-color:currentColor; }
+
+/* Older extensions paint pale text and navy rows in a closed shadow tree.
+   Supply a consistent backing and map the two tones to the selected scene. */
+#extensionDiary:not([data-themed]) {
+    --text:#fff; --secondary:#eef1f7; --card:#141820; --panel:#283142;
+    --accent:#fff; --heading:#333d50; --stripe:#21293a; --border:#576276;
+    --note:#fff; --success:#fff; --warning:#fff; --danger:#fff;
+    background:var(--card); display:flow-root; clip-path:inset(0); filter:url(#diaryLegacyInk);
+}

@@ -27,17 +27,17 @@ globalThis.DiaryReport=(()=>{
         const style=element("style",`
             :host{display:block;min-width:0;margin:16px 0;color:var(--text);font:14px/1.35 Arial,sans-serif}
             .scroll{overflow:auto;max-height:65vh;border:1px solid var(--border);border-radius:10px;scrollbar-color:var(--secondary) var(--card)}
-            table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums}
+            table{background:var(--card);color:var(--text);width:100%;border-spacing:0;font-variant-numeric:tabular-nums}
             th,td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:7px 5px;text-align:center;min-width:23px}
             td{white-space:nowrap}tr:nth-child(even){background:var(--stripe)}
             thead{position:sticky;top:0;z-index:2}thead th{background:var(--heading);color:var(--text)}
             th[scope=row],.subject{position:sticky;left:0;text-align:left;width:26%;min-width:clamp(112px,28vw,255px);padding-left:11px;background:var(--panel);z-index:1;overflow-wrap:anywhere}
             .subject{background:var(--heading)}th[scope=row]{font-weight:500}
-            .result{min-width:72px;font-size:13px}td.result{font-weight:bold;font-size:15px;color:var(--accent)}
-            .mark{font-weight:bold;color:var(--accent)}.m5{color:var(--success)}.m3{color:var(--warning)}.m2,.m1{color:var(--danger)}
-            .absence{color:var(--note);font-size:12px}
+            .result{min-width:72px;font-size:13px}td.result{font-weight:bold;font-size:15px;color:var(--diary-link,var(--text))}
+            .mark{font-weight:700;color:var(--text);font-size:15px}
+            .absence{color:var(--diary-link,var(--text));font-weight:600;font-size:13px}
             footer{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--secondary);margin-top:16px}
-            b{color:var(--note);margin-right:5px}
+            b{color:var(--diary-link,var(--text));margin-right:5px}
             @media(max-width:600px){:host{font-size:12px}th[scope=row],.subject{padding-left:6px;max-width:125px}}
         `);
         const scroll=element("div");

@@ -56,6 +56,7 @@
         if (!slot || location.hash!=="#diary") return;
         if (slot!==host) {
             host=slot;
+            slot.dataset.themed="true";
             root=slot.attachShadow({mode:"closed"});
         }
         const data=await chrome.storage.local.get(["lessons","grades","enabled"]);
